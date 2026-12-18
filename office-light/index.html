@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src https://pm-office-sync.xudongcn97.workers.dev; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'"><title>项目跟踪终端</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=">
+<style>body{margin:0;background:linear-gradient(150deg,#e0ecff,#f5f8fc 65%);font:15px/1.7 system-ui;color:#122e53;min-height:100svh;display:grid;place-items:center}main{width:min(390px,82vw);padding:30px 6px}section{padding:26px;background:#ffffffed;border:1px solid white;box-shadow:0 14px 52px #15335612;border-radius:22px}img{width:58px;display:block}h1{font-size:25px;margin:14px 0 0}p{color:#526984}button{background:#205bb6;border:none;border-radius:10px;color:white;font:600 16px system-ui;width:100%;padding:14px}small{display:block;margin:12px 0;color:#536784}#msg{font-size:14px;color:#224e86}button:disabled{opacity:.6}</style>
+<main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区　·　设备授权</small><p>首次使用请选择专用 .pmdata 文件。此文件也是授权凭据，请勿转发。首次打开后在云同步中确认推送，下次自动连接。</p><input type=file hidden id=file><button id=openBtn disabled>选择办公数据文件</button><div id=msg role=status>正在检查本机数据…</div></section><small>同步完成前请保留本机数据。请定期导出完整备份，清除浏览器数据会丢失未备份的修改。</small></main>
+<script>
+(()=>{
+const signature='b0c15e8d98d85085df2950e5a8e03988249c494c5b56c7986bb6fbc5573f21ae',btn=document.querySelector('#openBtn'),msg=document.querySelector('#msg'),file=document.querySelector('#file');
+let db;
+function cache(data){return new Promise((resolve,reject)=>{const tx=db.transaction('local',data?'readwrite':'readonly'),s=tx.objectStore('local'),q=data?s.put(data,signature):s.get(signature);tx.oncomplete=()=>resolve(q.result);tx.onabort=()=>reject(Error('浏览器存储空间不足或不可用'))})}
+async function launch(bytes,save){
+btn.disabled=true;msg.textContent='正在核验办公文件…';
+const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+if(digest!==signature)throw Error('文件不匹配，请使用配套的 .pmdata 文件。');
+if(!window.DecompressionStream)throw Error('请更新 Safari 或 Chrome 后重新打开。');
+if(save)await cache(bytes);
+msg.textContent='正在打开项目及影像…';
+const html=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+// Private sync transport. No credentials or production data in source.
+function officeTransport(endpoint,token){
+ const url=new URL('/sync',endpoint);
+ if(url.protocol!=='https:'&&url.hostname!=='127.0.0.1')throw Error('需要 HTTPS');
+ async function request(op,data){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),90000);
+  try{
+   const r=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...data,op}),signal:ctrl.signal});
+   if(!r.ok)throw Error(({401:'设备未授权，请重新登录',409:'云端版本已变化，已停止覆盖',422:'图片未上传完整，保留原记录',413:'图片超出限制，保留本机内容',503:'同步服务暂不可用，网络恢复后重试'})[r.status]||'同步请求失败 '+r.status);
+   return await r.json()
+  }catch(e){if(ctrl.signal.aborted)throw Error('网络超时');throw e}finally{clearTimeout(timer)}
+ }
+ return {read:name=>request('read',{name}),meta:names=>request('meta',{names}),insert:(name,payload,ts)=>request('write',{name,payload,ts}),commit:(payload,expected)=>request('write',{name:'pm_data.json',payload,ts:payload.ts,expected})}
+}
+
+const authBytes=new Uint8Array(bytes.byteLength+12);
+authBytes.set(new Uint8Array(bytes));authBytes.set(new TextEncoder().encode('PM-device-v1'),bytes.byteLength);
+const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',authBytes)),v=>v.toString(16).padStart(2,'0')).join('').slice(0,43);
+const api=officeTransport('https://pm-office-sync.xudongcn97.workers.dev',key);
+window.pmOffice={api,database:{from:()=>({select:()=>({
+ in:async(_,names)=>({data:await api.meta(names)}),
+ eq:(_,name)=>({maybeSingle:async()=>({data:(await api.meta([name]))[0]||null})})
+})})}};
+let page=html;
+function change(a,b){if(!page.includes(a))throw Error('办公版本不匹配');page=page.replace(a,()=>b)}
+function inject(name,body){const start='function '+name+'(';const pos=page.indexOf(start);if(pos<0)throw Error('同步组件不匹配');const i=page.indexOf('{',pos)+1;page=page.slice(0,i)+body+page.slice(i)}
+change('#btnSync{display:none!important}','#scShared{display:none!important}');
+change('仅本机保存 · 请定期备份','个人工作区 · 请定期备份');
+change("LS_KEY+'__cloud47'","LS_KEY+'__officeD1'");
+inject('cloudHostOK',"return location.origin==='https://xudongcn97-alt.github.io';");
+inject('davOK','return false;');
+inject('cloudInit','return window.pmOffice;');
+inject('cloudSession','return true;');
+inject('scReadRowCloud','const officeRow=await window.pmOffice.api.read(name);return officeRow?{payload:officeRow.payload,rowts:officeRow.ts}:null;');
+inject('scInsertCloud','return window.pmOffice.api.insert(name,payload,ts);');
+inject('scCASCloud','return window.pmOffice.api.commit(payload,expected?.rowts??expected??null);');
+change('连接原云端（已有会话）','连接个人云端');
+change('免登录共享权限取决于原服务端。','本设备使用办公文件授权。');
+page=page.replaceAll('WorkBuddy 云','个人云');
+change('  scRestore();','  if(scMode==="cloud"&&!syncState.auto&&!localStorage.getItem(SYNC_KEY))scConnect(false);else scRestore();');
+const readOriginal=api.read;
+let lastHead;
+api.read=async name=>{
+ if(name!=='pm_data.json')return readOriginal(name);
+ if(lastHead){
+  const rows=await api.meta([name]);
+  if(rows.length===1&&rows[0].name===name&&rows[0].ts===lastHead.ts)return JSON.parse(JSON.stringify(lastHead))
+ }
+ const row=await readOriginal(name);
+ lastHead=row?JSON.parse(JSON.stringify(row)):null;
+ return row
+};
+change("async function scRemoteImages(remote,verifiedParts=null){","// Immutable, content-addressed parts only. Keep backup and repair on full reads.\nasync function deltaImages(remote,local,parts=null){\n const p=remote.data, m=p?.imgManifest;\n if(scMode!=='cloud'||!Array.isArray(m)||!p.rc47ImageHash||\n   m.length!==p.counts?.images||m.some(x=>x?.n!==1||!/^pm_img_v102_[a-f0-9]{64}(_[0-9]+)?\\.json$/.test(x.f))||\n   new Set(m.map(x=>x.f)).size!==m.length)return scRemoteImages(remote,parts);\n const byHash=new Map(), stamps=[], all=[], fetched=[];\n const hashes=await scImageHashes(local.images);\n hashes.forEach((h,i)=>{if(!byHash.has(h))byHash.set(h,[]);byHash.get(h).push(local.images[i])});\n progress105('\u6838\u5bf9\u56fe\u7247\u76ee\u5f55');\n for(let i=0;i<m.length;i+=60){\n  const names=m.slice(i,i+60).map(x=>x.f);\n  const rows=await window.pmOffice.api.meta(names);\n  const map=new Map(rows.map(r=>[r.name,r]));\n  for(const name of names){\n   const r=map.get(name);\n   if(r?.count!==1||!Number.isSafeInteger(r.ts))throw Error('\u4e91\u7aef\u56fe\u7247\u76ee\u5f55\u4e0d\u5b8c\u6574\uff0c\u5df2\u6682\u505c\u540c\u6b65\uff0c\u8bf7\u6838\u5bf9\u5907\u4efd');\n   stamps.push({name,ts:r.ts});\n   const h=name.slice(12,76), image=byHash.get(h)?.pop();\n   if(!image)fetched.push({name,h,index:all.length,ts:r.ts});\n   all.push(image)\n  }\n }\n for(const [i,f] of fetched.entries()){\n  progress105('\u4e0b\u8f7d\u65b0\u589e\u56fe\u7247',i,fetched.length);\n  const row=await scPart(f.name),imgs=l5ValidateImages(row.payload.images);\n  if(row.rowts!==f.ts||imgs.length!==1||await scHash(l5ImageKey(imgs[0]))!==f.h)throw Error('\u56fe\u7247\u5185\u5bb9\u4e0d\u5339\u914d\uff0c\u5df2\u6682\u505c\u540c\u6b65');\n  all[f.index]=imgs[0]\n }\n if(await scHash((await scImageHashes(all)).sort())!==p.rc47ImageHash)throw Error('\u56fe\u7247\u603b\u6821\u9a8c\u5931\u8d25\uff0c\u5df2\u6682\u505c\u540c\u6b65');\n if(parts)parts.push(...m.map(x=>({...x})));\n proof102={at:Date.now(),stamp:stamp102(p),rows:stamps};\n return all\n}\nasync function scRemoteImages(remote,verifiedParts=null){");
+change("scRemoteImages(remote,parts)","deltaImages(remote,local,parts)");
+change("scRemoteImages(remote),rh","deltaImages(remote,local),rh");
+change("scRemoteImages(r,parts),rh","deltaImages(r,local,parts),rh");
+change("scRemoteImages(r),rh","deltaImages(r,local),rh");
+change("scRemoteImages({data:payload})","deltaImages({data:payload},local)");
+change("scRemoteImages(verified);const hashes","deltaImages(verified,local);const hashes");
+change("scRemoteImages(remote);await sc22Check","deltaImages(remote,local);await sc22Check");
+change("scRemoteImages(current,parts);prior","deltaImages(current,local,parts);prior");
+change("已推送并完整回读核对","已推送并核验变更");
+change("个人工作区 · 请定期备份","增量同步候选版 · 请定期备份");
+change("上次核验 · '","图片按需同步 · 上次核验 '");
+document.open();document.write(page);document.close()
+
+}
+function fail(e){msg.textContent=e.message||'读取失败，请检查浏览器存储权限。';btn.disabled=false}
+btn.onclick=()=>file.click();file.onchange=async()=>{try{const f=file.files[0];if(!f)return;file.value='';if(f.size>65000000)throw Error('请选择配套的办公文件。');await launch(await f.arrayBuffer(),true)}catch(e){fail(e)}};
+const req=indexedDB.open('PM-Office-Startup',1);req.onupgradeneeded=()=>req.result.createObjectStore('local');req.onerror=()=>msg.textContent='无法使用浏览器存储，请退出无痕模式。';
+req.onsuccess=async()=>{try{db=req.result;const data=await cache();if(data)return await launch(data,false);msg.textContent='';btn.disabled=false}catch(e){fail(e)}}
+})()
+</script></html>
+
