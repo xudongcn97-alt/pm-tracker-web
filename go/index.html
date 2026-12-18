@@ -156,9 +156,20 @@ function fail(e){
  msg.textContent=e.message||'启动中断，请检查网络。';btn.hidden=false;btn.disabled=false;
 }
 btn.onclick=()=>location.reload();
+async function chooseKey(){
+ msg.textContent='首次使用，请选择PM-121.key。授权后会自动打开。';
+ return new Promise((resolve,reject)=>{
+ const input=document.createElement('input');input.type='file';input.hidden=true;document.body.append(input);
+ btn.hidden=false;btn.disabled=false;btn.textContent='选择授权文件';btn.onclick=()=>input.click();
+ input.onchange=async()=>{const f=input.files[0];if(!f)return;
+ btn.hidden=true;btn.textContent='重试';btn.onclick=()=>location.reload();input.remove();
+ try{resolve(f.size<128?(await f.text()).trim():'')}catch{reject(Error('读取文件失败'))}}
+ })
+}
 async function download(){
- const pass=location.hash.slice(1);
- if(!/^[a-zA-Z0-9_-]{43}$/.test(pass))throw Error('此浏览器还未授权。请打开你的完整个人办公链接。');
+ let pass=location.hash.slice(1);
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(pass))pass=await chooseKey();
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(pass))throw Error('授权文件不正确，请点重试后重新选择。');
  const raw=Uint8Array.from(atob(pass.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
  const unlock=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
  const total=39390657,size=750000,n=Math.ceil(total/size),bytes=new Uint8Array(total);
@@ -188,7 +199,7 @@ async function download(){
  await Promise.all(Array.from({length:5},run));
  msg.textContent='正在核对工作区…';
  try{return await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},unlock,bytes.subarray(12))}
- catch{throw Error('链接不完整或数据校验失败，请重新打开原始个人链接。')}
+ catch{throw Error('授权信息或启动数据校验失败，请核对授权文件后重试。')}
 }
 const req=indexedDB.open('PM-Office-Startup',1);
 req.onupgradeneeded=()=>req.result.createObjectStore('local');
