@@ -9,8 +9,8 @@
 <button id="backLogin" hidden>返回密码登录</button><details id="extra"><summary>设备管理与恢复</summary><button id="setup">重设本机密码</button><button id="forget">关闭此浏览器自动进入</button><button id=openBtn hidden>使用授权文件临时进入</button></details></div></section></main>
 </template>
 <template id="new"><style>body{margin:0;background:linear-gradient(150deg,#e0ecff,#f5f8fc 65%);font:15px/1.7 system-ui;color:#122e53;min-height:100svh;display:grid;place-items:center}main{width:min(390px,82vw);padding:30px 6px}section{padding:26px;background:#ffffffed;border:1px solid white;box-shadow:0 14px 52px #15335612;border-radius:22px}img{width:58px;display:block}h1{font-size:25px;margin:14px 0 0}p{color:#526984}button{background:#205bb6;border:none;border-radius:10px;color:white;font:600 16px system-ui;width:100%;padding:14px}small{display:block;margin:12px 0;color:#536784}#msg{font-size:14px;color:#224e86}button:disabled{opacity:.6}#gate label{display:block;margin:16px 0;font-size:14px}#gate input[type=password]{width:100%;box-sizing:border-box;font-size:16px;border:1px solid #becde3;border-radius:10px;padding:12px;margin:8px 0}#gate button,#openBtn{margin-top:8px}#setup,#forget{background:#eef4fe;color:#17417e;font-size:14px;padding:10px}#gate [hidden],#gate[hidden]{display:none!important}#extra{margin-top:18px;color:#375575;font-size:14px}#extra summary{cursor:pointer;padding:6px 0}#extra button,#backLogin{background:#eef4fe;color:#16417e}#gate input{box-sizing:border-box}#gate label{font-size:14px}#gate button{cursor:pointer}#roles,#more{display:flex;gap:6px;margin:12px 0}#roles button[aria-pressed=false],#more button{background:#eef4fc;color:#315683}#more button{font-size:13px;padding:9px}#more[hidden]{display:none}#modes input,#guestview input{display:block;width:100%;box-sizing:border-box;border:1px solid #ccd9ea;border-radius:9px;padding:11px;margin:10px 0;font-size:16px;background:white;color:#173450}#modes{margin-top:16px}#setup{background:white;color:#183354;padding:0}#guestview details{border-bottom:1px solid #dde5ef;padding:12px 0;overflow-wrap:anywhere}#guestview summary{cursor:pointer}#guestview p{white-space:pre-wrap}#msg{min-height:24px}</style>
-<main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区 · 自动保存</small><progress hidden max="100" style="width:100%;accent-color:#2165ba"></progress><div id=msg role=status>管理员可编辑 · 访客只读</div><div id="modes">
-<div id="roles"><button id="admin" aria-pressed="true">管理员</button><button id="visitor" aria-pressed="false">访客</button></div>
+<main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区 · 自动保存</small><progress hidden max="100" style="width:100%;accent-color:#2165ba"></progress><div id=msg role=status>管理员可编辑 · 访客免密码查看全部项目</div><div id="modes">
+<div id="roles"><button id="admin" aria-pressed="true">管理员</button><button id="visitor" aria-pressed="false">访客 · 免密</button></div>
 <input id="pass" type="password" placeholder="管理密码 · 3～6 位" autocomplete="current-password">
 <div id="setup" hidden><input id="repeat" type="password" placeholder="再次输入管理密码" autocomplete="new-password"><small>仅开通或重置时导入 PM-121.key。日常登录无需文件。</small><input id="file" type="file"></div>
 <button id="entry">登录</button><div id="more"><button id="enroll">首次开通</button><button id="reset">忘记密码</button></div></div><div id="guestview"></div></section></main>
@@ -213,12 +213,27 @@ change('</head>',`<style id="project-tabs-122">
 @media(max-width:480px){#rc43Panel .rc43Tabs{column-gap:7px;row-gap:2px;flex-wrap:wrap}#rc43Panel .rc43Tab{white-space:nowrap;padding-inline:0}#rc43Panel .rc43Full{margin-left:auto}}
 </style></head>`);
 change('down.disabled=restore.disabled=busy;',`down.disabled=restore.disabled=busy;
- const shareBtn=document.createElement('button');shareBtn.className='btn';shareBtn.textContent='访客密码与分享';
- shareBtn.onclick=()=>window.openShare123(DATA.map(r=>({title:String(r.proj||'未命名项目'),stage:String(r.stage||''),notes:flowEntries(r).map(e=>[e.date,e.text].filter(Boolean).join(' ')),files:rc43Files(r)})));
+ const shareBtn=document.createElement('button');shareBtn.className='btn';shareBtn.textContent='刷新访客视图';
+ shareBtn.onclick=()=>refreshAll123(true);
  const exitBtn=document.createElement('button');exitBtn.className='btn';exitBtn.textContent='退出登录';
  exitBtn.onclick=()=>{if(!syncBusy&&confirm('请确认已保存所有修改，再退出登录。'))location.reload()};
  body.append(shareBtn,exitBtn);`);
-window.openShare123=rows=>share123(key,rows);
+window.saveView123=(ts,projects)=>requestRole({op:'refreshAll',ts,projects},key);
+change('function paint103(){',`let viewBusy123=false,viewDone123=0,viewNext123=0;
+async function refreshAll123(manual=false){
+ if(viewBusy123||(!manual&&Date.now()<viewNext123))return;
+ const ts=scRemote?.row?.ts??scRemote?.data?.ts;
+ if(scMode!=='cloud'||!Number.isSafeInteger(ts)||state103()[0]!=='已保存'||!DATA.length){if(manual)toast('请等待云端同步完成再刷新');return}
+ if(!manual&&viewDone123===ts)return;
+ viewBusy123=true;
+ try{
+  const projects=DATA.map(r=>({title:String(r.proj||'未命名项目'),stage:String(r.stage||''),notes:[r.brand&&'品牌 · '+r.brand,r.city&&'城市 · '+r.city,r.equip&&'设备 · '+r.equip,...flowEntries(r).map(e=>[e.date,e.text].filter(Boolean).join(' '))].filter(Boolean).map(String)}));
+  await window.saveView123(ts,projects);viewDone123=ts;if(manual)toast('访客视图已更新')
+ }catch{viewNext123=Date.now()+60000;toast('访客视图未更新，请稍后在保存与备份中重试')}finally{viewBusy123=false}
+}
+setInterval(()=>{if(!document.hidden)refreshAll123()},15000);
+function paint103(){setTimeout(()=>refreshAll123(),500);`);
+
 document.open();document.write(page);document.close()
 
 }
@@ -246,8 +261,8 @@ function showVisitor(result){
  const panel=by('guestview');panel.replaceChildren();by('modes').hidden=true;
  function add(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
  add(panel,'h2','访客只读 · '+result.projects.length+' 个项目');
- add(panel,'small','分享时间 '+new Date(result.asOf).toLocaleString());
- add(panel,'button','退出访客查看').onclick=()=>location.reload();
+ add(panel,'small','更新于 '+new Date(result.asOf).toLocaleString());
+ add(panel,'button','刷新项目').onclick=()=>by('entry').click();add(panel,'button','退出访客查看').onclick=()=>location.reload();
  let q=add(panel,'input','');q.placeholder='搜索项目';q.type='search';
  const rows=result.projects.map(x=>{
  const d=add(panel,'details','');add(d,'summary',x.title+' · '+x.stage);
@@ -255,7 +270,7 @@ function showVisitor(result){
  for(const src of x.photos){const im=add(d,'img','');im.src=src;im.loading='lazy';im.style.width='100%'}
  return d});
  q.oninput=()=>rows.forEach(d=>d.hidden=!d.textContent.includes(q.value.trim()));
- msg.textContent='仅显示管理员分享的快照，更新请重新登录。'
+ msg.textContent='全部项目 · 只读，刷新可查看最新同步内容。'
 }
 async function box123(password,raw,box){
  const bytes=box?bytes122(box):crypto.getRandomValues(new Uint8Array(28));
@@ -271,37 +286,6 @@ async function unlock123(raw){
  const sealed=bytes122(sealedEntry);
  try{return {key,bundle:JSON.parse(await unpack122(await decrypt122(key,sealed)))}}catch{throw Error('授权文件与此版本不匹配。')}
 }
-async function share123(token,rows){
- const dialog=document.createElement('dialog');
- dialog.style.cssText='width:min(430px,86vw);max-height:82vh;border:1px solid #adbed3;border-radius:16px;padding:20px;background:white;color:#183552';
- dialog.innerHTML='<h3>访客访问管理</h3><p>仅分享勾选项目的名称、阶段和进展快照。再次分享会替换旧快照。请先检查进展文字中的个人信息。</p><input type="password" autocomplete="current-password" placeholder="管理密码" style="width:100%;padding:9px"><input type="password" autocomplete="new-password" placeholder="访客密码 · 3～6 位，不能与管理密码相同" style="width:100%;padding:9px"><div style="max-height:24vh;overflow:auto;margin:12px 0"></div><label><input type="checkbox"> 附带所选项目的图片预览（每项最多 12 张）</label><p role="status"></p><button class="btn primary">设置密码并分享</button> <button class="btn">关闭访客</button> <button class="btn">返回</button>';
- const [admin,visitor,images]=dialog.querySelectorAll('input'),list=dialog.querySelector('div'),status=dialog.querySelector('[role=status]');
- document.body.append(dialog);
- const picks=rows.map(x=>{const l=document.createElement('label');l.style.display='block';const i=document.createElement('input');i.type='checkbox';l.append(i,document.createTextNode(' '+x.title+' · '+x.stage));list.append(l);return i});
- const [publish,disable,close]=dialog.querySelectorAll('button');
- async function run(op){
- if(!admin.value)return status.textContent='请填写管理密码。';
- publish.disabled=disable.disabled=true;
- try{
- const projects=[];
- if(op==='publish'){
- if(!fits(visitor.value)||visitor.value===admin.value)throw Error('请设置3～6 位的独立访客密码。');
- for(let i=0;i<rows.length;i++)if(picks[i].checked){
- const {title,stage,notes,files}=rows[i],photos=[];
- if(images.checked)for(const f of files.slice(0,12)){
- const im=new Image();im.src=String(f.src).startsWith('pm122:')?await window.pmRead122(f.src.slice(6)):f.src;await im.decode();const c=document.createElement('canvas'),ratio=Math.min(1,720/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*ratio));c.height=Math.max(1,Math.round(im.height*ratio));c.getContext('2d').drawImage(im,0,0,c.width,c.height);photos.push(c.toDataURL('image/jpeg',0.75))}
- projects.push({title,stage,notes,photos})
- }
- if(!projects.length)throw Error('请勾选允许访客查看的项目。');
- if(!confirm('确认将 '+projects.length+' 个项目的进展'+(images.checked?'及图片预览':'')+'分享给访客？'))return
- }
- await requestRole({op,password:admin.value,visitor:visitor.value,projects},token);
- status.textContent=op==='disable'?'访客访问已关闭。':'已更新访客密码及只读快照。';
- admin.value=visitor.value=''
- }catch(e){status.textContent=e.message}finally{publish.disabled=disable.disabled=false}
- }
- publish.onclick=()=>run('publish');disable.onclick=()=>run('disable');close.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.showModal()
-}
 let mode='login';
 function fits(p){return !/\s/u.test(p)&&Array.from(p).length>=3&&Array.from(p).length<=6}
 function selectMode(next){
@@ -310,19 +294,22 @@ function selectMode(next){
  by('admin').setAttribute('aria-pressed',String(!guest));by('visitor').setAttribute('aria-pressed',String(guest));
  by('setup').hidden=!setup;by('more').hidden=guest||setup;
  by('entry').textContent=setup?(next==='reset'?'重置管理密码':'开通管理员'):'登录';
- by('pass').placeholder=(guest?'访客':setup?'新管理':'管理')+'密码 · 3～6 位';
+ by('pass').hidden=guest;by('pass').style.display=guest?'none':'';by('pass').placeholder=(setup?'新管理':'管理')+'密码 · 3～6 位';if(guest)by('entry').textContent='免密码查看所有项目';
  by('pass').autocomplete=setup?'new-password':'current-password';
  for(const id of ['pass','repeat','file'])by(id).value='';
- msg.textContent=guest?'仅查看管理员分享的项目':setup?'返回登录请点「管理员」':'管理员可编辑 · 访客只读';
+ msg.textContent=guest?'访客免密码查看所有已同步项目':setup?'返回登录请点「管理员」':'管理员可编辑 · 访客免密码查看全部项目';
 }
-for(const [id,op] of [['admin','login'],['visitor','guest'],['enroll','enroll'],['reset','reset']])by(id).onclick=()=>selectMode(op);
+for(const [id,op] of [['admin','login'],['visitor','guest'],['enroll','enroll'],['reset','reset']])by(id).onclick=()=>{if(by('entry').disabled)return;selectMode(op);if(op==='guest')by('entry').click()};
 by('pass').onkeydown=e=>{if(e.key==='Enter')by('entry').click()};
 by('entry').onclick=async()=>{
  const password=by('pass').value,op=mode;
- if(!fits(password))return msg.textContent='请输入 3～6 位密码，不含空格。';
+ if(op!=='guest'&&!fits(password))return msg.textContent='请输入 3～6 位密码，不含空格。';
  const button=by('entry');button.disabled=true;msg.textContent='正在验证…';
  try{
- if(op==='guest'){const result=await requestRole({op,password});by('pass').value='';showVisitor(result);return}
+ if(op==='guest'){
+ const result=await requestRole({op:'guest'});
+ if(!result.available){msg.textContent='尚未生成访客视图，请联系管理员。';return}
+ showVisitor(result);return}
  if(op==='login'){
  const {box}=await requestRole({op,password});
  const {key,bundle}=await unlock123(await box123(password,null,box));by('pass').value='';
