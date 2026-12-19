@@ -1,6 +1,10 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://pm-tracker-09297.app.workbuddy.host; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'"><title>项目跟踪终端</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=">
-<style>body{margin:0;background:linear-gradient(150deg,#e0ecff,#f5f8fc 65%);font:15px/1.7 system-ui;color:#122e53;min-height:100svh;display:grid;place-items:center}main{width:min(390px,82vw);padding:30px 6px}section{padding:26px;background:#ffffffed;border:1px solid white;box-shadow:0 14px 52px #15335612;border-radius:22px}img{width:58px;display:block}h1{font-size:25px;margin:14px 0 0}p{color:#526984}button{background:#205bb6;border:none;border-radius:10px;color:white;font:600 16px system-ui;width:100%;padding:14px}small{display:block;margin:12px 0;color:#536784}#msg{font-size:14px;color:#224e86}button:disabled{opacity:.6}</style>
-<main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区 · 自动保存</small><progress hidden max="100" style="width:100%;accent-color:#2165ba"></progress><div id=msg role=status>正在打开项目…</div><button id=openBtn hidden>重新连接</button></section></main>
+<style>body{margin:0;background:linear-gradient(150deg,#e0ecff,#f5f8fc 65%);font:15px/1.7 system-ui;color:#122e53;min-height:100svh;display:grid;place-items:center}main{width:min(390px,82vw);padding:30px 6px}section{padding:26px;background:#ffffffed;border:1px solid white;box-shadow:0 14px 52px #15335612;border-radius:22px}img{width:58px;display:block}h1{font-size:25px;margin:14px 0 0}p{color:#526984}button{background:#205bb6;border:none;border-radius:10px;color:white;font:600 16px system-ui;width:100%;padding:14px}small{display:block;margin:12px 0;color:#536784}#msg{font-size:14px;color:#224e86}button:disabled{opacity:.6}#gate label{display:block;margin:16px 0;font-size:14px}#gate input[type=password]{width:100%;box-sizing:border-box;font-size:16px;border:1px solid #becde3;border-radius:10px;padding:12px;margin:8px 0}#gate button,#openBtn{margin-top:8px}#setup,#forget{background:#eef4fe;color:#17417e;font-size:14px;padding:10px}#gate [hidden],#gate[hidden]{display:none!important}</style>
+<main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区 · 自动保存</small><progress hidden max="100" style="width:100%;accent-color:#2165ba"></progress><div id=msg role=status>正在打开项目…</div><div id="gate" hidden>
+<div id="login" hidden><input id="pw" type="password" placeholder="本机密码" autocomplete="current-password"><button id="enter">进入工作台</button></div>
+<div id="create" hidden><small>仅此浏览器有效。设置或重设时需选择一次 PM-121.key，请保留原文件。</small><input id="newpass" type="password" autocomplete="new-password" placeholder="新密码 · 至少 12 位"><input id="repeat" type="password" autocomplete="new-password" placeholder="再次输入"><button id="savepass">选择授权文件并设置密码</button></div>
+<label><input type="checkbox" id="trust"> 记住此设备，下次自动进入</label>
+<button id="setup">设置本机密码</button><button id="forget">关闭此浏览器自动进入</button></div><button id=openBtn hidden>重新连接</button></section></main>
 <script>
 (()=>{
 function burst113(){
@@ -174,6 +178,12 @@ change('</head>',`<style id="project-tabs-122">
 #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody [data-rc44-part="progress"]{display:block!important;margin-top:0!important}
 @media(max-width:480px){#rc43Panel .rc43Tabs{column-gap:7px;row-gap:2px;flex-wrap:wrap}#rc43Panel .rc43Tab{white-space:nowrap;padding-inline:0}#rc43Panel .rc43Full{margin-left:auto}}
 </style></head>`);
+change('down.disabled=restore.disabled=busy;',`down.disabled=restore.disabled=busy;
+ const authLink=document.createElement('a'),authURL=new URL(location.href);
+ authURL.hash='';authURL.searchParams.set('access','1');
+ authLink.href=authURL.href;authLink.target='_blank';authLink.rel='noopener noreferrer';
+ authLink.textContent='本机密码与自动进入';authLink.style.cssText='display:block;padding:12px 0;text-align:center;color:var(--accent)';
+ body.append(authLink);`);
 document.open();document.write(page);document.close()
 
 }
@@ -189,7 +199,67 @@ const sha122=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-
 const decrypt122=(key,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12));
 const unpack122=b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 let busy122=false;
-async function start122(pass){
+const el=id=>document.getElementById(id);
+const prefs=new URL(location.href),manage=prefs.searchParams.get('access')==='1';
+prefs.searchParams.delete('access');prefs.hash='';
+const storeKey='pm122-office-keys';
+async function accessStore(action){
+ const db=await new Promise((ok,no)=>{
+ const q=indexedDB.open(storeKey,1);
+ q.onupgradeneeded=()=>q.result.createObjectStore('keys');
+ q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=no
+ });
+ try{return await new Promise((ok,no)=>{
+ const tx=db.transaction('keys','readwrite'),s=tx.objectStore('keys');
+ const req=action(s);tx.oncomplete=()=>ok(req?.result);tx.onabort=no
+ })}finally{db.close()}
+}
+const passwordKey=async(p,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+async function wrapLocal(p,raw){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await passwordKey(p,salt),new TextEncoder().encode(raw));
+ return {salt,iv,data}
+}
+async function unsealLocal(p,v){
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},await passwordKey(p,v.salt),v.data))
+}
+let localBox;
+async function showAccess(){
+ el('gate').hidden=false;btn.hidden=false;btn.textContent='使用授权文件进入';
+ try{localBox=await accessStore(s=>s.get('box1'))}catch{msg.textContent='本机存储不可用。可用授权文件临时进入。';el('setup').hidden=true;el('trust').checked=false;el('trust').disabled=true}
+ el('login').hidden=!localBox;
+ el('setup').textContent=localBox?'使用授权文件重设本机密码':'设置本机密码';
+ if(localBox)msg.textContent='输入本机密码，或使用授权文件。'
+}
+function choose(setup){
+ if(busy122)return;
+ const f=document.createElement('input');f.type='file';
+ f.onchange=async()=>{const file=f.files[0];if(!file)return;
+ try{await start122(file.size===0||file.size>=128?'invalid':(await file.text()).trim()||'invalid',setup?'setup':'file')}catch{msg.textContent='授权文件读取失败'}};
+ f.click()
+}
+btn.onclick=()=>choose(false);
+el('setup').onclick=()=>{el('create').hidden=false;el('login').hidden=true;el('newpass').focus()};
+el('savepass').onclick=()=>{
+ const p=el('newpass').value;
+ if(p.trim().length<12||p!==el('repeat').value){msg.textContent='请填写至少 12 位的密码，两次输入需一致。';return}
+ choose(true)
+};
+el('enter').onclick=async()=>{
+ if(busy122||!localBox)return;
+ const p=el('pw').value;el('pw').value='';el('enter').disabled=true;
+ try{const raw=await unsealLocal(p,localBox);await start122(raw,'password')}
+ catch{msg.textContent='密码不正确或本机凭据不可读，请重试或用授权文件重设。'}
+ finally{const enter=el('enter');if(enter)enter.disabled=false}
+};
+el('pw').onkeydown=e=>{if(e.key==='Enter')el('enter').click()};
+el('forget').onclick=async()=>{
+ if(busy122||!confirm('关闭此浏览器的自动进入？本机密码、业务数据和其他设备不变。'))return;
+ try{await accessStore(s=>s.delete('office'));el('trust').checked=false;msg.textContent='已关闭自动进入。请关闭其他已打开的工作台标签页。'}
+ catch{msg.textContent='未能关闭自动进入，请检查浏览器存储。'}
+};
+
+async function start122(pass,kind="auto"){
  if(busy122)return;
  busy122=true;btn.hidden=true;
  let db;
@@ -215,10 +285,16 @@ async function start122(pass){
   let plain;
   try{plain=await decrypt122(key,sealed)}catch{throw Error('授权未通过，请重新选择 PM-121.key。')}
   const bundle=JSON.parse(await unpack122(plain));
-  if(db&&pass)try{await new Promise((yes,no)=>{
-    const tx=db.transaction('keys','readwrite');
-    tx.oncomplete=yes;tx.onabort=no;tx.objectStore('keys').put(key,'office')
-  })}catch{}
+  if(pass&&kind!=='auto'){
+    const remember=el('trust').checked;
+    const box=kind==='setup'?await wrapLocal(el('newpass').value,pass):null;
+    if(box||remember||db){
+     try{await accessStore(s=>{if(box)s.put(box,'box1');if(remember)s.put(key,'office');else s.delete('office')})}
+     catch{if(box||remember||db)throw Error('无法保存本机授权设置，请检查存储空间或使用临时访问。')}
+    }
+    el('newpass').value='';el('repeat').value='';
+    if(manage)history.replaceState(null,'',prefs.href);
+  }
   const ids=new Set(bundle.ids);
   window.pmCatalog122=Object.freeze(bundle.catalog);
   window.pmRead122=async (id,small=false)=>{
@@ -232,17 +308,11 @@ async function start122(pass){
     return data
   };
   await launch(bundle.html,bundle.token)
- }catch(e){msg.textContent=e.message;btn.hidden=false;btn.disabled=false;btn.textContent='选择授权文件'}
+ }catch(e){await showAccess();if(pass||!localBox)msg.textContent=e.message;btn.disabled=false}
  finally{db?.close();busy122=false}
 }
-btn.onclick=()=>{
- const f=document.createElement('input');f.type='file';
- f.onchange=async()=>{const file=f.files[0];if(!file)return;
- try{await start122(file.size<128?(await file.text()).trim():'invalid')}catch{msg.textContent='授权文件读取失败'}};
- f.click()
-};
 const fragment122=location.hash.slice(1);
 if(fragment122)history.replaceState(null,'',location.pathname+location.search);
-start122(fragment122)
+if(manage){msg.textContent='管理此浏览器的授权';showAccess()}else start122(fragment122)
 })()
 </script></html>
