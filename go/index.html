@@ -24,9 +24,13 @@ function burst113(){
  }
  }catch{}
 }
-if(location.search==='?celebrate'){
-document.querySelector('main').innerHTML='<section style="text-align:center"><h2>✓ 任务完成</h2><p>彩带预览 · 不读写项目</p><button style="background:#25528a;color:white;border:0;border-radius:10px;padding:12px 26px;font-size:16px">再放一次</button></section>';
-document.querySelector('button').onclick=burst113;setTimeout(burst113,350);return}
+const primaryURL=new URL(location.href);
+const accessRequested=primaryURL.searchParams.get('access')==='1'&&!primaryURL.searchParams.has('v');
+const share=primaryURL.searchParams.get('sharecode');
+primaryURL.search='';
+if(share)primaryURL.searchParams.set('sharecode',share);
+primaryURL.pathname=primaryURL.pathname.replace(/index[.]html$/,'');
+if(primaryURL.href!==location.href)history.replaceState(null,'',primaryURL.href);
 const btn=document.querySelector('#openBtn'),msg=document.querySelector('#msg');
 async function launch(html,key){
 function officeTransport(endpoint,token){
@@ -200,7 +204,7 @@ const decrypt122=(key,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,
 const unpack122=b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 let busy122=false;
 const el=id=>document.getElementById(id);
-const prefs=new URL(location.href),manage=prefs.searchParams.get('access')==='1';
+const prefs=new URL(location.href),manage=accessRequested;
 prefs.searchParams.delete('access');prefs.hash='';
 const storeKey='pm122-office-keys';
 async function accessStore(action){
