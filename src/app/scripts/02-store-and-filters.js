@@ -27,7 +27,8 @@ function buildData(){
     aliasKeys.forEach(k=>{
       /* ts（录入时间）必须一起带上：最近动态按它排序，日期可以被手写成未来 */
       extra = extra.concat((store.logs[k]||[]).map(e=>({date:e.date, text:e.text, local:true,
-        chain130:!!e.chain130, fix:!!e.fix, ts: Number(e.ts)||0})));
+        chain130:!!e.chain130, fix:!!e.fix, ts: Number(e.ts)||0,
+        nodeTag: e.nodeTag || '', voucherSigs: Array.isArray(e.voucherSigs) ? e.voucherSigs : undefined})));
     });
     const seen = new Set(), entries = [];
     /* 删过的条目：源表改不动，靠这张墓碑表挡住；本机补录的会直接从 logs 里清掉 */
