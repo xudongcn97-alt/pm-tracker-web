@@ -1,5 +1,5 @@
 # 项目当前状态快照（CURRENT_STATE）
-n## v141 发布交接 · 2026-12-23
+## v141 发布交接 · 2026-12-23
 
 基准 main b275754，release/v141 已重新封包。合并前确认完整备份。GitHub Pages 与 WorkBuddy 上线均须另行核验。详见 [v141](releases/v141.md)。下方为开发历史。
 
