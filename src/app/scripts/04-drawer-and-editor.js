@@ -1,0 +1,2198 @@
+/* ============ 拖拽上传 ============ */
+const MAX_IMG_MB = 10;
+const OK_IMG_TYPES = ['image/jpeg','image/png','image/webp','image/gif','image/bmp'];
+const KIND_NAME = {sign:'验收单', equip:'设备清单', site:'现场记录'};
+
+function dropZone(kind, label, n){
+  return `<div class="dz" data-dz="${kind}" tabindex="0">
+    <span class="pz">Ctrl+V 粘贴到这里</span>
+    <div class="dzi">⤓</div>
+    <div class="dzt">${label}${n? ` <span class="dzc">${n}</span>` : ''}</div>
+    <div class="thumbs"></div>
+  </div>`;
+}
+function sigOf(f){ return f.__sig || ((f.name||'') + '|' + (f.size||0)); }
+
+/* 格式 / 空文件 / 体积校验 */
+function checkFiles(files){
+  const ok = [], errs = [];
+  files.forEach(f=>{
+    if(!OK_IMG_TYPES.includes(f.type)){ errs.push(f.name+'：格式不支持'); return; }
+    if(!f.size){ errs.push(f.name+'：空文件'); return; }
+    if(f.size > MAX_IMG_MB*1024*1024){
+      errs.push(f.name+'：'+(f.size/1048576).toFixed(1)+'MB，超过 '+MAX_IMG_MB+'MB');
+      return;
+    }
+    ok.push(f);
+  });
+  return {ok, errs};
+}
+function reportErrs(errs){
+  if(!errs.length) return;
+  const head = errs.slice(0,3).join('；');
+  toast('未通过校验：'+head+(errs.length>3? ` 等 ${errs.length} 个文件`:''));
+  console.warn('被拒文件', errs);
+}
+
+/* 拖拽绑定：进入/离开高亮，落下回调 */
+const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+/* 微信内置浏览器 / 手机端判定：决定登录方式的主次（微信扫码只在电脑可用） */
+const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
+const IS_MOBILE = IS_TOUCH || /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent || '')
+  || (window.innerWidth || 999) < 760;
+function pickImages(cb){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+  inp.onchange = ()=>cb(Array.from(inp.files||[]));
+  inp.click();
+}
+function setActiveDz(zone){
+  const scope = zone.closest('#newModal') || zone.closest('#dBody') || document;
+  document.querySelectorAll('.dz.active').forEach(z=>{
+    const zs = z.closest('#newModal') || z.closest('#dBody') || document;
+    if(zs === scope) z.classList.remove('active');
+  });
+  zone.classList.add('active');
+}
+function currentPasteZone(){
+  const modal = document.getElementById('newModal');
+  const drawer = document.getElementById('drawer');
+  if(modal && modal.classList.contains('on')){
+    return modal.querySelector('[data-dz].active') || modal.querySelector('[data-dz="site"]');
+  }
+  if(drawer && drawer.classList.contains('on')&&drawer.dataset.rc44Tab==='photos'){
+    const z = drawer.querySelector('[data-dz].active') || drawer.querySelector('[data-dz="site"]');
+    return z;
+  }
+  return null;
+}
+function bindDrop(el, onFiles){
+  let depth = 0;
+  el.addEventListener('click', ()=>{
+    setActiveDz(el);
+    if(IS_TOUCH||el.matches('#dBody [data-dz=equip]')) pickImages(files=>{ if(files.length) onFiles(files, el); });
+  });
+  el.addEventListener('focus', ()=>setActiveDz(el));
+  const on = ()=>el.classList.add('drag');
+  const off = ()=>{ depth = 0; el.classList.remove('drag'); };
+  el.addEventListener('dragenter', e=>{ e.preventDefault(); e.stopPropagation(); depth++; on(); });
+  el.addEventListener('dragover', e=>{ e.preventDefault(); e.stopPropagation(); if(e.dataTransfer) e.dataTransfer.dropEffect='copy'; on(); });
+  el.addEventListener('dragleave', e=>{
+    e.preventDefault(); e.stopPropagation();
+    depth--; if(depth<=0) off();
+  });
+  el.addEventListener('drop', e=>{
+    e.preventDefault(); e.stopPropagation();
+    off();
+    const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if(!files.length){ toast('没有检测到文件，请拖入图片'); return; }
+    onFiles(files, el);
+  });
+}
+/* 把图片文件写进某个项目的某类影像 */
+async function uploadToProject(r, kind, files, zone, auto){
+  if(zone.classList.contains('busy')) return;      /* 防止连拖两次并发写入 */
+  zone.classList.add('busy');
+  try{
+  const {ok, errs} = checkFiles(files);
+  if(!ok.length){ reportErrs(errs); return; }
+  /* 重复判定：同名同大小视为已存在 */
+  let existing = new Set();
+  try{
+    const all = await idbAll();
+    all.filter(o=>o.pkey===r.k).forEach(o=>{
+      existing.add(o.sig || ((o.orig||o.name||'')+'|'+(o.size||0)));
+    });
+  }catch(e){}
+  const dup = [], uniq = [], seen = new Set();
+  ok.forEach(f=>{
+    const g = sigOf(f);
+    if(existing.has(g) || seen.has(g)){ dup.push(f); return; }
+    seen.add(g); uniq.push(f);
+  });
+  if(!uniq.length){
+    toast('这 '+dup.length+' 张已经添加过了，未重复上传');
+    return;
+  }
+  let note = '';
+  if(kind==='site' && !auto){
+    const ans = await uiPrompt('给这批现场记录加个说明（可留空，留空则用文件名）',
+      {title:'现场记录说明', label:'例：进场卸货 / 屏体安装完成 / 调试现场', placeholder:'可留空'});
+    if(ans === null) return;
+    note = (ans||'').trim();
+  }
+  const files137=new Map();let n = 0, fail = 0, idx = 0;
+  for(const f of uniq){
+    idx++;
+    try{
+      const o = await shrink(f);
+      const nm = note? (uniq.length>1? note+' '+idx : note) : f.name.replace(/\.[^.]+$/,'');
+      const photoId137=await idbAdd({pkey:r.k, kind, name:nm, orig:(f.__orig||f.name), size:f.size, sig:sigOf(f), data:o.data, ts:Date.now()});
+      if(kind==='equip')files137.set(photoId137,f);
+      n++;
+    }catch(e){ fail++; }
+  }
+  await reloadImgs();
+  refresh();
+  setSaveState(true);
+  try{ markSyncDirty(); }catch(e){}
+  if(files137.size)window.Equipment137?.uploaded(r.k,files137);let msg = '已添加 '+n+' 张'+KIND_NAME[kind];
+  if(dup.length) msg += '，跳过 '+dup.length+' 张重复';
+  if(errs.length) msg += '，'+errs.length+' 个不合格';
+  if(fail) msg += '，'+fail+' 张处理失败';
+  toast(msg);
+  } finally{
+    zone.classList.remove('busy');
+  }
+}
+
+/* 粘贴到新建表单的待提交列表 */
+async function pasteToPending(kind, files){const target135=pending;
+  const zone = document.querySelector('#newModal [data-dz="'+kind+'"]');
+  if(zone && zone.classList.contains('busy')) return;
+  if(zone) zone.classList.add('busy');
+  try{
+    const {ok, errs} = checkFiles(files);
+    if(!ok.length){ reportErrs(errs); return; }
+    const seen = new Set(pending[kind].map(p=>p.sig));
+    let add = 0, dup = 0;
+    for(const f of ok){
+      const g = sigOf(f);
+      if(seen.has(g)){ dup++; continue; }
+      seen.add(g);
+      try{
+        const o = await shrink(f);
+        if(pending!==target135)return;pending[kind].push({source136:kind==='equip'?f:null,data:o.data, name:f.name.replace(/\.[^.]+$/,''), sig:g, size:f.size, orig:(f.__orig||f.name)});
+        add++;
+      }catch(e){}
+    }
+    drawPending();
+    let msg = '已粘贴 '+add+' 张'+KIND_NAME[kind];
+    if(dup) msg += '，跳过 '+dup+' 张重复';
+    if(errs.length) msg += '，'+errs.length+' 个不合格';
+    toast(msg);
+  } finally{
+    if(zone) zone.classList.remove('busy');
+  }
+}
+
+/* 把剪贴板里的图片文件改名成可读的名字 */
+function wrapPasted(files){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  const stamp = p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+  return files.map((f,i)=>{
+    let ext = '.png';
+    const m = (f.name||'').match(/\.[a-z0-9]+$/i);
+    if(m) ext = m[0];
+    const nm = '粘贴_'+stamp + (files.length>1? '_'+(i+1) : '') + ext;
+    try{
+      const nf = new File([f], nm, {type:f.type||'image/png', lastModified:Date.now()});
+      nf.__sig = sigOf(f);      /* 用原图签名做重复判定 */
+      nf.__orig = f.name || '';
+      return nf;
+    }
+    catch(e){
+      try{ f.__sig = sigOf(f); }catch(_){}
+      return f;
+    }
+  });
+}
+
+/* 全局 Ctrl+V */
+document.addEventListener('paste', async e=>{
+  const dt = e.clipboardData;
+  if(!dt) return;
+  const files = [];
+  Array.from(dt.items || []).forEach(it=>{
+    if(it.kind === 'file' && /^image\//.test(it.type)){
+      const f = it.getAsFile();
+      if(f) files.push(f);
+    }
+  });
+  if(!files.length) return;                 /* 普通文字粘贴不拦截 */
+  const zone = currentPasteZone();
+  if(!zone){ toast('先打开一个项目或点「新建项目」，再按 Ctrl+V 粘贴'); return; }
+  e.preventDefault();
+  const kind = zone.dataset.dz;
+  const wrapped = wrapPasted(files);
+  if(zone.closest('#newModal')){
+    await pasteToPending(kind, wrapped);
+  }else{
+    const r = DATA.find(x=>x.k===curKey);
+    if(!r){ toast('项目不存在或已被删除'); return; }
+    setActiveDz(zone);
+    await uploadToProject(r, kind, wrapped, zone, true);
+  }
+});
+
+/* ============ 影像画廊 ============ */
+let gallery103=[],observer103=null;
+const previews103=new Map();
+async function preview103(src){
+ if(!src?.startsWith('data:image/'))return src;
+ const k=await scHash(src);
+ if(previews103.has(k))return previews103.get(k);
+ const im=new Image();im.src=src;await im.decode();
+ const ratio=Math.min(1,300/Math.max(im.naturalWidth,im.naturalHeight));
+ if(ratio===1)return src;
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(im.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(im.naturalHeight*ratio));
+ const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(im,0,0,canvas.width,canvas.height);
+ const preview=canvas.toDataURL('image/jpeg',.72);
+ if(previews103.size>=100)previews103.delete(previews103.keys().next().value);
+ previews103.set(k,preview);return preview
+}
+function lazy103(wrap){
+ observer103?.disconnect();
+ const images=wrap.querySelectorAll('figure[data-preview] img');
+ const load=async el=>{
+  const src=gallery103[el.closest('figure').dataset.preview];
+  try{el.src=await thumb122(src)}catch{el.alt='图片暂不可用，点击重试'}
+ };
+ if(!window.IntersectionObserver){images.forEach(load);return}
+ observer103=new IntersectionObserver(rows=>{for(const row of rows)if(row.isIntersecting){observer103.unobserve(row.target);load(row.target)}},{rootMargin:'120px'});
+ images.forEach(el=>observer103.observe(el))
+}
+
+function gallery(items, label, rk){
+  if(!items.length) return '';
+  const head = `<div class="sec"${label==='设备清单'?' id="equipGallery137"':''}><h4><span class="hT">${label}</span><i class="hRule"></i><span class="secN">${items.length} 张</span></h4>`;
+  return head + `<div class="gal">${items.map((x,i)=>`
+      <figure class="gi" data-preview="${gallery103.push(x.src)-1}" data-cap="${esc(label)} ${i+1}${x.cap?' · '+esc(x.cap):''}"
+        data-deldyn="${x.del!==null? x.del : ''}" data-delfile="${x.file? esc(x.file) : ''}">
+        <img loading="lazy" decoding="async" alt="${esc(label)}${i+1}">
+        <button class="del" title="${x.raw?'从终端移除这张图':'删除这张图'}">×</button>
+        <figcaption>${label==='设备清单'?'图':label} ${i+1}${x.cap?' · '+esc(x.cap):''}</figcaption>
+      </figure>`).join('')}</div>
+    <div class="ghint">点击放大查看 · 每张图右上角 × 可删除${items.some(x=>x.raw)?'（原表影像仅从终端移除，源文件不动）':''}</div>
+  </div>`;
+}
+
+/* ============ 抽屉 ============ */
+let curKey = null;
+/* 阶段步骤条：主链三步 + 维修侧枝。节点可点，切换后进度条带动画、当前节点脉冲 */
+const MAIN_STEPS = ['跟进施工','已安装待验收','已完成'];
+/* 下一步提示：标签与正文分开排，不在正文里堆「阶段 · 下一步：」这种重复前缀 */
+function stageNextHTML(r){
+  const d = r.lastDate? Math.max(0, daysBetween(r.lastDate, todayStr())) : null;
+  let stay = (d!==null && d>0)? d : 0;
+  let lab, tx;
+  if(r.stage === '维修'){ lab = '下一步'; tx = '派师傅上门，修好后标记「已完成」'; }
+  else if(r.stage === '已安装待验收'){ lab = '下一步'; tx = imgList(r,'sign').length?'核对验收单，确认完成':'跟进验收单并上传'; }
+  else if(r.stage === '已完成'){ lab = '收尾'; tx = '可归档复盘；若门店报修，勾「维修过」并记一条维修进展'; stay = 0; }
+  else if(r.sub === '施工'){ lab = '下一步'; tx = '完工后标记「已安装待验收」'; }
+  else { lab = '下一步'; tx = '确认报价 / 订单，约进场时间'; }
+  return '<i class="stpNxLab">' + lab + '</i>' +
+    '<span class="stpNxTx">' + esc(tx) + '</span>' +
+    (['已安装待验收','已完成'].includes(r.stage)?'<span class="stpNxStay">验收单 '+imgList(r,'sign').length+' 张</span>':'')+
+    (stay? '<span class="stpNxStay">已停留 ' + stay + ' 天</span>' : '');
+}
+function stageStepperHTML(r){
+  const isFix = r.stage === '维修';
+  const idx = Math.max(0, MAIN_STEPS.indexOf(r.stage));
+  const pct = isFix? 0 : (idx === 0? 8 : (idx === 1? 54 : 100));
+  return '<div class="stepper" id="stagePick">' +
+    '<div class="stpTrack"><i class="stpFill" style="width:'+pct+'%"></i></div>' +
+    MAIN_STEPS.map((st,i)=>{
+      const on = st === r.stage;
+      const done = !isFix && i < idx;
+      return '<button class="stp '+(on?'on':'')+' '+(done?'done':'')+'" data-set="'+st+'">' +
+        '<span class="stpDot">'+(done? '✓' : (i+1))+'</span>' +
+        '<span class="stpLab">'+st+'</span>' +
+      '</button>';
+    }).join('') +
+    '<button class="stp stpFix '+(isFix?'on':'')+'" data-set="维修" title="售后/维修单">' +
+      '<span class="stpDot">修</span><span class="stpLab">维修</span>' +
+    '</button>' +
+  '</div>';
+}
+
+function openDrawer(idx, focus){
+  const r = DATA.find(x=>String(x.idx)===String(idx)); if(!r) return;
+  const k = r.k;
+  if(lgEdit){toast('请先保存或取消台账编辑');return;}
+  if(rc45Excluded===k&&rc43Key!==k)return;
+  if(ui.view!=='list'||!document.querySelector('#rows .row[data-open="'+r.idx+'"]')){rc45Navigate(r.idx,!!focus);return;}
+  if(curKey&&curKey!==k&&rc45FormActive()){toast('请先保存或取消当前项目编辑');return;}
+  if(curKey===k&&rc412Draft)return;
+  if(curKey===k&&((infoEditKey===k&&document.getElementById('ieForm'))||(flowEditKey===k&&document.getElementById('flowInfoForm'))))return;
+  liteRememberDraft();
+  if(infoEditKey && infoEditKey !== k){
+    toast('请先保存或取消当前的项目信息编辑');
+    return;
+  }
+  curKey = k;
+  document.getElementById('dTitle').textContent = r.proj;
+  const dEd = document.getElementById('dEdit');
+  if(dEd) dEd.onclick = ()=> document.getElementById('fxEdit')?.click();
+  document.getElementById('dMeta').innerHTML = `
+        ${r.repairTag?'<span class="badge b-fix">维修过</span>':''}
+    <span>编号 ${esc(r.noLabel || r.no)}</span>
+    <span>${esc(r.ptype||'—')} · ${esc(r.biz||'—')}</span>
+
+    <span>安排 ${esc(r.date||'—')}</span>
+    ${r.mergedCount>1?`<span style="color:var(--amber)">已合并 ${r.mergedCount} 条重复记录</span>`:''}`;
+  /* v25 排版：状态 → 项目信息 → 流程信息 → 进展记录 → 追加进展 → 影像 → 危险操作
+     进展默认只显示最近 5 条，更早的折叠，避免长历史把操作区顶出屏幕 */
+  const shownFrom = Math.max(0, r.entries.length - 5);
+  document.getElementById('dBody').innerHTML = `
+
+    <div class="sec">
+
+      ${stageStepperHTML(r)}
+      <div class="stpNext" id="stpNext">${stageNextHTML(r)}</div>
+      <div class="ghint">${
+        r.override
+          ? '已人工设定 · <a href="#" id="nReset" style="color:var(--accent);text-decoration:none">恢复自动识别</a>'
+          : (r.stageFrom === 'auto'
+              ? '自动识别 · 命中「'+esc(r.stageKey||'—')+'」· 原文「'+esc(String(r.stageHit||'').slice(0,20))+(String(r.stageHit||'').length>20?'…':'')+'」'
+              : '源表初始阶段 · 暂无进展可识别，追加一条进展后会自动更新')
+      }</div>
+    </div>
+    ${infoSectionHTML(r)}
+    ${rc412PanelHTML(r)}
+    <div class="sec" id="flowInfoSec">
+      <div class="secHead"><h4>施工安排${r.stage==='跟进施工'&&flowEditKey!==r.k?'<span class="pm136Stage">'+esc(r.sub||'跟进')+'</span>':''}</h4>${flowEditKey===r.k?'':'<button class="btn sm" id="flowEdit" type="button">编辑流程</button>'}</div>
+      <div id="flowInfoBody">${flowInfoBodyHTML(r)}</div>
+    </div>
+    ${liteProjectLedgerHTML(r)}
+    <div class="sec">
+      <h4><span class="hT">项目进展</span><i class="hRule"></i><span class="secN">${flowEntries(r).length} 条记录</span></h4>
+      ${ribbon135(r)}<div class="qa">
+        <div class="qaTop">
+          <span class="qaT">记一条进展</span>
+          <span class="qaH">回车即保存 · Shift+回车换行 · 日期可改</span>
+        </div>
+        <div class="qaRow">
+          <input type="date" id="nDate" value="${todayStr()}" title="日期">
+          <textarea id="nText" rows="2" placeholder="例：与总包确认 11/22 进场" title="进展内容"></textarea>
+          <label class="fixChk" title="勾选后这条标记为维修记录"><input type="checkbox" id="nFix"><span class="fixChkTxt">维修</span></label>
+          <button class="btn primary sm" id="nSave">保存</button>
+        </div>
+      </div>
+      ${timeline135(r)}
+    </div>
+    <div class="sec">
+      <h4><span class="hT">影像</span><i class="hRule"></i><span class="secN">${imgList(r,'sign').length + imgList(r,'equip').length + imgList(r,'site').length} 张</span></h4>
+      <div class="dzRow">
+        ${dropZone('sign','验收单', imgList(r,'sign').length)}
+        ${dropZone('equip','设备清单', imgList(r,'equip').length)}
+        ${dropZone('site','现场记录', imgList(r,'site').length)}
+      </div>
+      <div class="ghint">${IS_TOUCH
+        ? '轻触上方区域即可选图 · JPG/PNG/WEBP · 单张 ≤10MB'
+        : '拖入图片即可；或点选类别后按 <b>Ctrl+V</b> 粘贴 · JPG/PNG/WEBP/GIF/BMP · 单张 ≤10MB'}</div>
+    </div>
+    <div id="galWrap"></div>
+    <div class="dangerRow">
+      <button class="btn sm danger" id="delProj">删除此项目</button>
+    </div>
+    `;
+  group23(r);
+  if(!rc44Mount(r,focus)){document.getElementById('drawer').classList.remove('on');curKey=null;return;}
+  const more = document.getElementById('tlMore');
+  if(more) more.onclick = ()=>{
+    document.querySelectorAll('#dBody .tl .ev.hide').forEach(el=>el.classList.remove('hide'));
+    more.remove();
+  };
+  /* 完整流程时间线：展开更早节点（全量重渲染） */
+  const fm = document.querySelector('#dBody .ftlMore');
+  if(fm) fm.onclick = ()=>{
+    /* 只替换时间线部分，保留顶部 quickAdd 输入框 */
+    const full = flowTimelineHTML(DATA.find(x=>x.k===k), 0);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = full;
+    const newFtl = tmp.querySelector('.ftl');
+    const oldFtl = fm.closest('.sec').querySelector('.ftl');
+    if(newFtl && oldFtl) oldFtl.replaceWith(newFtl);
+    fm.remove();
+    document.querySelectorAll('#dBody [data-delog]').forEach(el=>el.onclick=ev=>{ev.preventDefault();ev.stopPropagation();deleteLogEntry(el.dataset.delog,el.dataset.sig);});
+  };
+  document.getElementById('nSave').onclick = ()=>doSave(k);
+  document.querySelectorAll('#dBody [data-delog]').forEach(el=>{
+    el.onclick = ev=>{
+      ev.preventDefault(); ev.stopPropagation();
+      deleteLogEntry(el.dataset.delog, el.dataset.sig);
+    };
+  });
+  /* 输入框里按回车等同点保存：少一次抬手 */
+  const ntx = document.getElementById('nText');
+  if(ntx){
+    ntx.onkeydown = e=>{
+      /* 回车 = 保存；Shift+回车 = 换行，便于写多行进展 */
+      if(e.key === 'Enter' && !e.isComposing && !e.shiftKey){ e.preventDefault(); doSave(k); }
+    };
+    /* 随内容长高，最高 190px 后自己滚动 */
+    ntx.oninput = ()=>{
+      ntx.style.height = 'auto';
+      ntx.style.height = Math.min(ntx.scrollHeight, 190) + 'px';
+    };
+  }
+  /* 流程信息：折叠 + 就地编辑（统一走 bindFlowInfo） */
+  bindFlowInfo(r);
+  bindInfoSection(r);
+  rc412Render(r);
+  document.querySelectorAll('[data-lite-addkind]').forEach(b=>b.onclick=()=>liteOpenProjectLedger(r,b.dataset.liteAddkind));
+  document.querySelectorAll('[data-lite-case]').forEach(b=>b.onclick=()=>open26(r,b.dataset.liteCase));
+  document.getElementById('liteProjectAll').onclick=()=>liteOpenProjectLedger(r);
+  const draft=liteProgressDrafts.get(k);if(draft){document.getElementById('nText').value=draft.text;if(draft.date)document.getElementById('nDate').value=draft.date;document.getElementById('nFix').checked=draft.fix;}
+  document.querySelectorAll('#stagePick .stp').forEach(b=>{
+    b.onclick = ()=>setStage(k, b.dataset.set);
+  });
+  const rst = document.getElementById('nReset');
+  if(rst) rst.onclick = ev=>{
+    if(ev) ev.preventDefault();
+    if(infoEditKey||flowEditKey){toast('请先保存或取消当前编辑');return;}
+    const _r = DATA.find(x=>x.k===k);
+    stageKeysOf(_r).forEach(kk=>{ delete store.stage[kk]; });
+    saveStore(); rebuild(); render();
+    const rr = DATA.find(x=>x.k===k); if(rr) openDrawer(rr.idx);
+    toast('已恢复自动识别阶段');
+  };
+  const dp = document.getElementById('delProj');
+  if(dp) dp.onclick = ()=>openDelModal(k);
+  renderGallery(r);
+  const dz0 = document.querySelector('#dBody [data-dz="site"]');
+  if(dz0)setActiveDz(document.getElementById('screen137')?document.querySelector('#dBody [data-dz="equip"]'):dz0);
+  if(focus) setTimeout(()=>document.getElementById('nText')?.focus(), 100);
+}
+/* ============ 项目信息编辑 ============ */
+let infoEditKey = null, infoDirty = false;
+const INFO_FIELDS = [
+  ['city','城市', 30, '如：上海'],
+  ['sup','总包联系人', 120, '姓名 + 电话，如：张工 000-0000-0000'],
+  ['addr','施工地址', 300, '商场地址 + 铺位号'],
+  ['equip','设备清单', 600, '品牌型号、尺寸、箱体、音响、播放盒等'],
+  ['fault','售后 / 故障', 300, '报修、维修、更换记录'],
+  ['spare','备品', 200, '备用模组、数量、存放位置'],
+  ['info','项目信息', 300, '屏体规格、开业时间、注意事项']
+];
+/* ---------- 项目字段统一落盘（弹窗与抽屉内联编辑共用） ---------- */
+function commitProjectEdit(k, data){
+  const r = DATA.find(x=>x.k===k);
+  const keys = (r && r.aliasKeys && r.aliasKeys.length)? r.aliasKeys : [k];
+  const orig = (r && r.origFields) || {};
+  /* 撤销快照：只覆盖本次会碰的四个映射 */
+  const snap = {
+    rename: keys.map(kk=>[kk, (store.rename||{})[kk]]),
+    brand:  keys.map(kk=>[kk, (store.brand||{})[kk]]),
+    stage:  keys.map(kk=>[kk, (store.stage||{})[kk]]),
+    fields: keys.map(kk=>[kk, JSON.parse(JSON.stringify((store.fields||{})[kk] || null))])
+  };
+  if(r && data.proj !== undefined && String(data.proj) !== String(r.proj)){
+    store.rename = store.rename || {};
+    keys.forEach(kk=>{ store.rename[kk] = data.proj; });
+  }
+  /* 品牌留空视为不改（清空会回落到源表，反而看不出效果） */
+  const brand = String(data.brand === undefined ? '' : data.brand).trim();
+  if(brand && brand !== ((r && r.brand) || '')){
+    store.brand = store.brand || {};
+    keys.forEach(kk=>{ store.brand[kk] = brand; });
+  }
+  /* 阶段：手动换过才冻结，没动就继续跟随进展推导 */
+  const stVal = String(data.stage === undefined ? '' : data.stage);
+  if(stVal && r && stVal !== r.stage){
+    store.stage = store.stage || {};
+    keys.forEach(kk=>{ store.stage[kk] = stVal; });
+  }
+  /* 其余字段：与源表一致就撤销覆盖，保证「改回去」是真的回退；
+     没动过的字段不写覆盖，避免只打开一次就留下「已修改」 */
+  const FIELDS = ['city','sup','addr','equip','fault','spare','info','ptype','date','biz'];
+  store.fields = store.fields || {};
+  keys.forEach(kk=>{
+    const cur = Object.assign({}, store.fields[kk] || {});
+    delete cur.contact;                       /* 旧版整段覆盖作废，拆成 sup/addr */
+    FIELDS.forEach(f=>{
+      if(!(f in data)) return;                /* 没传这个字段 → 不动 */
+      const val = String(data[f] === undefined ? '' : data[f]);
+      if(orig[f] !== undefined){
+        if(val !== String(orig[f])) cur[f] = val; else delete cur[f];
+      }else{
+        /* 源表没有这一列（城市/类型/日期）：只有真的改了才写 */
+        if(val !== String((r && r[f]) || '')){
+          if(val === '') delete cur[f]; else cur[f] = val;
+        }
+      }
+    });
+    if(Object.keys(cur).length) store.fields[kk] = cur;
+    else delete store.fields[kk];
+  });
+  return snap;
+}
+
+/* ---------- 抽屉内的编辑卡片 ---------- */
+/* 多行字段按内容自适应高度：售后/故障这种长文本不再被 54px 截断 */
+function autosizeIe(){
+  document.querySelectorAll('.ieForm textarea').forEach(el=>{
+    el.style.height = 'auto';
+    el.style.height = Math.min(260, Math.max(54, el.scrollHeight + 2)) + 'px';
+  });
+}
+
+/* 就地保存/取消后重开详情：保留滚动位置，不把人甩回顶部 */
+function reopenDrawerKeepScroll(k){
+  const b = document.getElementById('dBody');
+  const keep = b ? b.scrollTop : 0;
+  const r = DATA.find(x=>x.k===k);
+  if(r) openDrawer(r.idx);
+  const b2 = document.getElementById('dBody');
+  if(b2) b2.scrollTop = keep;
+}
+
+function inlineEditHTML(r){
+  const opt = (list, cur) => list.map(v=>`<option value="${esc(v)}"${String(cur||'')===v?' selected':''}>${esc(v)}</option>`).join('');
+  /* 下拉选项直接复用新建弹窗里那份，避免两处各写一遍以后不同步 */
+  const listOf = sel => {
+    const el = document.querySelector('#newModal ' + sel);
+    return el ? [...el.options].map(o=>o.value) : [];
+  };
+  const f = (id, label, val, ph, wide, tag) => `<label class="ieF${wide?' fw':''}"><span>${label}</span>${
+    tag==='ta' ? `<textarea id="${id}" placeholder="${ph||''}">${esc(val||'')}</textarea>`
+    : `<input id="${id}" value="${esc(val||'')}" placeholder="${ph||''}" autocomplete="off">`}</label>`;
+  return `<div class="ieForm" id="ieForm">
+    <div class="ieGrid">
+      ${f('ie_proj','项目名称', r.proj, '品牌 + 门店 / 商场', true)}
+      <label class="ieF"><span>安排时间</span><input type="date" id="ie_date" value="${esc(r.date||'')}"></label>
+      <label class="ieF"><span>当前阶段</span><select id="ie_stage">${opt(STAGES, r.stage)}</select></label>
+      <label class="ieF"><span>产品类型</span><select id="ie_ptype">${opt(listOf('#fPtype'), r.ptype)}</select></label>
+      <label class="ieF"><span>业务类型</span><select id="ie_biz">${opt(listOf('#fBiz'), r.biz)}</select></label>
+      ${f('ie_brand','品牌', r.brand, '示例品牌 / 示例品牌 / 話梅…')}
+      ${f('ie_city','城市', r.city, '如：上海')}
+      ${f('ie_sup','总包联系人', r.sup, '姓名 电话；可多行', true, 'ta')}
+      ${f('ie_addr','施工地址', r.addr, '省市区 + 商场 + 铺位号', true, 'ta')}
+      ${f('ie_equip','设备清单', r.equip, '品牌型号 / 尺寸 / 屏体数量 / 音响 / 播放盒…', true, 'ta')}
+      ${f('ie_fault','售后/故障', r.fault, '故障现象、更换记录…', true, 'ta')}
+      ${f('ie_spare','备品', r.spare, '留在门店的备用件', false, 'ta')}
+      ${f('ie_info','项目信息', r.info, '屏体规格、开业时间等', true, 'ta')}
+    </div>
+    <div class="ieActs">
+      <button class="btn primary sm" id="ieSave">保存修改</button>
+      <button class="btn sm" id="ieCancel">取消</button>
+      <span class="hint">保存后在本机生效</span>
+    </div>
+  </div>`;
+}
+
+async function saveInlineEdit(k){
+  const r = DATA.find(x=>x.k===k);
+  if(!r){ toast('项目不存在或已被删除'); {const was113=DATA.find(x=>x.k===k)?.stage;rebuild();if((wrote)&&was113&&was113!=="已完成"&&DATA.find(x=>x.k===k)?.stage==="已完成")burst113();} render(); return; }
+  const v = id => ((document.getElementById(id)||{}).value || '').trim();
+  const proj = v('ie_proj');
+  if(!proj){ toast('请填写项目名称'); const el=document.getElementById('ie_proj'); if(el) el.focus(); return; }
+  /* 同名会被合并成一条，先拦住 */
+  if(normName(proj) !== normName(r.proj)){
+    const dup = DATA.find(x=>x.k!==k && normName(x.proj)===normName(proj));
+    if(dup){ toast('已有同名项目「' + dup.proj + '」，改名后会被合并；请换一个名字'); return; }
+  }
+
+  const next = {
+    proj, date: v('ie_date'), stage: v('ie_stage'),
+    ptype: v('ie_ptype'), biz: v('ie_biz'),
+    brand: v('ie_brand'), city: v('ie_city'), sup: v('ie_sup'),
+    addr: v('ie_addr'), equip: v('ie_equip'), fault: v('ie_fault'),
+    spare: v('ie_spare'), info: v('ie_info')
+  };
+
+  /* 一点没改就别写盘：以前会照样覆盖一遍，看不出「保存成功」和「什么都没发生」的区别 */
+  /* 换行与连续空格不算改动：源表里「姓名\n电话\n总包」这种多行文本，
+     用单行控件读回来会被压成一行，逐字符比较就会误判成「改过了」 */
+  const nrm = t => String(t === undefined || t === null ? '' : t)
+    .replace(/\r\n/g, '\n').replace(/[ \t\u3000]+/g, ' ').trim();
+  const same = Object.keys(next).every(f=> nrm(r[f]) === nrm(next[f]));
+  if(same){
+    infoEditKey = null; infoDirty = false;
+    reopenDrawerKeepScroll(k);
+    toast('没有检测到修改');
+    return;
+  }
+
+  /* 把信息字段整组清空属于破坏性操作：确认一次，并列出具体清掉哪几项 */
+  const willClear = INFO_FIELDS
+    .filter(([f])=> !next[f] && String(r[f]||'').trim())
+    .map(([,label])=> label);
+  const allEmpty = INFO_FIELDS.every(([f])=> !next[f]);
+  if(allEmpty && willClear.length){
+    const ok = await uiConfirm(
+      '这次保存会清空 ' + willClear.length + ' 项：' + willClear.join('、') + '。\n\n清空后在本机生效，可用提示条上的「撤销」找回。',
+      {title:'清空项目信息', okText:'清空', cancelText:'取消', danger:true});
+    if(!ok) return;
+  }
+
+  const snap = commitProjectEdit(k, next);
+  const wrote = saveStore();
+  infoEditKey = null; infoDirty = false;
+  rebuild(); render();
+  reopenDrawerKeepScroll(k);
+  toast((!wrote
+    ? '已更新（仅本次会话，刷新会丢）'
+    : (lsStale ? '已更新，但没写进本地存储：可能另一个窗口同时改过，请刷新后重试' : '项目已更新')
+  ), {label:'撤销', fn:()=>{
+    snap.rename.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.rename||{})[kk]; else store.rename[kk] = vv; });
+    snap.brand.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.brand||{})[kk]; else store.brand[kk] = vv; });
+    snap.stage.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.stage||{})[kk]; else store.stage[kk] = vv; });
+    snap.fields.forEach(([kk,vv])=>{ if(vv===null) delete (store.fields||{})[kk]; else store.fields[kk] = vv; });
+    saveStore(); rebuild(); render();
+    reopenDrawerKeepScroll(k);
+    toast('已撤销修改');
+  }});
+}
+
+function rows23(cells){
+ const missing=[],filled=[];
+ for(const [label,value,wide,action] of cells){
+  const text=String(value??'');
+  if(!text.trim()){missing.push('<dt>'+esc(label)+'</dt>');continue}
+  filled.push({label,text,wide,action});
+ }
+ let paired=false;
+ const rows=filled.map(({label,text,wide,action},i)=>{
+  const half=paired||(!wide&&i+1<filled.length&&!filled[i+1].wide);
+  paired=half&&!paired;
+  const cls=half?'pair23':'full23'+(text.length>16||text.includes('\n')?' long24':'');
+  return '<div class="'+cls+'"><dt>'+esc(label)+'</dt><dd>'+esc(text)+(action||'')+'</dd></div>';
+ });
+ if(missing.length)rows.push('<div class="full23 missing28">'+missing.join('')+'<dd>未填写</dd></div>');
+ return '<dl class="rows23">'+rows.join('')+'</dl>';
+}
+function has136(v){return String(v??'').trim().length>0}
+function display136(label,value,empty='',kind=''){
+ const ok=has136(value);
+ if(!ok&&!empty)return '';
+ const phone=kind==='person'&&(String(value||'').match(/1[3-9][0-9]{9}/)||[])[0];
+ if(kind==='person'&&(phone||String(value||'').length>9))kind+=' longPerson';
+ const dial=phone?' <a class="telLink" href="tel:'+phone+'">拨号</a>':'';
+ return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+dial+'</dd></div>';
+}
+function infoSectionHTML(r){
+ const editing=infoEditKey===r.k;
+ const detail=display136('施工地址',r.addr,'','address')+
+   display136('品牌',r.brand,'','short')+display136('城市',r.city,'','short')+
+   display136('设备清单',r.equip,'','equipment')+display136('备品',r.spare)+
+   display136('售后 / 故障',r.fault,'','wide')+display136('项目备注',r.info,'','wide');
+ const body=editing?inlineEditHTML(r):detail?'<dl class="pm136Info">'+detail+'</dl>':'';
+ const merged=r.mergedCount>1?'<div class="specNote">合并来源 · '+esc((r.aliasNos||[]).join(' / '))+'</div>':'';
+ const action=editing?'':'<button type="button" id="fxEdit" class="btn sm">编辑项目</button>';
+ return '<div class="sec" id="infoSec"><div class="secHead"><h4>项目信息</h4>'+action+'</div>'+body+merged+'</div>';
+}
+function flowInfoBodyHTML(r){
+ const m=r.meta||{},editing=flowEditKey===r.k,active=r.stage==='跟进施工';
+ const warn=m.planEnd&&(!m.planStart||m.planEnd<m.planStart)?(!m.planStart?'计划进场日期待确认':'计划完成早于计划进场，请核对'):m.planEnd&&r.stage!=='已完成'&&m.planEnd<todayStr()?'计划完成已逾期 '+daysBetween(m.planEnd,todayStr())+' 天':'';
+ const dates=editing?'':display136('计划进场',m.planStart,active?'待定':'','pm136Date')+display136('计划完成',m.planEnd,active?'待定':'','pm136Date');
+ const people=(infoEditKey===r.k?'':display136('总包联系人',r.sup,'','person'))+(editing?'':display136('安装负责人',r.owner,active?'未指派':'','person'));
+ const line=(s,cls)=>s?'<dl class="'+cls+'">'+s+'</dl>':'';
+ const grid=dates||people?'<div class="pm136Summary">'+line(dates,'pm136Dates')+line(people,'pm136People')+'</div>':'';
+ const note=editing?flowInfoFormHTML(r):line(display136('流程备注',m.note),'pm136Note');
+ return grid+note+(warn&&!editing?'<div class="warn23">'+esc(warn)+'</div>':'');
+}
+
+function group23(r){
+ const b=document.getElementById('dBody');
+ const nodes=[...b.children];
+ const add=cls=>{const el=document.createElement('div');el.className=cls;b.append(el);return el;};
+ const status=add('rc45Status'),left=add('rc44Left'),right=add('rc44Right'),photos=add('rc44Photos'),danger=add('rc44Danger');
+ const sheet=document.createElement('div');
+ sheet.className='pm136Overview';
+ left.append(sheet);
+ for(const el of nodes){
+  if(el.querySelector('#stagePick')){el.dataset.rc44Part='stage';status.append(el);}
+  else if(el.id==='infoSec'){el.dataset.rc44Part='info';sheet.append(el);}
+  else if(el.id==='rc412Equip'){el.dataset.rc44Part='equipment';left.append(el);}
+  else if(el.id==='flowInfoSec'){el.dataset.rc44Part='flow';sheet.prepend(el);}
+  else if(el.matches('.liteProjectLedger')){el.dataset.rc44Part='ledger';right.append(el);}
+  else if(el.querySelector('#nText')){el.dataset.rc44Part='progress';right.append(el);}
+  else if(el.querySelector('.dzRow')||el.id==='galWrap')photos.append(el);
+  else if(el.matches('.dangerRow'))danger.append(el);
+  else left.append(el);
+ }
+}
+function optionKey23(x){return String(x??'').trim().replace(/\s+/g,' ')}
+function options23(values){return [...new Set(values.map(optionKey23).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'))}
+
+function bindInfoSection(r){
+  const k = r.k;
+  const e = document.getElementById('fxEdit');
+  if(e) e.onclick = ()=>{
+    if(rc412Draft||flowEditKey){toast('请先保存或取消当前编辑');return;}
+    infoEditKey = k; infoDirty = false;
+    openDrawer(r.idx);
+    setTimeout(()=>{ const el = document.getElementById('ie_proj'); if(el){ el.focus(); if(el.select) el.select(); } }, 80);
+  };
+  const sv0 = document.getElementById('ieSave');
+  if(sv0) sv0.onclick = ()=> saveInlineEdit(k);
+  const cc0 = document.getElementById('ieCancel');
+  if(cc0) cc0.onclick = ()=> cancelInfoEdit(k);
+  document.querySelectorAll('#infoSec .ieF input, #infoSec .ieF select, #infoSec .ieF textarea').forEach(el=>{
+    el.oninput = ()=>{ infoDirty = true; autosizeIe(); };
+    el.onchange = ()=>{ infoDirty = true; };
+  });
+  /* 展开后先按内容撑一次高度 */
+  autosizeIe();
+  const sv = document.getElementById('fxSave');
+  if(sv) sv.onclick = ()=>saveInfoFields(k);
+  const cc = document.getElementById('fxCancel');
+  if(cc) cc.onclick = ()=>cancelInfoEdit(k);
+  INFO_FIELDS.forEach(([f,,max])=>{
+    const el = document.getElementById('fx_'+f);
+    if(!el) return;
+    el.oninput = ()=>{
+      infoDirty = true;
+      const c = document.querySelector('.flc[data-for="'+f+'"]');
+      if(c) c.textContent = el.value.length + '/' + max;
+    };
+  });
+}
+function collectInfo(){
+  const v = id => (document.getElementById('fx_'+id)||{}).value || '';
+  const out = {};
+  INFO_FIELDS.forEach(([f])=>{ out[f] = v(f).trim(); });
+  return out;
+}
+function cancelInfoEdit(k){
+  const go = ()=>{
+    infoEditKey = null; infoDirty = false;
+    reopenDrawerKeepScroll(k);
+  };
+  if(!infoDirty){ go(); return; }
+  uiConfirm('放弃未保存的修改？', {title:'放弃修改', okText:'放弃', cancelText:'继续编辑', danger:true})
+    .then(ok=>{ if(ok) go(); });
+}
+async function saveInfoFields(k){
+  const r = DATA.find(x=>x.k===k);
+  if(!r){ toast('项目不存在或已被删除'); return; }
+  const val = collectInfo();
+  /* 校验 1：长度（maxlength 已限，这里兜底防粘贴越界） */
+  for(const [f,label,max] of INFO_FIELDS){
+    if(val[f].length > max){ toast(label+' 超出 '+max+' 字上限（当前 '+val[f].length+' 字）'); return; }
+  }
+  /* 校验 2：总包/地址里写了电话就必须含数字 */
+  if(/电话|手机|联系方式/.test(val.sup) && !/\d/.test(val.sup)){
+    toast('总包联系人里写了联系方式，但没有号码，请补充或删掉该词'); return;
+  }
+  /* 校验 3：没有实际修改 */
+  /* 「有没有改动」必须按 INFO_FIELDS 的真实字段比：
+     以前这里用了 contact（早被拆成 sup/addr），cur.contact 恒为空，
+     于是「改了没有」和「是否全空」两处判断都跟真实字段对不上。 */
+  const cur = {};
+  INFO_FIELDS.forEach(([f])=>{ cur[f] = r[f] || ''; });
+  const changed = INFO_FIELDS.some(([f])=> val[f] !== cur[f]);
+  if(!changed){
+    infoEditKey = null; infoDirty = false;
+    openDrawer(r.idx); toast('没有检测到修改'); return;
+  }
+  /* 校验 4：把七项全部清空才二次确认，并列出实际会清掉哪几项；
+     有内容不会被误判成「都为空」，也不会拿空表去覆盖。 */
+  if(INFO_FIELDS.every(([f])=> !val[f])){
+    const willClear = INFO_FIELDS.filter(([f])=> String(cur[f]||'').trim()).map(([,label])=>label);
+    if(!willClear.length){
+      infoEditKey = null; infoDirty = false;
+      openDrawer(r.idx); toast('七项本来就是空的，没有可清的内容'); return;
+    }
+    if(!(await uiConfirm('这次保存会清空 ' + willClear.length + ' 项：' + willClear.join('、') + '。\n\n清空后在本机生效。',
+      {title:'清空项目信息', okText:'清空', danger:true}))) return;
+  }
+  const keys = r.aliasKeys || [k];
+  const orig = r.origFields || {};
+  const prev = {};
+  keys.forEach(kk=>{ prev[kk] = JSON.parse(JSON.stringify((store.fields||{})[kk] || {})); });
+  store.fields = store.fields || {};
+  keys.forEach(kk=>{
+    const cur = Object.assign({}, store.fields[kk] || {});
+    delete cur.contact;                                  /* 已拆成 sup / addr，旧的整段覆盖作废 */
+    INFO_FIELDS.forEach(([f])=>{
+      if(val[f] !== (orig[f] || '')) cur[f] = val[f];   /* 与原表不同 → 记覆盖 */
+      else delete cur[f];                               /* 改回原值 → 撤销该字段覆盖 */
+    });
+    if(Object.keys(cur).length) store.fields[kk] = cur;
+    else delete store.fields[kk];
+  });
+  /* 落盘：先看写没写进去，再决定要不要回读校验。
+     以前不管写入成没成，都直接去回读，于是把「存储不可用」误报成
+     「保存失败：写入本地存储未生效」，还把用户刚改的值撤掉了。 */
+  const wrote = saveStore();
+  if(!wrote){
+    /* 内存里已经改好：不回滚，标明"只在本次会话有效" */
+    infoEditKey = null; infoDirty = false;
+    rebuild(); render();
+    const rw = DATA.find(x=>x.k===k); if(rw) openDrawer(rw.idx);
+    toast('已改（仅本次会话）：本地存储不可用，刷新会丢');
+    return;
+  }
+  let readbackOK = true;
+  try{
+    const raw = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    const got = JSON.stringify((raw.fields||{})[k] || null);
+    const want = JSON.stringify((store.fields||{})[k] || null);
+    readbackOK = (got === want);
+  }catch(e){ readbackOK = false; }
+  if(!readbackOK){
+    /* 写成功但回读不一致：多半是另一个标签页同时改过本地数据。
+       改动已在内存生效，不回滚；提示刷新后重新保存。 */
+    infoEditKey = null; infoDirty = false;
+    rebuild(); render();
+    const rr = DATA.find(x=>x.k===k); if(rr) openDrawer(rr.idx);
+    toast('已改，但没写进本地存储：可能另一个窗口同时改过，请刷新后重试');
+    return;
+  }
+  infoEditKey = null; infoDirty = false;
+  rebuild(); render();
+  const r2 = DATA.find(x=>x.k===k);
+  if(r2) openDrawer(r2.idx);
+  toast('项目信息已保存', {label:'撤销', fn:()=>{
+    keys.forEach(kk=>{
+      if(Object.keys(prev[kk]).length) store.fields[kk] = prev[kk];
+      else delete store.fields[kk];
+    });
+    saveStore(); rebuild(); render();
+    const r3 = DATA.find(x=>x.k===k);
+    if(r3) openDrawer(r3.idx);
+    toast('已撤销修改');
+  }});
+}
+function restoreInfoFields(k){
+  const r = DATA.find(x=>x.k===k); if(!r) return;
+  const keys = r.aliasKeys || [k];
+  keys.forEach(kk=>{ delete (store.fields||{})[kk]; });
+  saveStore(); rebuild(); render();
+  reopenDrawerKeepScroll(k);
+  toast('已恢复源表内容');
+}
+
+function closeDrawer(force){
+  if(rc412Draft){toast("请先保存或取消设备配置编辑");return;}
+  if(!force&&flowEditKey){toast('请先保存或取消流程信息编辑');return;}
+  liteRememberDraft();
+  if(!force && infoEditKey && infoDirty){
+    uiConfirm('项目信息还有未保存的修改，确定放弃？',
+      {title:'放弃修改', okText:'放弃', cancelText:'继续编辑', danger:true})
+      .then(ok=>{ if(ok){ infoEditKey = null; infoDirty = false; closeDrawer(true); } });
+    return;
+  }
+  infoEditKey = null; infoDirty = false;
+  const temporary=rc45Temporary;rc44Park();
+  document.getElementById('drawer').classList.remove('on');
+  rc43Key=null;rc43Tab='overview';curKey=null;rc45Temporary=null;rc45Excluded=null;
+  if(ui.view==='list'){if(temporary)render();else rc43Apply();}
+}
+// Read the same current versions as the project overview, including screens created in dev3.
+function screenList137(r){
+ const active=rc412Groups(r).filter(g=>g.heads.length===1&&!g.heads[0].archived&&
+   g.versions.some(v=>v.screen137===true||v.data.note==='整屏尺寸，数量按屏计'))
+   .sort((a,b)=>a.versions.at(-1).ts-b.versions.at(-1).ts).map(g=>g.heads[0].data);
+ if(!active.length)return '';
+ const total=active.every(it=>+it.quantity>0)?active.reduce((n,it)=>n+Number(it.quantity),0):null;
+ return '<section class="saved137"><div><strong>屏幕清单</strong><b>'+active.length+' 行'+(total?' · '+total+' 块':'')+'</b></div>'+
+ active.map(it=>'<div class="config137"><span>'+esc(it.name)+'</span><span>'+esc(it.model||'—')+'</span><b>'+esc(it.quantity?it.quantity+' 块':'—')+'</b></div>').join('')+'</section>'
+}
+function equipmentGallery137(r,equip,wrap){
+ const saved=screenList137(r);
+ if(can130&&!equip.length)window.Equipment137?.empty(r.k);
+ let box=wrap.querySelector('#equipGallery137');
+ if(!box&&saved){
+  box=document.createElement('div');box.className='sec';box.id='equipGallery137';
+  box.innerHTML='<h4><span class="hT">设备清单</span><i class="hRule"></i></h4>';
+  wrap.prepend(box)
+ }
+ if(!box)return;
+ if(saved)box.insertAdjacentHTML('beforeend',saved);
+ if(can130&&equip.length)window.Equipment137?.mount(r,box,equip)
+}
+
+function renderGallery(r){gallery103=[];
+  const sign = imgList(r,'sign'), equip = imgList(r,'equip'), site = imgList(r,'site');
+  const wrap = document.getElementById('galWrap');
+  const total = sign.length + equip.length + site.length;
+  wrap.innerHTML = total
+    ? (gallery(sign,'验收单',r.k) + gallery(equip,'设备清单',r.k) + gallery(site,'现场记录',r.k))
+    : `<div class="sec"><h4><span class="hT">影像</span><i class="hRule"></i></h4><div class="galEmpty">还没有影像 · 拖入上方任一区域即可添加</div></div>`;
+
+  const hid = ((store.hideImgs||{})[r.k]||[]);
+  if(hid.length){
+    wrap.insertAdjacentHTML('beforeend',
+      `<div class="restoreBar">本机已移除 ${hid.length} 张原表影像 · <button id="restoreHid">全部恢复</button></div>`);
+    const rb = document.getElementById('restoreHid');
+    if(rb) rb.onclick = ()=>{
+      store.hideImgs[r.k] = [];
+      saveStore(); refresh(); toast('已恢复 '+hid.length+' 张原表影像');
+    };
+  }
+
+  equipmentGallery137(r,equip,wrap);lazy103(wrap);document.querySelectorAll('#galWrap .gi').forEach(el=>{
+    el.onclick = ev=>{
+      if(ev.target.closest('.del')) return;
+      openLB(gallery103[el.dataset.preview], el.dataset.cap, el.dataset.deldyn, el.dataset.delfile);
+    };
+    const b = el.querySelector('.del');
+    if(b) b.onclick = ev=>{
+      ev.stopPropagation();
+      if(el.dataset.deldyn) delDynImg(r, el.dataset.deldyn);
+      else if(el.dataset.delfile) delStaticImg(r.k, el.dataset.delfile);
+    };
+  });
+
+  document.querySelectorAll('#dBody [data-dz]').forEach(z=>{
+    if(z.dataset.dz==='equip'){
+      z.setAttribute('role','button');z.setAttribute('aria-label','设备清单，添加图片并识别');
+      z.querySelector('.dzi').textContent='＋';
+      z.querySelector('.dzt').insertAdjacentHTML('beforeend','<small class="pick137">选图识别</small>');
+      z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();z.click()}};
+    }
+    bindDrop(z, (files)=>uploadToProject(r, z.dataset.dz, files, z));
+  });
+}
+
+/* 删除本机上传的图片（可撤销） */
+const removed136=new Map();
+let review136=null;
+function missing136(hashes,keep){
+ const counts=new Map(),out=[];
+ for(const h of keep)counts.set(h,(counts.get(h)||0)+1);
+ hashes.forEach((h,i)=>{if(counts.get(h))counts.set(h,counts.get(h)-1);else out.push(i)});
+ return out
+}
+async function guard136(remote,local,images,down=false){
+ const hashes=await scImageHashes(images);
+ const src=down?local.images:images,keys=down?await scImageHashes(src):hashes;
+ const ids=missing136(keys,down?hashes:local.ih);
+ if(!ids.length)return;
+ const tag=JSON.stringify([remote.token,down?local.signature:null,down,ids.map(i=>keys[i]).sort()]);
+ if(!down){
+  const allowed=new Map(removed136);
+  if(remote.token===syncState.base&&ids.every(i=>{
+   const k=JSON.stringify([remote.token,keys[i]]),n=allowed.get(k)||0;
+   allowed.set(k,n-1);return n>0
+  }))return;
+  if(review136?.tag===tag&&review136.ok){review136=null;return}
+ }
+ const rows=ids.map(i=>{
+  const o=src[i],r=DATA.find(r=>r.k===o.pkey||r.aliasKeys?.includes(o.pkey));
+  return [r?.proj||o.pkey,({equip:'设备清单',site:'现场',sign:'签收'})[o.kind]||o.kind,o.name||o.orig||'未命名图片'].join(' · ')
+ });
+ review136={tag,rows,down};
+ bootBlocked103=false;conflict103=true;
+ throw Error((down?'云端已移除 ':'本机已移除 ')+ids.length+' 张图片，请核对下方清单')
+}
+function show136(body){
+ const x=review136;
+ if(!x||!scErr||syncBusy||!scErr.includes('请核对下方清单'))return;
+ const retry=body.querySelector('#retry103'),card=document.createElement('section');
+ retry.hidden=true;retry.after(card);card.className='pc103';
+ const list=document.createElement('ol');list.style.cssText='max-height:180px;overflow:auto;overflow-wrap:anywhere;padding-left:22px';
+ x.rows.forEach(s=>{const li=document.createElement('li');li.textContent=s;list.append(li)});
+ const b=document.createElement('button');b.className='btn primary';b.textContent=x.down?'按云端更新本机':'确认本机删除';
+ const hint=document.createElement('p');
+ hint.textContent=x.down?'将先下载本机备份，再按云端更新。':'仅移除上列图片，同时保存本机其他改动。提交前自动备份原云端记录。';
+ card.append(list,hint,b);
+ b.onclick=async()=>{
+  if(syncBusy||review136!==x)return;
+  
+  if(syncBusy||review136!==x)return;
+  await scRun(async()=>{
+   const l=await scLocal(),r=scRemote=await scRemoteRead();
+   if(x.down){
+    if(l.signature!==syncState.local||JSON.parse(x.tag)[0]!==r.token||JSON.parse(x.tag)[1]!==l.signature)throw Error('本机或云端有新改动，未覆盖本机，请重试以重新合并。');
+    quickProtect(l.data,r.data.store);
+    if(!await scApply(r,l,'replace',false))throw Error('已取消，请核对下方清单');
+    if(!syncState.aligned)throw Error('本机与云端仍有差异，请重试');
+   }else{
+    if(r.token!==syncState.base||JSON.parse(x.tag)[0]!==r.token){
+     review136=null;
+     if(r.data&&l.signature===syncState.local&&r.data.rc47ImageHash===await scHash(l.ih)){
+      quickProtect(l.data,r.data.store);await scApply(r,l,'replace',true);
+      if(syncState.aligned){quickOn();return}
+     }
+     throw Error('其他设备已更新云端，未提交删除。请重试以读取最新记录。')
+    }
+    syncState.auto=syncState.aligned=true;x.ok=true;
+    try{await scPush(true)}finally{x.ok=false}
+   }
+   review136=null;quickSeen=l.g;wake104=false;quickOn()
+  },true)
+ }
+}
+
+async function delDynImg(r, id){
+  let rec = null;
+  try{
+    const all = await idbAll();
+    rec = all.find(o=>o.id === Number(id));
+  }catch(e){}
+  if(!rec){ toast('图片不存在，可能已被删除'); rebuild(); render(); renderGallery(r); return; }
+  if(!(await uiConfirm('删除这张图片？\n本机影像库中的该文件会被清除，可撤销。',
+      {title:'删除图片', okText:'删除', danger:true}))) return;
+  try{
+    const key136=JSON.stringify([syncState.base,await imageHash122(rec)]);
+    await idbDel(rec.id);
+    removed136.set(key136,(removed136.get(key136)||0)+1);
+    await reloadImgs();
+    setSaveState(true);
+    rebuild(); render();
+    const rr = DATA.find(x=>x.k===r.k);
+    if(rr) openDrawer(rr.idx);
+    toast('已删除图片', {label:'撤销', fn:async()=>{
+      try{
+        await idbAdd({pkey:rec.pkey, kind:rec.kind, name:rec.name, orig:rec.orig,
+          size:rec.size, sig:rec.sig, data:rec.data, ts:rec.ts});
+        await reloadImgs(); rebuild(); render();
+        const r2 = DATA.find(x=>x.k===rec.pkey);
+        if(r2) openDrawer(r2.idx);
+        removed136.delete(key136);toast('已恢复图片');
+      }catch(e){ toast('恢复失败：'+e.message); }
+    }});
+  }catch(e){ toast('删除失败：'+e.message); }
+}
+
+/* 从终端移除原表影像（源文件不动，可恢复） */
+async function delStaticImg(rk, file){
+  if(!(await uiConfirm('从终端移除这张图片？\n源文件仍在 assets 目录 / 便携包内，可随时恢复。',
+      {title:'移除图片', okText:'移除', danger:true}))) return;
+  store.hideImgs = store.hideImgs || {};
+  const arr = store.hideImgs[rk] = (store.hideImgs[rk] || []);
+  if(!arr.includes(file)) arr.push(file);
+  saveStore();
+  rebuild(); render();
+  const r = DATA.find(x=>x.k===rk);
+  if(r) openDrawer(r.idx);
+  toast('已移除原表影像（源文件保留）', {label:'撤销', fn:()=>{
+    store.hideImgs[rk] = (store.hideImgs[rk]||[]).filter(x=>x!==file);
+    saveStore(); rebuild(); render();
+    const r2 = DATA.find(x=>x.k===rk);
+    if(r2) openDrawer(r2.idx);
+    toast('已恢复该图片');
+  }});
+}
+
+/* ---------- 流程信息：默认读，点了「编辑」才变表单 ---------- */
+let flowEditKey = null;    /* 哪条项目的流程信息正在编辑 */
+function flowInfoFormHTML(r){
+  const m = r.meta || {};
+  const hint = r.stage === '跟进施工' ? '两项日期为计划节点' : '子状态仅在「跟进施工」阶段可改';
+  return `<div class="ieForm" id="flowInfoForm">
+    <div class="ieGrid">
+      <label class="ieF"><span>安装负责人</span><input id="mOwner" placeholder="未指派" value="${esc(r.owner||'')}" autocomplete="off"></label>
+      <label class="ieF"><span>子状态</span><select id="mSub" ${r.stage==='跟进施工'?'':'disabled title="仅「跟进施工」阶段可用"'}>${SUB_STAGES.map(v=>`<option value="${v}"${(r.sub||'跟进')===v?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="ieF"><span>计划进场</span><input type="date" id="mStart" value="${esc(m.planStart||'')}"></label>
+      <label class="ieF"><span>计划完成</span><input type="date" id="mEnd" value="${esc(m.planEnd||'')}"></label>
+      <label class="ieF fw"><span>备注</span><textarea id="mNote" placeholder="卡点、甲方要求、待确认事项…">${esc(m.note||'')}</textarea></label>
+    </div>
+    <div class="ieActs">
+      <button class="btn primary sm" id="mSave">保存</button>
+      <button class="btn sm" id="mCancel">取消</button>
+      <span class="hint">${hint}</span>
+    </div>
+  </div>`;
+}
+
+function bindFlowInfo(r){
+  const ed = document.getElementById('flowEdit');
+  if(ed) ed.onclick = ()=>{
+    if(rc412Draft||infoEditKey){toast('请先保存或取消当前编辑');return;}
+    flowEditKey = r.k;
+    reopenDrawerKeepScroll(r.k);
+    requestAnimationFrame(()=>{if(flowEditKey===r.k)document.getElementById('mOwner')?.focus({preventScroll:true});});
+  };
+  const cc = document.getElementById('mCancel');
+  if(cc) cc.onclick = ()=>{ flowEditKey = null; reopenDrawerKeepScroll(r.k); };
+  const sv = document.getElementById('mSave');
+  if(sv) sv.onclick = ()=> saveFlow(r.k);
+  document.querySelectorAll('#flowInfoForm input, #flowInfoForm select, #flowInfoForm textarea').forEach(el=>{
+    el.oninput = ()=> autosizeIe();
+  });
+  autosizeIe();
+}
+
+function saveFlow(k){
+  const g = id => (document.getElementById(id)||{}).value || '';
+  const r0 = DATA.find(x=>x.k===k);
+  if(!r0){ toast('项目不存在或已被删除'); return; }
+  const obj = {
+    owner: g('mOwner').trim(),
+    sub: g('mSub') || '',
+    subManual: 1,            /* 手动选过子状态：以后不再被文本识别覆盖 */
+    planStart: g('mStart'),
+    planEnd: g('mEnd'),
+    note: g('mNote').trim()
+  };
+  if(obj.planStart && obj.planEnd && obj.planStart > obj.planEnd){
+    toast('计划进场不能晚于计划完成'); return;
+  }
+  store.meta = store.meta || {};
+  (r0.aliasKeys || [k]).forEach(kk=>{
+    store.meta[kk] = Object.assign({}, store.meta[kk]||{}, obj);
+  });
+  flowEditKey = null;            /* 保存后收起表单，回到规格表 */
+            /* 保持展开，方便立刻核对 */
+  const wrote=saveStore(); rebuild(); render();
+  reopenDrawerKeepScroll(k);
+  if(wrote)toast('流程信息已保存');
+}
+/* ---------- 列表内联编辑：项目名 / 阶段 ---------- */
+function inlineRename(el, r){
+  if(el.querySelector('input')) return;              /* 已在编辑态 */
+  const old = el.textContent;
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.value = old; inp.className = 'inlineInp';
+  el.innerHTML = ''; el.appendChild(inp);
+  inp.focus(); inp.select();
+  let done = false;
+  const commit = (save)=>{
+    if(done) return; done = true;
+    const val = inp.value.trim();
+    if(save && val && val !== old){
+      const ks = r.aliasKeys && r.aliasKeys.length? r.aliasKeys : [r.k];
+      store.rename = store.rename || {};
+      ks.forEach(kk=>{ store.rename[kk] = val; });
+      const wrote=saveStore(); rebuild(); render();
+      if(wrote)toast('项目已改名为「'+val+'」');
+    }else{
+      el.textContent = old;                          /* 取消/未改则还原 */
+    }
+  };
+  inp.onkeydown = e=>{
+    if(e.key === 'Enter'){ e.preventDefault(); commit(true); }
+    else if(e.key === 'Escape'){ e.preventDefault(); commit(false); }
+  };
+  inp.onblur = ()=>commit(true);
+  inp.onclick = e=>e.stopPropagation();
+}
+/* 品牌内联编辑：双击 → 输入框 → 回车/失焦保存，Esc 取消 */
+function inlineBrand(el, r){
+  if(el.querySelector('input')) return;
+  const old = el.textContent === '—' ? '' : el.textContent;
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.value = old; inp.className = 'inlineInp';
+  inp.placeholder = '品牌名';
+  el.innerHTML = ''; el.appendChild(inp);
+  inp.focus(); inp.select();
+  let done = false;
+  const commit = (save)=>{
+    if(done) return; done = true;
+    const val = inp.value.trim();
+    if(save && val !== old){
+      const ks = r.aliasKeys && r.aliasKeys.length? r.aliasKeys : [r.k];
+      store.brand = store.brand || {};
+      ks.forEach(kk=>{
+        if(val) store.brand[kk] = val;
+        else delete store.brand[kk];          /* 清空即还原源表 */
+      });
+      const wrote=saveStore(); rebuild(); render();
+      if(wrote)toast(val? '品牌已改为「'+val+'」' : '已还原品牌');
+    }else{
+      el.textContent = old || '—';
+    }
+  };
+  inp.onkeydown = e=>{
+    if(e.key === 'Enter'){ e.preventDefault(); commit(true); }
+    else if(e.key === 'Escape'){ e.preventDefault(); commit(false); }
+  };
+  inp.onblur = ()=>commit(true);
+  inp.onclick = e=>e.stopPropagation();
+}
+/* 最新进展列悬停提示：列出最近若干条进展（最多 5 条，倒序） */
+function recentTip(r){
+  const list = (r.entries||[]).slice().reverse().slice(0,5);
+  if(!list.length) return '暂无进展记录';
+  return '近期进展：\n' + list.map(e=>{
+    const d = e.date? e.date.slice(5) : '—';
+    const tag = e.fix? '[维修] ' : (e.local? '[新增] ' : '');
+    return '· ' + d + '  ' + tag + e.text;
+  }).join('\n');
+}
+function inlineStageMenu(el, r){
+  const old = document.getElementById('stageMenu');
+  if(old) old.remove();
+  const menu = document.createElement('div');
+  menu.id = 'stageMenu'; menu.className = 'stageMenu';
+  STAGES.forEach(s=>{
+    const b = document.createElement('button');
+    b.className = s===r.stage? 'cur' : '';
+    b.textContent = s + (s===r.stage? ' ✓' : '');
+    b.onclick = ev=>{
+      ev.stopPropagation();
+      menu.remove();
+      if(s !== r.stage) setStageInline(r.k, s);
+    };
+    menu.appendChild(b);
+  });
+  const rect = el.getBoundingClientRect();
+  menu.style.top = (rect.bottom + 4) + 'px';
+  menu.style.left = rect.left + 'px';
+  document.body.appendChild(menu);
+  const close = ev=>{
+    if(ev.target.closest && ev.target.closest('#stageMenu')) return;
+    menu.remove(); document.removeEventListener('click', close, true);
+    window.removeEventListener('scroll', close, true);
+  };
+  setTimeout(()=>{ document.addEventListener('click', close, true); window.addEventListener('scroll', close, true); }, 0);
+}
+/* ============ 置顶 / 颜色标记（只影响呈现，不动项目数据） ============ */
+function saveMark(k, patch){
+  store.mark = store.mark || {};
+  const cur = Object.assign({}, store.mark[k] || {}, patch);
+  if(!cur.pin && !cur.color) delete store.mark[k];
+  else store.mark[k] = Object.assign(cur, {ts: Date.now()});
+  return saveStore();
+}
+function togglePin(r){
+  const on = !((store.mark||{})[r.k] || {}).pin;
+  const wrote=saveMark(r.k, {pin: on? 1 : 0});
+  rebuild(); render();
+  if(!wrote)return;
+  toast(on? '已置顶 · 按颜色重要度排序' : '已取消置顶');
+}
+function setMarkColor(k, color){
+  const wrote=saveMark(k, {color: color || ''});
+  rebuild(); render();
+  if(!wrote)return;
+  toast(color? '已设置 '+projectMarkTitle({color})+' · 排序已更新' : '已清除颜色重要度');
+}
+function inlineColorMenu(el, r){
+  const old = document.getElementById('markMenu');
+  if(old) old.remove();
+  const menu = document.createElement('div');
+  menu.id = 'markMenu'; menu.className = 'markMenu';
+  const grid = document.createElement('div');
+  grid.className = 'mgrid markPriorityGrid';
+  const title=document.createElement('div'); title.className='markPriorityTitle'; title.textContent='项目重要度 · 由高到低'; menu.appendChild(title);
+  MARK_COLORS.forEach(c=>{
+    const b = document.createElement('button');
+    const selected=String(r.color||'').toLowerCase()===c.v;
+    b.className = 'mc markPriorityChoice' + (selected? ' cur' : '');
+    b.style.setProperty('--mark-color',c.v);
+    b.title = c.rank+'级 · '+c.n+' · '+c.label;
+    b.setAttribute('aria-pressed',String(selected));
+    b.innerHTML='<i aria-hidden="true"></i><span>'+esc(c.rank+' '+c.label)+'</span>';
+    b.onclick = ev=>{ ev.stopPropagation(); menu.remove(); setMarkColor(r.k, c.v); };
+    grid.appendChild(b);
+  });
+  menu.appendChild(grid);
+  const help=document.createElement('div'); help.className='markPriorityHelp'; help.textContent='置顶优先；同组按颜色排序；紫色为维修 / 售后，风险另行判断'; menu.appendChild(help);
+  const clr = document.createElement('button');
+  clr.className = 'clr';
+  clr.textContent = r.color? '清除重要度标记' : '不设重要度标记';
+  clr.onclick = ev=>{ ev.stopPropagation(); menu.remove(); if(r.color) setMarkColor(r.k, ''); };
+  menu.appendChild(clr);
+  document.body.appendChild(menu);
+  /* 贴住色点，越界自动翻转，避免被窗口边缘裁掉 */
+  const rect = el.getBoundingClientRect();
+  const w = menu.offsetWidth || 186, h = menu.offsetHeight || 96;
+  const left = Math.max(8, Math.min(rect.left - 4, window.innerWidth - w - 8));
+  let top = rect.bottom + 6;
+  if(top + h > window.innerHeight - 8) top = Math.max(8, rect.top - h - 6);
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
+  const close = ev=>{
+    if(ev.target.closest && ev.target.closest('#markMenu')) return;
+    menu.remove(); document.removeEventListener('click', close, true);
+    window.removeEventListener('scroll', close, true);
+  };
+  setTimeout(()=>{ document.addEventListener('click', close, true); window.addEventListener('scroll', close, true); }, 0);
+}
+
+
+/* 同名合并出来的项目带 aliasKeys（多个键）。写阶段必须整组写：
+   读的时候取「组内最后一个非空」，只写一个键时，别的键上的旧值会把它盖回去，
+   表现就是「提示改成功、列表没变」。 */
+function stageKeysOf(r){
+  return (r && r.aliasKeys && r.aliasKeys.length) ? r.aliasKeys : (r ? [r.k] : []);
+}
+function stageSnapshot(ks){
+  const o = {};
+  ks.forEach(k=>{
+    o[k] = Object.prototype.hasOwnProperty.call(store.stage, k) ? store.stage[k] : undefined;
+  });
+  return o;
+}
+function stageRestore(snap){
+  Object.keys(snap).forEach(k=>{
+    if(snap[k] === undefined) delete store.stage[k];
+    else store.stage[k] = snap[k];
+  });
+}
+function burst113(){
+ try{
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const layer=document.createElement('div');
+ layer.id='burst113';layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483647';
+ document.getElementById(layer.id)?.remove();
+ document.body.append(layer);setTimeout(()=>layer.remove(),1000);
+ const colors=['#398af2','#ffae33','#16bba1','#fc6d6a','#8271ed','#64cced'];
+ for(let i=0;i<26;i++){
+ const e=document.createElement('i'),w=Math.min(innerWidth*.45,220),x=w*(i%2?1:-1)*(.08+Math.random()*.9),y=62+Math.random()*Math.min(108,innerHeight*.22),rot=180+Math.random()*460;
+ e.style.cssText='position:absolute;left:50%;top:54%;width:5px;height:'+(i%4?11:5)+'px;border-radius:'+(i%4?1:5)+'px;background:'+colors[i%6];
+ layer.append(e);
+ e.animate(Array.from({length:25},(_,n)=>{const t=n/24;return {opacity:Math.min(1,(1-t)*4),transform:'translate('+x*(1-(1-t)**2)+'px,'+(-4*y*t*(1-t)+80*t*t)+'px) rotate('+rot*t+'deg) scaleX('+Math.cos(8*t+i)+')'}}),{duration:740+Math.random()*180,fill:'forwards'});
+ }
+ }catch{}
+}
+function setStageInline(k, s){
+  if(infoEditKey||flowEditKey){toast('请先保存或取消当前编辑');return;}
+  const r0 = DATA.find(x=>x.k===k);
+  if(!r0) return;
+  const ks = stageKeysOf(r0);
+  if(ks.every(kk=>store.stage[kk] === s)) return;
+  const prevAuto = r0.stageAuto || '自动';
+  const snap = stageSnapshot(ks);
+  ks.forEach(kk=>{ store.stage[kk] = s; });
+  const wrote=saveStore(); {const was113=DATA.find(x=>x.k===k)?.stage;rebuild();if((wrote)&&was113&&was113!=="已完成"&&DATA.find(x=>x.k===k)?.stage==="已完成")burst113();} render();
+  if(!wrote)return;
+  pulseStage(k);
+  const after = (DATA.find(x=>x.k===k) || {}).stage;
+  toast(after === s
+      ? ('状态已改为「'+s+'」')
+      : ('已写入「'+s+'」，列表仍显示「'+(after || '—')+'」'),
+    {label:'撤销', fn:()=>{
+      stageRestore(snap);
+      saveStore(); rebuild(); render();
+      toast('已撤销，回到「'+(prevAuto)+'」');
+    }});
+}
+/* 阶段徽标脉冲：让「刚刚变了」这件事看得见 */
+function pulseStage(k){
+  setTimeout(()=>{
+    const r = DATA.find(x=>x.k===k);
+    if(!r) return;
+    const row = document.querySelector('#rows .row[data-open="'+r.idx+'"]');
+    const b = row && row.querySelector('.badge');
+    if(b){ b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+  }, 60);
+}
+
+/* 维修过标记：一键切换。写一条空进展不好（会污染时间线），
+   所以用独立的 store.repair 键记录，buildData 里与进展 fix 标记合并判断 */
+function toggleRepair(r){
+  const ks = r.aliasKeys && r.aliasKeys.length? r.aliasKeys : [r.k];
+  store.repair = store.repair || {};
+  /* 手动标记优先：1=维修过，0=明确取消（覆盖进展里的 fix 推断）。
+     判定当前状态以 repairTag 为准（它已经综合了手动标记与进展推断） */
+  const nowOn = r.repairTag;
+  ks.forEach(kk=>{ store.repair[kk] = nowOn ? 0 : 1; });
+  const wrote=saveStore(); rebuild(); render();
+  if(!wrote)return;
+  toast(nowOn? '已取消「维修过」标记' : '已标记为「维修过」');
+}
+function setStage(k, s){
+  if(rc412Draft){toast("请先保存或取消设备配置编辑");return;}
+  if(infoEditKey||flowEditKey){toast('请先保存或取消当前编辑');return;}
+  const r0 = DATA.find(x=>x.k===k);
+  if(!r0) return;
+  const ks = stageKeysOf(r0);
+  if(ks.every(kk=>store.stage[kk] === s)) return;
+  const snap = stageSnapshot(ks);
+  ks.forEach(kk=>{ store.stage[kk] = s; });
+  const wrote=saveStore();
+  {const was113=DATA.find(x=>x.k===k)?.stage;rebuild();if((wrote)&&was113&&was113!=="已完成"&&DATA.find(x=>x.k===k)?.stage==="已完成")burst113();} render();
+  const r = DATA.find(x=>x.k===k);
+  if(r) openDrawer(r.idx);
+  if(!wrote)return;
+  const after = (DATA.find(x=>x.k===k) || {}).stage;
+  toast(after === s
+      ? ('状态已改为「'+s+'」')
+      : ('已写入「'+s+'」，列表仍显示「'+(after || '—')+'」'),
+    {label:'撤销', fn:()=>{
+      stageRestore(snap);
+      saveStore(); rebuild(); render();
+      const rr = DATA.find(x=>x.k===k);
+      if(rr) openDrawer(rr.idx);
+      toast('已撤销');
+    }});
+}
+/* 删除单条进展：本机补录的从 logs 里清掉；源表的改不动，记一条墓碑挡住。
+   两种都留原值，可撤销。 */
+function deleteLogEntry(idx, sig){
+  const r = DATA.find(x=>String(x.idx)===String(idx));
+  if(!r) return;
+  const hit = (r.entries||[]).find(e=>logSig(e.date, e.text) === sig);
+  const label = hit? ((hit.date? hit.date + ' ' : '') + String(hit.text||'').slice(0, 30)) : '这条进展';
+  if(!confirm('删除这条进展？\n\n' + label + '\n\n删除后立即生效，可用提示条上的「撤销」找回。')) return;
+
+  const backup = {local: [], keys: []};
+  r.aliasKeys.forEach(k=>{
+    const arr = store.logs[k] || [];
+    const keep = [];
+    arr.forEach(e=>{
+      if(logSig(e.date, e.text) === sig) backup.local.push({k, e});
+      else keep.push(e);
+    });
+    if(keep.length !== arr.length) store.logs[k] = keep;
+    store.logDel = store.logDel || {};
+    store.logDel[k] = store.logDel[k] || [];
+    if(store.logDel[k].indexOf(sig) === -1){ store.logDel[k].push(sig); backup.keys.push(k); }
+  });
+  saveStore(); rebuild(); render(); openDrawer(r.idx);
+  toast('已删除这条进展', {label:'撤销', fn:()=>{
+    backup.keys.forEach(k=>{ store.logDel[k] = (store.logDel[k]||[]).filter(x=>x !== sig); });
+    backup.local.forEach(({k, e})=>{ (store.logs[k] = store.logs[k]||[]).push(e); });
+    saveStore(); rebuild(); render(); openDrawer(r.idx);
+    toast('已恢复');
+  }});
+}
+function doSave(k){
+  if(rc412Draft){toast("请先保存或取消设备配置编辑");return;}
+  if(infoEditKey||flowEditKey){toast('请先保存或取消资料编辑');return;}
+  const d = document.getElementById('nDate').value || todayStr();
+  const t = document.getElementById('nText').value.trim();
+  if(!t){ toast('没写内容：只想改状态的话，点上方状态按钮即可'); return; }
+  const fixEl = document.getElementById('nFix');
+  const isFix = !!(fixEl && fixEl.checked);
+  const before = (DATA.find(x=>x.k===k)||{}).stage;
+  (store.logs[k] = store.logs[k]||[]).push({date:d, text:t, ts:Date.now(), fix:isFix});
+  if(!saveStore()){store.logs[k].pop();toast('保存失败，草稿已保留');return;}
+  liteProgressDrafts.delete(k);document.getElementById('nText').value='';
+  {const was113=DATA.find(x=>x.k===k)?.stage;rebuild();if((true)&&was113&&was113!=="已完成"&&DATA.find(x=>x.k===k)?.stage==="已完成")burst113();} render();
+  const r = DATA.find(x=>x.k===k);
+  if(r) openDrawer(r.idx);
+  if(r && !r.override && before && r.stage !== before){
+    toast('已保存 · 状态自动更新为「'+r.stage+'」');
+  }else{
+    toast('已保存');
+  }
+}
+function refresh(){
+  rebuild(); render();
+  if(curKey){ const r = DATA.find(x=>x.k===curKey); if(r) openDrawer(r.idx); }
+}
+/* 城市下拉：只在城市集合变化时重建，避免每次 rebuild 都重排选项、丢掉当前选择 */
+function refreshCityOptions(){
+  const el = document.getElementById('fCity');
+  if(!el) return;
+  const vals = options23(DATA.map(r=>r.city));
+  const sig = vals.join('\u0001');
+  if(el.dataset.citySig === sig) return;
+  const cur = el.value;
+  el.innerHTML = '<option value="">全部城市</option>' +
+    vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  el.dataset.citySig = sig;
+  if(cur && vals.includes(cur)) el.value = cur; else el.value = '';
+}
+function rebuild(){
+  buildData();
+  if(typeof labelDupNumbers === 'function') labelDupNumbers();
+  refreshCityOptions();
+}
+
+/* ============ 通用对话框（替代原生 confirm/prompt） ============ */
+let dlgResolve = null, dlgMode = 'confirm';
+function dlgOpen(mode, msg, opts){
+  opts = opts || {};
+  return new Promise(res=>{
+    dlgMode = mode; dlgResolve = res;
+    document.getElementById('dlgTitle').textContent = opts.title || (mode==='prompt'? '请输入' : '请确认');
+    document.getElementById('dlgMsg').textContent = msg || '';
+    const field = document.getElementById('dlgField');
+    const ok = document.getElementById('dlgOk');
+    ok.textContent = opts.okText || '确定';
+    ok.className = 'btn ' + (opts.danger? 'danger' : 'primary');
+    document.getElementById('dlgCancel').textContent = opts.cancelText || '取消';
+    if(mode === 'prompt'){
+      field.style.display = '';
+      document.getElementById('dlgLabel').textContent = opts.label || '';
+      const inp = document.getElementById('dlgInput');
+      inp.value = opts.value || '';
+      inp.placeholder = opts.placeholder || '';
+      setTimeout(()=>inp.focus(), 60);
+    }else{
+      field.style.display = 'none';
+    }
+    document.getElementById('dlgModal').classList.add('on');
+    setTimeout(()=>ok.focus(), 60);
+  });
+}
+function uiConfirm(msg, opts){ return dlgOpen('confirm', msg, opts); }
+function uiPrompt(msg, opts){ return dlgOpen('prompt', msg, opts); }
+function dlgDone(val){
+  document.getElementById('dlgModal').classList.remove('on');
+  const r = dlgResolve; dlgResolve = null;
+  if(r) r(val);
+}
+function dlgSubmit(){
+  if(dlgMode === 'prompt') dlgDone(document.getElementById('dlgInput').value);
+  else dlgDone(true);
+}
+
+/* ============ 删除 / 回收站 ============ */
+function DelErr(code, msg){ const e = new Error(msg); e.code = code; return e; }
+const TPFX = 'T::';                    /* 回收站影像的 pkey 前缀 */
+let delTarget = null;
+
+function fmtTime(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '—';
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function updateTrashBadge(){
+  const el = document.getElementById('trashN');
+  if(el) el.textContent = (store.trash||[]).length;
+}
+
+function openDelModal(k){
+  const r = DATA.find(x=>x.k===k);
+  if(!r){ toast('项目不存在或已被删除'); rebuild(); render(); return; }
+  delTarget = k;
+  const cnt = o => ((o||{}).sign||[]).length + ((o||{}).equip||[]).length + ((o||{}).site||[]).length;
+  const myImg = cnt(IMGX[k]), staticImg = cnt(r.imgs);
+  document.getElementById('dmText').innerHTML =
+    '即将删除 <b>'+esc(r.proj)+'</b>（编号 '+esc(r.no)+'，阶段 '+esc(r.stage)+'）';
+  document.getElementById('dmWarn').innerHTML =
+    '将一并移入回收站：进展记录 <b>'+r.entries.length+'</b> 条'
+    + (r.override? '、人工状态设定' : '')
+    + (myImg? '、本机上传影像 <b>'+myImg+'</b> 张' : '')
+    + (staticImg? '、原表归档影像 <b>'+staticImg+'</b> 张（源 xlsx 不动）' : '')
+    + '。<br>删除后不会真正消失，可在 <b>回收站</b> 随时恢复；只有「永久删除」才会清空数据。'
+    + '<br>编号是项目主键、不能改；要换编号只能删掉重建，重建会得到新编号。';
+  document.getElementById('delModal').classList.add('on');
+}
+function closeDelModal(){
+  document.getElementById('delModal').classList.remove('on');
+  delTarget = null;
+}
+
+async function deleteProject(k){
+  const r = DATA.find(x=>x.k===k);
+  if(!r) throw DelErr('NOT_FOUND', '项目不存在或已被删除，请刷新列表');
+  if(!lsOK) throw DelErr('NO_PERMISSION', '浏览器禁止本地存储，删除无法保存');
+
+  const cntI = o => ((o||{}).sign||[]).length + ((o||{}).equip||[]).length + ((o||{}).site||[]).length;
+  const aliasKeys = (r.aliasKeys && r.aliasKeys.length? r.aliasKeys : [k]);
+  let myImgs = 0;
+  aliasKeys.forEach(kk=>{ myImgs += cntI(IMGX[kk]); });
+  const rawProj = r.isNew ? (store.projects||[]).find(x=>('L'+x._id)===k) : null;
+  const objList = [];
+  if(r.isNew){
+    aliasKeys.forEach(kk=>{
+      const pj = (store.projects||[]).find(x=>('L'+x._id)===kk);
+      if(pj) objList.push(JSON.parse(JSON.stringify(pj)));
+    });
+  }
+  const logsMap = {}, stageMap = {}, metaMap = {}, hideMap = {}, fieldsMap = {}, markMap = {};
+  aliasKeys.forEach(kk=>{
+    if((store.logs||{})[kk]) logsMap[kk] = store.logs[kk].slice();
+    if((store.stage||{})[kk]) stageMap[kk] = store.stage[kk];
+    if((store.meta||{})[kk]) metaMap[kk] = Object.assign({}, store.meta[kk]);
+    if((store.hideImgs||{})[kk]) hideMap[kk] = store.hideImgs[kk].slice();
+    if((store.fields||{})[kk]) fieldsMap[kk] = Object.assign({}, store.fields[kk]);
+    if((store.mark||{})[kk]) markMap[kk] = Object.assign({}, store.mark[kk]);
+  });
+  const entry = {
+    id: 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    k, aliasKeys, isNew: !!r.isNew, no: r.no, proj: r.proj, stage: r.stage,
+    ptype: r.ptype, brand: r.brand, city: r.city,
+    dtime: new Date().toISOString(),
+    logs: (logsMap[k]||[]).slice(),
+    logsMap, stageMap, metaMap, hideMap, fieldsMap, markMap,
+    stageOverride: stageMap[k] || null,
+    imgCount: myImgs,
+    hiddenImgs: (hideMap[k]||[]).slice(),
+    obj: rawProj ? JSON.parse(JSON.stringify(rawProj)) : null,
+    objList
+  };
+
+  /* 移出在用列表：新建项目从 projects 移除（备份到回收站），原表项目靠回收站列表过滤 */
+  if(r.isNew) store.projects = (store.projects||[]).filter(x=>aliasKeys.indexOf('L'+x._id) === -1);
+  store.trash = store.trash || [];
+  store.trash.unshift(entry);
+  aliasKeys.forEach(kk=>{
+    if(store.logs) delete store.logs[kk];
+    if(store.stage) delete store.stage[kk];
+    if(store.meta) delete store.meta[kk];
+    if(store.hideImgs) delete store.hideImgs[kk];
+    if(store.fields) delete store.fields[kk];
+    if(store.mark) delete store.mark[kk];
+  });
+
+  /* 落盘并回读校验，失败则整体回滚，避免“界面删了、存储没删” */
+  try{
+    if(!saveStore())throw Error('项目删除未保存');
+    const raw = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    const inTrash = (raw.trash||[]).some(t=>t.id===entry.id);
+    const gone = r.isNew ? !(raw.projects||[]).some(x=>aliasKeys.indexOf('L'+x._id)>-1) : true;
+    if(!inTrash || !gone) throw DelErr('DELETE_FAILED', '写入本地存储未生效');
+  }catch(e){
+    rollbackDelete(entry);
+    if(e.code) throw e;
+    throw DelErr('DELETE_FAILED', e.message || '删除失败');
+  }
+
+  /* 本机影像移入回收站命名空间，恢复时再移回 */
+  if(myImgs){
+    try{
+      const all = await idbAll();
+      const hit = all.filter(o=>aliasKeys.indexOf(o.pkey) > -1);
+      for(const o of hit) await idbPut(Object.assign({}, o, {pkey: TPFX+k}));
+      await reloadImgs();
+    }catch(e){ /* 图片库异常不影响主流程 */ }
+  }
+  return entry;
+}
+
+function rollbackDelete(en){
+  store.trash = (store.trash||[]).filter(t=>t.id!==en.id);
+  (en.aliasKeys||[en.k]).forEach(kk=>{
+    if((en.logsMap||{})[kk]) store.logs[kk] = en.logsMap[kk];
+    if((en.stageMap||{})[kk]) store.stage[kk] = en.stageMap[kk];
+    if((en.metaMap||{})[kk]) store.meta[kk] = en.metaMap[kk];
+    if((en.markMap||{})[kk]){ store.mark = store.mark||{}; store.mark[kk] = en.markMap[kk]; }
+    if((en.fieldsMap||{})[kk]){
+      store.fields = store.fields||{};
+      store.fields[kk] = en.fieldsMap[kk];
+    }
+    if((en.hideMap||{})[kk]){
+      store.hideImgs = store.hideImgs||{};
+      store.hideImgs[kk] = en.hideMap[kk];
+    }
+  });
+  if(en.isNew){
+    store.projects = store.projects||[];
+    (en.objList && en.objList.length? en.objList : (en.obj? [en.obj] : [])).forEach(o=>{
+      if(!store.projects.some(x=>x._id===o._id)) store.projects.push(JSON.parse(JSON.stringify(o)));
+    });
+  }
+  if((en.logs||[]).length) store.logs[en.k] = en.logs;
+  if(en.stageOverride) store.stage[en.k] = en.stageOverride;
+  if((en.hiddenImgs||[]).length){
+    store.hideImgs = store.hideImgs || {};
+    store.hideImgs[en.k] = en.hiddenImgs.slice();
+  }
+}
+
+async function doDelete(){
+  const k = delTarget;
+  if(!k){ closeDelModal(); toast('未选中项目'); return; }
+  const r = DATA.find(x=>x.k===k);
+  const name = r? r.proj : '';
+  closeDelModal();
+  try{
+    const entry = await deleteProject(k);
+    closeDrawer(true); rebuild(); render();
+    toast('已移入回收站「'+name+'」', {label:'撤销', fn:()=>restoreTrash(entry.id)});
+  }catch(e){
+    rebuild(); render();
+    if(e.code==='NOT_FOUND') toast('项目不存在或已被删除');
+    else if(e.code==='NO_PERMISSION') toast('无权限：'+e.message);
+    else toast('删除失败：'+e.message);
+  }
+}
+
+/* ---- 回收站 ---- */
+function renderTrash(){
+  const list = store.trash||[];
+  updateTrashBadge();
+  const box = document.getElementById('tmBody');
+  if(!box) return;
+  box.innerHTML = list.length? list.map(t=>`
+    <div class="trashRow">
+      <div class="ti"><b>${esc(t.proj)}</b>
+        <span>${esc(t.no||'—')} · ${t.isNew?'本机新建':'原表项目'}${t.imgCount? ' · 影像 '+t.imgCount+' 张':''}${(t.logs||[]).length? ' · 进展 '+t.logs.length+' 条':''}${t.stage? ' · 删除前阶段 '+esc(t.stage):''}</span></div>
+      <div class="td">${esc(fmtTime(t.dtime))}</div>
+      <button class="btn sm" data-restore="${esc(t.id)}">恢复</button>
+      <button class="btn sm danger" data-purge="${esc(t.id)}">永久删除</button>
+    </div>`).join('')
+    : '<div class="trashEmpty">回收站是空的<br><span style="font-size:11.5px">删除的项目会先放在这里，可随时恢复</span></div>';
+  box.querySelectorAll('[data-restore]').forEach(b=>{
+    b.onclick = ()=>restoreTrash(b.dataset.restore);
+  });
+  box.querySelectorAll('[data-purge]').forEach(b=>{
+    b.onclick = ()=>purgeTrash(b.dataset.purge);
+  });
+}
+function openTrash(){
+  renderTrash();
+  document.getElementById('trashModal').classList.add('on');
+}
+function closeTrash(){
+  document.getElementById('trashModal').classList.remove('on');
+}
+
+async function restoreTrash(id){
+  const en = (store.trash||[]).find(t=>t.id===id);
+  if(!en){ toast('回收站里没有这条记录，可能已被恢复'); renderTrash(); return; }
+  if(!lsOK){ toast('无权限：浏览器禁止本地存储，无法恢复'); return; }
+
+  if(en.isNew){
+    store.projects = store.projects||[];
+    (en.objList && en.objList.length? en.objList : (en.obj? [en.obj] : [])).forEach(o=>{
+      if(!store.projects.some(x=>x._id===o._id)) store.projects.push(JSON.parse(JSON.stringify(o)));
+    });
+  }
+  store.trash = store.trash.filter(t=>t.id!==id);
+  const keysR = en.aliasKeys || [en.k];
+  keysR.forEach(kk=>{
+    if((en.logsMap||{})[kk]) store.logs[kk] = en.logsMap[kk];
+    if((en.stageMap||{})[kk]) store.stage[kk] = en.stageMap[kk];
+    if((en.metaMap||{})[kk]){ store.meta = store.meta||{}; store.meta[kk] = en.metaMap[kk]; }
+    if((en.markMap||{})[kk]){ store.mark = store.mark||{}; store.mark[kk] = en.markMap[kk]; }
+    if((en.fieldsMap||{})[kk]){ store.fields = store.fields||{}; store.fields[kk] = en.fieldsMap[kk]; }
+    if((en.hideMap||{})[kk]){ store.hideImgs = store.hideImgs||{}; store.hideImgs[kk] = en.hideMap[kk]; }
+  });
+  if((en.logs||[]).length && !(en.logsMap||{})[en.k]) store.logs[en.k] = en.logs;
+  if(en.stageOverride && !(en.stageMap||{})[en.k]) store.stage[en.k] = en.stageOverride;
+  if((en.hiddenImgs||[]).length && !(en.hideMap||{})[en.k]){
+    store.hideImgs = store.hideImgs || {};
+    store.hideImgs[en.k] = en.hiddenImgs.slice();
+  }
+
+  try{
+    if(!saveStore())throw Error('项目恢复未保存');
+    const raw = JSON.parse(localStorage.getItem(LS_KEY)||'{}');
+    if((raw.trash||[]).some(t=>t.id===id)) throw DelErr('RESTORE_FAILED','写入本地存储未生效');
+  }catch(e){
+    toast('恢复失败：'+e.message);
+    store = loadStore(); rebuild(); render(); renderTrash();
+    return;
+  }
+
+  try{
+    const all = await idbAll();
+    const hit = all.filter(o=>o.pkey === TPFX+en.k);
+    for(const o of hit) await idbPut(Object.assign({}, o, {pkey: en.k}));
+    if(hit.length) await reloadImgs();
+  }catch(e){}
+
+  rebuild(); render(); renderTrash();
+  toast('已恢复「'+en.proj+'」');
+}
+
+async function purgeTrash(id){
+  const en = (store.trash||[]).find(t=>t.id===id);
+  if(!en){ toast('回收站里没有这条记录'); renderTrash(); return; }
+  if(!(await uiConfirm('永久删除「'+en.proj+'」？\n相关进展记录与上传影像都会一并清除，无法恢复。',
+      {title:'永久删除', okText:'永久删除', danger:true}))) return;
+  store.trash = store.trash.filter(t=>t.id!==id);
+  if(!en.isNew){
+    store.purged = store.purged || [];
+    if(!store.purged.includes(en.k)) store.purged.push(en.k);
+  }
+  if(!saveStore()){toast('清理未保存，未删除图片');return;}
+  try{
+    const all = await idbAll();
+    const hit = all.filter(o=>o.pkey===TPFX+en.k);
+    for(const o of hit) await idbDel(o.id);
+    if(hit.length) await reloadImgs();
+  }catch(e){}
+  rebuild(); render(); renderTrash(); toast('已永久删除');
+}
+
+async function emptyTrash(){
+  const list = (store.trash||[]).slice();
+  if(!list.length){ toast('回收站是空的'); return; }
+  if(!(await uiConfirm('清空回收站中的 '+list.length+' 个项目？\n此操作不可恢复。',
+      {title:'清空回收站', okText:'清空', danger:true}))) return;
+  store.purged = store.purged || [];
+  list.forEach(en=>{ if(!en.isNew && !store.purged.includes(en.k)) store.purged.push(en.k); });
+  store.trash = [];
+  if(!saveStore()){toast('清空未保存，未删除图片');return;}
+  try{
+    const all = await idbAll();
+    for(const en of list){
+      for(const o of all.filter(x=>x.pkey===TPFX+en.k)) await idbDel(o.id);
+    }
+    await reloadImgs();
+  }catch(e){}
+  rebuild(); render(); renderTrash(); toast('回收站已清空');
+}
+
+/* ============ 灯箱 ============ */
+let lbCtx = null;
+// Only references from the authenticated v121 catalog can be resolved.
+const pending122=new Map(),loaded122=new Map();
+function virtual122(x){return typeof x==='string'&&/^pm122:[a-f0-9]{64}$/.test(x)}
+async function thumb122(src){
+ if(!virtual122(src))return preview103(src);
+ const k='thumb:'+src;
+ if(previews103.has(k))return previews103.get(k);
+ const v=await window.pmRead122(src.slice(6),true);
+ if(previews103.size>=100)previews103.delete(previews103.keys().next().value);
+ previews103.set(k,v);return v
+}
+async function resolve122(src){
+ if(!virtual122(src))return src;
+ const id=src.slice(6);
+ if(loaded122.has(id))return loaded122.get(id);
+ if(!pending122.has(id))pending122.set(id,(async()=>{
+   const data=await window.pmRead122(id);
+   if(loaded122.size>=8)loaded122.delete(loaded122.keys().next().value);
+   loaded122.set(id,data);return data
+ })().finally(()=>pending122.delete(id)));
+ return pending122.get(id)
+}
+function fingerprint122(o){
+ return JSON.stringify([o.pkey,o.kind,o.sig||'',o.ts||0,o.name||'',o.data])
+}
+async function imageHash122(o){
+ if(virtual122(o.data)){
+  const h=window.pmCatalog122[fingerprint122(o)];
+  if(h)return h;
+  return scHash(l5ImageKey({...o,data:await resolve122(o.data)}))
+ }
+ return scHash(l5ImageKey(o))
+}
+async function materialize122(rows){
+ const out=[];
+ for(const row of rows)out.push(virtual122(row.data)?{...row,data:await resolve122(row.data)}:row);
+ return out
+}
+let lightbox122=0;
+async function openLB(src,cap,dyn,file){
+ const ticket=++lightbox122;
+ try{const raw=await resolve122(src);if(ticket===lightbox122)openRaw122(raw,cap,dyn,file)}
+ catch{toast('原图暂未加载，检查网络后点图重试。项目文字仍可编辑。')}
+}
+
+function openRaw122(src, cap, dyn, file){
+  lbCtx = {dyn: dyn || null, file: file || null};
+  document.getElementById('lbImg').src = src;
+  document.getElementById('lbCap').textContent = cap || '';
+  document.getElementById('lbOpen').href = src;
+  const del = document.getElementById('lbDel');
+  if(del) del.style.display = (lbCtx.dyn || lbCtx.file) ? '' : 'none';
+  document.getElementById('lb').classList.add('on');
+}
+function closeLB(){lightbox122++; document.getElementById('lb').classList.remove('on'); }
+
+/* ============ 新建项目 ============ */
+function drawPending(){window.Screen135?.sync();
+  const ids = {sign:'upSign', equip:'upEquip', site:'upSite'};
+  Object.keys(ids).forEach(kind=>{
+    const el = document.getElementById(ids[kind]);
+    if(!el) return;
+    let box = el.querySelector('.thumbs');
+    if(!box){ box = document.createElement('div'); box.className = 'thumbs'; el.appendChild(box); }
+    box.innerHTML = '';
+    pending[kind].forEach((p,i)=>{
+      const d = document.createElement('div');
+      d.className = 'th';
+      d.innerHTML = `<img src="${p.data}" alt=""><button title="移除">×</button>`;
+      d.querySelector('button').onclick = ()=>{
+        pending[kind].splice(i,1);
+        drawPending();
+      };
+      box.appendChild(d);
+    });
+  });
+}
+/* ---------- 新建项目：维修单按地址联想历史项目 ---------- */
+const AC = {list:[], idx:-1, snap:null, timer:0};
+function acBiz(){ const b = document.getElementById('fBiz'); return b? b.value : ''; }
+function acOn(){ return isRepairBiz(acBiz()); }
+function acPanel(){ return document.getElementById('acList'); }
+function acHintEl(){ return document.getElementById('acHint'); }
+function acClosePanel(){ const b = acPanel(); if(b){ b.hidden = true; b.innerHTML = ''; } AC.idx = -1; }
+function acSearch(q){
+  const k = String(q||'').trim().toLowerCase();
+  if(k.length < 2) return [];
+  const out = [], seen = new Set();
+  for(const r of DATA){
+    const hay = [r.addr, r.proj, r.sup, r.city, r.brand, r.no].join(' ').toLowerCase();
+    if(!hay.includes(k)) continue;
+    const key = String(r.addr || r.proj);
+    if(seen.has(key)) continue;
+    seen.add(key);
+    out.push(r);
+    if(out.length >= 8) break;
+  }
+  return out;
+}
+function acRefreshHint(){
+  const h = acHintEl(); if(!h) return;
+  if(AC.snap) return;                       /* 已带入状态由 acPick 自己写 */
+  if(acOn()){
+    h.className = 'acHint on';
+    h.textContent = '输入商场名 / 品牌 / 城市（2 个字以上），从历史项目里挑一个，地址、总包、设备清单会自动带入';
+  }else{
+    h.className = 'acHint';
+    h.textContent = '';
+  }
+}
+function acSnapshot(){
+  const o = {};
+  ['fAddr','fSup','pBrand','pCity','fEquip','fProj','fInfo'].forEach(id=>{
+    const el = document.getElementById(id); if(el) o[id] = el.value;
+  });
+  const pt = document.getElementById('fPtype'); if(pt) o.__ptype = pt.value;
+  return o;
+}
+function acRestore(o){
+  if(!o) return;
+  ['fAddr','fSup','pBrand','pCity','fEquip','fProj','fInfo'].forEach(id=>{
+    const el = document.getElementById(id); if(el && o[id] !== undefined) el.value = o[id];
+  });
+  const pt = document.getElementById('fPtype'); if(pt && o.__ptype !== undefined) pt.value = o.__ptype;
+}
+function acRender(){
+  const box = acPanel(), inp = document.getElementById('fAddr');
+  if(!box || !inp) return;
+  if(!acOn() || AC.snap){ acClosePanel(); return; }
+  const q = inp.value.trim();
+  if(q.length < 2){ acClosePanel(); return; }
+  const list = acSearch(q);
+  AC.list = list; AC.idx = -1;
+  if(!list.length){
+    box.innerHTML = '<div class="acEmpty">没有匹配的历史项目（可继续手动填写地址）</div>';
+    box.hidden = false;
+    return;
+  }
+  box.innerHTML = list.map((r,i)=>{
+    const addr = String(r.addr || r.contact || '').replace(/\s+/g,' ');
+    return '<div class="acItem" data-i="' + i + '">' +
+      '<div class="acTop"><span class="acName">' + esc(r.proj) + '</span>' +
+      '<span class="badge ' + (STAGE_CLASS[r.stage]||'b-work') + ' acBadge">' + esc(r.stage) + '</span></div>' +
+      '<div class="acMeta">' + esc(r.no) + ' · ' + esc(r.city||'—') + (r.brand? ' · ' + esc(r.brand) : '') +
+        (r.lastDate? ' · 最后更新 ' + esc(r.lastDate.slice(5)) : '') + '</div>' +
+      '<div class="acAddr">' + esc(addr.slice(0,52)) + (addr.length>52? '…' : '') + '</div>' +
+    '</div>';
+  }).join('');
+  box.hidden = false;
+  box.querySelectorAll('.acItem').forEach(el=>{
+    el.onmousedown = e=>{ e.preventDefault(); };     /* 防止 input 失焦先关掉列表 */
+    el.onclick = ()=>acPick(Number(el.dataset.i));
+  });
+}
+/* 业务类型 ↔ 当前阶段：维修单自动落到「维修」阶段，切回其他类型再退回跟进施工 */
+function syncBizStage(force){
+  const biz = document.getElementById('fBiz'), st = document.getElementById('fStage');
+  if(!biz || !st) return;
+  if(biz.value === '维修'){
+    st.value = '维修';
+  }else if(force === true || st.value === '维修'){
+    st.value = '跟进施工';
+  }
+}
+function acPick(i){
+  const r = AC.list[i]; if(!r) return;
+  AC.snap = {prev: acSnapshot(), src: r};
+  const set = (id,v)=>{ const el = document.getElementById(id); if(el && v) el.value = v; };
+  set('fAddr', r.addr || '');
+  const brief = contactBrief(r.sup || r.contact || '');
+  if(brief && brief !== '未填总包') set('fSup', brief);
+  set('pBrand', r.brand || '');
+  set('pCity', r.city || '');
+  set('fEquip', r.equip || r.fault || '');
+  const pt = document.getElementById('fPtype');
+  if(pt && r.ptype && Array.prototype.some.call(pt.options, o=>o.value === r.ptype)) pt.value = r.ptype;
+  const pj = document.getElementById('fProj');
+  if(pj && !pj.value.trim()) pj.value = r.proj + ' 维修';
+  syncBizStage();
+  const inf = document.getElementById('fInfo');
+  if(inf && !inf.value.trim() && r.info) inf.value = r.info;
+  acClosePanel();
+  const h = acHintEl();
+  if(h){
+    h.className = 'acPicked';
+    h.innerHTML = '已按 <b>' + esc(r.no) + ' ' + esc(r.proj) + '</b> 带入地址 · 总包 · 品牌 · 城市 · 设备清单' +
+      '<button class="acUndo" id="acUndo">撤销</button>';
+    const u = document.getElementById('acUndo');
+    if(u) u.onclick = acUndo;
+  }
+  toast('已带入「' + r.proj + '」的信息');
+}
+function acUndo(){
+  if(!AC.snap) return;
+  acRestore(AC.snap.prev);
+  AC.snap = null;
+  const h = acHintEl(); if(h){ h.className = 'acHint'; h.textContent = ''; }
+  acRefreshHint();
+  toast('已撤销带入');
+}
+function acBind(){
+  const inp = document.getElementById('fAddr');
+  if(!inp || inp.__ac) return;
+  inp.__ac = 1;
+  inp.addEventListener('input', ()=>{ clearTimeout(AC.timer); AC.timer = setTimeout(acRender, 150); });
+  inp.addEventListener('focus', ()=>{ if(inp.value.trim().length >= 2) acRender(); });
+  inp.addEventListener('keydown', e=>{
+    const box = acPanel();
+    const open = box && !box.hidden && AC.list.length;
+    if(!open) return;
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault();
+      AC.idx = e.key === 'ArrowDown'
+        ? Math.min(AC.list.length - 1, AC.idx + 1)
+        : Math.max(0, AC.idx - 1);
+      box.querySelectorAll('.acItem').forEach((el,i)=>el.classList.toggle('on', i === AC.idx));
+    }else if(e.key === 'Enter' && AC.idx >= 0){
+      e.preventDefault(); acPick(AC.idx);
+    }else if(e.key === 'Escape'){
+      acClosePanel();
+    }
+  });
+  inp.addEventListener('blur', ()=>setTimeout(acClosePanel, 130));
+  const biz2 = document.getElementById('fBiz');
+  if(biz2) biz2.addEventListener('change', ()=>{ acClosePanel(); acRefreshHint(); syncBizStage(); });
+}
+
+let editKey = null;                      /* 非空表示弹窗处于「编辑项目」态 */
+function openNewModal(){
+  editKey = null;
+  pending = {sign:[], equip:[], site:[]};
+  /* 复位上一次编辑态留下的痕迹（标题/按钮文案/只读编号/进展标签） */
+  const ttl = document.querySelector('#newModal .mh h3');
+  if(ttl) ttl.textContent = '新建项目';
+  const svb = document.getElementById('nmSave');
+  if(svb) svb.textContent = '创建项目';
+  const noI = document.getElementById('fNo');
+  if(noI){ noI.disabled = false; noI.title = ''; }
+  const nl = document.querySelector('#newModal label[for="fNote"]');
+  if(nl) nl.textContent = '首条进展';
+  const nlNo = document.querySelector('#newModal label[for="fNo"]');
+  if(nlNo) nlNo.textContent = '项目编号';
+  const nt = document.getElementById('fNote');
+  if(nt) nt.placeholder = '留空记为「项目建档」；例：11/20 已到场，更换电源后恢复正常';
+  document.getElementById('fProj').value = '';
+  document.getElementById('fNo').value = 'N' + String((store.seq||0)+1).padStart(3,'0');
+  document.getElementById('fDate').value = todayStr();
+  ['pBrand','pCity','fInfo','fSup','fAddr','fEquip','fNote'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('fStage').innerHTML = STAGES.map((x,i)=>`<option value="${x}"${i===0?' selected':''}>${x}</option>`).join('');
+  syncBizStage();                       /* 上次停在「维修」时，阶段跟着落回维修 */
+  AC.list = []; AC.idx = -1; AC.snap = null;
+  acClosePanel();
+  const h0 = acHintEl(); if(h0){ h0.className = 'acHint'; h0.textContent = ''; }
+  acBind(); acRefreshHint();
+  drawPending();
+  document.getElementById('newModal').classList.add('on');
+  const mz0 = document.getElementById('upEquip');
+  if(mz0) setActiveDz(mz0);
+  window.start112(true);document.querySelector("#newModal .mbody").scrollTop=0;
+}
+function closeNewModal(){window.Screen135?.reset(false); document.getElementById('newModal').classList.remove('on'); editKey = null; }
+async function saveNew(){
+  const v = id => document.getElementById(id).value.trim();
+  const proj = v('fProj');
+  if(!proj){ toast('请填写项目名称'); document.getElementById('fProj').focus(); return; }
+  const date = v('fDate') || todayStr();
+  const note = v('fNote') || '项目建档';
+  const _id = (store.seq||0) + 1;
+  const oldScreens135=store.rc412Configs;
+  try{store.rc412Configs=window.Screen135.build('L'+_id)}catch(e){toast(e.message);return}
+  store.seq = _id;
+  const obj = {
+    _id, no: v('fNo') || ('N'+String(_id).padStart(3,'0')),
+    date, ptype: document.getElementById('fPtype').value,
+    proj, brand: v('pBrand'), city: v('pCity'),
+    biz: document.getElementById('fBiz').value,
+    contact: [v('fSup'), v('fAddr')].filter(Boolean).join('\n'),
+    equip: v('fEquip'), spare:'', info: [v('fInfo'),v('person135')?'现场联系人：'+v('person135'):''].filter(Boolean).join('\n'),
+    prog: note, stage: document.getElementById('fStage').value || '跟进施工',
+    entries: [{date, text: note, local:true, ts:Date.now()}],
+    imgs: {sign:[], equip:[], site:[]}
+  };
+  store.projects = store.projects || [];
+  store.projects.push(obj);
+  const oldMeta135=store.meta;
+  if(v('owner135')||v('start135'))store.meta={...oldMeta135,['L'+_id]:{...oldMeta135?.['L'+_id],owner:v('owner135'),planStart:v('start135')}};
+  if(!saveStore()){store.rc412Configs=oldScreens135;store.meta=oldMeta135;store.projects.pop();store.seq=_id-1;toast('项目未保存，表单及待上传图片已保留');return;}
+  const pkey = 'L' + _id;
+  let n = 0;
+  for(const kind of ['sign','equip','site']){
+    for(const p of pending[kind]){
+      try{ await idbAdd({pkey, kind, name:p.name||'', data:p.data, ts:Date.now()}); n++; }catch(e){}
+    }
+  }
+  if(n) await reloadImgs();
+  closeNewModal();
+  rebuild(); render();
+  const r = DATA.find(x=>x.k===pkey);
+  if(r) rc45Navigate(r.idx);
+  toast('项目已创建' + (n? '，含 '+n+' 张影像' : ''));
+}
+
+/* ---------- 编辑项目：同一个弹窗，字段全部带出来 ---------- */
+function openEditModal(k){window.start112(false);
+  const r = DATA.find(x=>x.k===k);
+  if(!r){ toast('项目不存在或已被删除'); rebuild(); render(); return; }
+  openNewModal();                          /* 先按新建形态清零，避免上一次的残留 */
+  editKey = k;
+  const $ = id => document.getElementById(id);
+  const set = (id,v)=>{ const el=$(id); if(el) el.value = (v==null? '' : String(v)); };
+  document.querySelector('#newModal .mh h3').textContent = '编辑项目';
+  $('nmSave').textContent = '保存修改';
+  set('fProj', r.proj);
+  set('fNo', r.noLabel || r.no);
+  set('fDate', r.date || '');
+  set('pBrand', r.brand || '');
+  set('pCity', r.city || '');
+  set('fSup', r.sup || '');
+  set('fAddr', r.addr || '');
+  set('fEquip', r.equip || '');
+  set('fInfo', r.info || '');
+  set('fNote', '');
+  /* 编号是主键：改它等于换一条记录，合并/同步都会错位，所以只读 */
+  const noEl = $('fNo');
+  if(noEl){ noEl.disabled = true; noEl.title = '编号是项目主键，不能直接改；要换编号请删除后重建'; }
+  const noLab = document.querySelector('#newModal label[for="fNo"]');
+  if(noLab) noLab.textContent = '项目编号（不可改）';
+  const noteEl = $('fNote');
+  if(noteEl) noteEl.placeholder = '留空则不追加；例：12/2 已更换电源，恢复正常';
+  const noteLab = document.querySelector('#newModal label[for="fNote"]');
+  if(noteLab) noteLab.textContent = '追加一条进展（可选）';
+  const pt = $('fPtype'); if(pt) pt.value = r.ptype || 'LED屏';
+  const bz = $('fBiz');   if(bz) bz.value = r.biz || '采购/安装';
+  const st = $('fStage');
+  if(st) st.innerHTML = STAGES.map(x=>`<option value="${esc(x)}"${x===r.stage?' selected':''}>${esc(x)}</option>`).join('');
+  syncBizStage();
+  $('fProj').focus();
+  $('fProj').select();
+}
+
+async function saveEdit(){
+  const k = editKey;
+  const r = DATA.find(x=>x.k===k);
+  if(!r){ toast('项目不存在或已被删除'); closeNewModal(); {const was113=DATA.find(x=>x.k===k)?.stage;rebuild();if((wroteEdit)&&was113&&was113!=="已完成"&&DATA.find(x=>x.k===k)?.stage==="已完成")burst113();} render(); return; }
+  const $ = id => document.getElementById(id);
+  const v = id => (($(id)||{}).value || '').trim();
+  const proj = v('fProj');
+  if(!proj){ toast('请填写项目名称'); $('fProj').focus(); return; }
+  /* 改成和别的项目同名 → 会被合并成一条，先拦住 */
+  if(normName(proj) !== normName(r.proj)){
+    const dup = DATA.find(x=>x.k !== k && normName(x.proj) === normName(proj));
+    if(dup){ toast('已有同名项目「' + dup.proj + '」，改名后会被合并；请换一个名字'); return; }
+  }
+  /* 字段落盘交给共用函数：抽屉内联编辑与这里的口径完全一致 */
+  const snap = commitProjectEdit(k, {
+    proj, brand: v('pBrand'), stage: v('fStage'),
+    city: v('pCity'), sup: v('fSup'), addr: v('fAddr'),
+    equip: v('fEquip'), info: v('fInfo'),
+    ptype: v('fPtype'), date: v('fDate'), biz: v('fBiz')
+  });
+  const logsBefore = ((store.logs||[])[k] || []).length;
+
+  /* 追加进展（留空就不写） */
+  const note = v('fNote');
+  if(note){
+    store.logs = store.logs || {};
+    store.logs[k] = store.logs[k] || [];
+    store.logs[k].push({date: todayStr(), text: note, ts: Date.now()});
+  }
+  /* 影像：只追加，不动已有 */
+  let n = 0;
+  for(const kind of ['sign','equip','site']){
+    for(const p of (pending[kind]||[])){
+      try{ await idbAdd({pkey:k, kind, name:p.name||'', data:p.data, ts:Date.now()}); n++; }catch(e){}
+    }
+  }
+  if(n) await reloadImgs();
+
+  const wroteEdit = saveStore();
+  closeNewModal();
+  rebuild(); render();
+  const r2 = DATA.find(x=>x.k===k);
+  if(r2) openDrawer(r2.idx);
+  const okTail = (note? '，已追加进展':'') + (n? '，新增 '+n+' 张影像':'');
+  toast((!wroteEdit
+  ? '已更新（仅本次会话，刷新会丢）'
+  : (lsStale ? '已更新，但没写进本地存储：可能另一个窗口同时改过，请刷新后重试' : '项目已更新')
+) + okTail, {label:'撤销', fn:()=>{
+    snap.rename.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.rename||{})[kk]; else store.rename[kk] = vv; });
+    snap.brand.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.brand||{})[kk]; else store.brand[kk] = vv; });
+    snap.stage.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.stage||{})[kk]; else store.stage[kk] = vv; });
+    snap.fields.forEach(([kk,vv])=>{ if(vv===null) delete (store.fields||{})[kk]; else store.fields[kk] = vv; });
+    if(store.logs && store.logs[k]) store.logs[k].length = logsBefore;
+    saveStore(); rebuild(); render();
+    const r3 = DATA.find(x=>x.k===k); if(r3) openDrawer(r3.idx);
+    toast('已撤销修改');
+  }});
+}
+

@@ -2,7 +2,13 @@
 
 > 每个正式版本的详细变更、数据兼容性说明与 GitHub → WorkBuddy 同步步骤，均记录在 `docs/releases/` 对应文档中。
 
-## [v136 - 094b9ba] - 2026-12-22（当前线上 `main`）
+## [v137] - 2026-12-22（分支 `feat/v137-modular-m1` · 路线二 M1）
+- 详见：[docs/releases/v137.md](docs/releases/v137.md)
+- 基于最新 `094b9ba` 完成无损脱壳与模块化拆分（`src/app/styles/` 5 份 + `src/app/scripts/` 7 份），隐私底数与同步令牌独立加密封装至 `src/vault/private-vault.enc.b64`，彻底消除运行时 80 条字符串补丁机制。
+- 修复 `cloudHostOK` 同时放行 GitHub Pages 与 WorkBuddy 双域，实现同一份 `go/index.html`（瘦身至 928KB）双域通用同步。
+- 新增 `scripts/build.mjs` 与 `scripts/verify.mjs`（支持有密钥 AES-GCM 回读/零泄露扫描与无密钥语法校验），编辑端与免密访客端同步更新为 `v137`。
+
+## [v136 - 094b9ba] - 2026-12-22（线上稳定基线 `8b13148`）
 - 详见：[docs/releases/v136.md](docs/releases/v136.md)
 - `094b9ba`：置顶展示待验收与进行中的维修项，将历史筛选条件收进「更多」。
 - `9b66d00`：在编辑模式与只读查看模式下统一对齐 4 个响应式项目筛选器。

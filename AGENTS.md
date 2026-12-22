@@ -46,6 +46,27 @@
 - 保持现有整体布局与使用习惯，**不要擅自推翻重画整套界面风格**。
 - 样式优化遵循 4px/8px 对齐网格与清晰层级，同行控件保持同高对齐、无半像素坐标、无孤立折行。
 
+### 开发、构建与校验命令（v137+ 模块化架构）
+
+详见 `src/README.md`：
+
+```bash
+# 1. 构建预览产物到 dist/index.html（需未入库的 PM-121.key）
+node scripts/build.mjs --key /path/to/PM-121.key
+
+# 2. 构建正式线上产物 go/index.html（GitHub Pages 与 WorkBuddy 双域通用）
+node scripts/build.mjs --key /path/to/PM-121.key --out go/index.html
+
+# 3. 完整校验（含 AES-GCM 回读解密、双域 cloudHostOK 检查、公开文件零泄露扫描）
+node scripts/verify.mjs --key /path/to/PM-121.key
+
+# 4. 无密钥基础校验（无密钥环境必跑：模块语法、双域校验、访客端与外壳一致性）
+node scripts/verify.mjs
+
+# 5. 无密钥空底数本地预览（仅用于本地浏览器 UI/交互调试，绝不替代正式封包）
+node scripts/build.mjs --preview-empty dist/preview.html
+```
+
 ---
 
 ## 四、每次版本更新的强制交付物（GPT 与所有 AI 必须严格执行）
