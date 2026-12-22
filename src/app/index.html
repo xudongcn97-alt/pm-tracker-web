@@ -1,0 +1,296 @@
+<!DOCTYPE html><html data-page-node-id="xrx6JEQ6T8ioITU34GelTy" lang="zh-CN" style="--topbar-h:110px"><head data-page-node-id="FlK1XNyTJn7OwgrzfkDqDV">
+
+
+<meta data-page-node-id="FjH2WAWM9k13TdVEqVGjJk" charset="UTF-8">
+<meta data-page-node-id="1rsb4rKXMHHPuBgzonDRBR" content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title data-page-node-id="duba7dVYkO0THL6AyAcM4w" data-pnid-children="V3RBZHYgo19uwkYxSFiUjA">项目进度跟踪终端</title>
+<!--pnid:YPbPiYl5MhYiX2HMtDeixC--><!-- 装成 App：添加到桌面 / 主屏后全屏运行，没有地址栏 -->
+<meta data-page-node-id="oOB4lM2hFlvODgoLq5rhtp" content="#2a5db0" name="theme-color">
+<meta data-page-node-id="sfYyvl1QU8uUgMvNp43Ffz" content="yes" name="mobile-web-app-capable">
+<meta data-page-node-id="wz8IQK8DBbEQXhta5zEKf1" content="yes" name="apple-mobile-web-app-capable">
+<meta data-page-node-id="UQf4NieyE4hK5cg3N85r61" content="default" name="apple-mobile-web-app-status-bar-style">
+<meta data-page-node-id="VV78Oqcj9c8OmGgIPWVSoy" content="项目跟踪" name="apple-mobile-web-app-title">
+<meta data-page-node-id="JhyIXeGj3sFeGDZmnYRGXK" content="项目跟踪" name="application-name">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<style id="pm-app-styles">
+__APP_STYLES__
+</style></head>
+<body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
+
+<div data-page-node-id="ycyTXwHuH2FfjKlDOOeeRh" class="shell">
+<aside data-page-node-id="Qfjorbsn6ejH7GDtEYepHp" class="side" id="side">
+  <div data-page-node-id="jOzNSVHdZ0Ww7zpYHRlCVa" class="sideBrand">
+    <span data-page-node-id="BiibdYQz9q9HxmR0YS98hm" class="sbLogo" aria-hidden="true"><img alt="" width="32" height="32" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo="></span>
+    <div data-page-node-id="HCPl4wAQii0murqSvJvlac" class="sbTx"><b data-page-node-id="PEg137LRkrnga7UoekNa2A"><!--pnid:9BIcLKBrM5T4KPq92Vng0B-->项目进度跟踪</b><span data-page-node-id="oPVEBR9BLXGeo8vLnfcbr3">v137 正式版 · 自动保存</span></div>
+  </div>
+  <nav data-page-node-id="kUdFRTv9a3bdi9g9BkZGBn" class="sideNav" id="viewSeg">
+    <button data-page-node-id="6quIayqsayY27mI9M5Ldba" data-v="workbench"><i data-page-node-id="TQEkuzGvuJEywMmrLrKyXL"><!--pnid:8gF9Z6AByLMnMCNq9uEoqq-->◪</i><!--pnid:LtcjrqH6vDf4nqtVBMw0ij-->工作台</button>
+    <button data-page-node-id="Vx2GPM7KeHeeU8v1neVaKq" class="on" data-v="list"><i data-page-node-id="VqZxUJoIEe2ESR8VtLQnPK"><!--pnid:0e90LQgV3MgMsAmqa4DpKU-->☰</i><!--pnid:EtBRBkBeLDs0ORKkRmi3eh-->项目列表</button>
+    <button data-page-node-id="ZKzTSlQtxjhhyNRvvzrSkg" data-v="board"><i data-page-node-id="w8URztfqp3fOGiJAJG1Lni"><!--pnid:a7tG2eJP0At0pnu308ZdsI-->▤</i><!--pnid:k7JiveexgwSFfdOOCtjmr3-->项目看板</button>
+    <button data-page-node-id="trip6yXquTVsde8gxddpjh" data-v="ledger"><i data-page-node-id="vTUxiiWbR4HPqh7Ys88RAY"><!--pnid:jDuEBaz7EBJyclpGGQkGiz-->▦</i><!--pnid:4Sc3C19nuyIghjinngliqu-->台账</button>
+  </nav>
+  <div data-page-node-id="TOc3rAfq1iDGIFt7Bn5fI4" class="sideActs">
+    <button data-page-node-id="XrucSMozojfq3JgdYlNXsm" class="sideNew" id="btnNew"><!--pnid:A009Ny8eCHci7EzSF03iWp-->＋ 新建项目</button>
+    <button data-page-node-id="pPcSQePn6BaRhpPsiJzkFK" class="sideSync syncBtn" id="btnSync" title="云同步 · 尚未连接"><span data-page-node-id="BqxnfOYTUHCsvpYyh8D6KA" class="syncDot" id="syncDot"></span><!--pnid:Vca0zoycu4V1IofObJ10Ph-->云同步</button>
+  </div>
+  <div data-page-node-id="St7tMXj4c0WmPd5RHYcnwx" class="sideFoot">
+    <div data-page-node-id="ubMcplXBmdqQrlUdEm57tD" class="sfLine"><span data-page-node-id="W2IppKnDow52cnIGrxNDIa"><!--pnid:lTOVhWyIaNV3sMTS5WweHS-->内嵌底稿</span><b data-page-node-id="eJr0FT74eXn1JmkLnK3qOc" id="liteSeedTime" title="内嵌备份时间，不代表本机最近修改">—</b></div>
+    <div data-page-node-id="rSQoXdsRmnn3otuUltv0Tq" class="sfLine"><span data-page-node-id="wcHRBrhTFtUqKA81rtg8p9"><!--pnid:bUH1dVZdB62ZZB4Sh1auOZ-->本机</span><b data-page-node-id="bl0Ct3EbrkGdcHlNyS1tUR" class="saveState" id="saveState"><!--pnid:TnmBgoH5cnyBVThGaeojJg-->已就绪 · 改动自动保存</b></div>
+    <div data-page-node-id="Y6eKiDhq8Euyjx08cZkdpX" class="sfLine"><span data-page-node-id="icYnYd14NUwVNqeEyEFCge"><!--pnid:bAU6aaJCxFm6s58kOLncRW-->版本</span><b data-page-node-id="0aBTAFz0nTZZlEHL57YtVP" class="verTag" id="verTag" title="点一下复制版本号">v102-dev.9 · 独立本机库</b></div>
+  </div>
+</aside>
+<main data-page-node-id="infnem9TFeuzG66ljYjVuR" class="main">
+<button data-page-node-id="nKuYPNnAp2KnKjt1NvOxSe" class="navToggle" id="navToggle" title="菜单"><!--pnid:3rfIEY3EaS4CmsyRQsdbRq-->☰</button>
+<div data-page-node-id="n3SNH9V6EckUpb1x7yApKH" class="topbar">
+  <div data-page-node-id="qlbwHRmg2bxRZ1bZJULWKj" class="brand">
+    <h1 data-page-node-id="PqTsYWY85K7jqbufZJx2ed"><span data-page-node-id="hcJ7bhmwPDBT5k82MBhvMg" id="viewTitle"><!--pnid:G9GGyOARmolNmjLvluhhgQ-->项目列表</span> <span data-page-node-id="3D6SCPpeiUuUXfd9CnEyXM" class="totalPill" id="totalPill"><!--pnid:6hxkvUE0pzYY5bloPYGcnl-->共 <b data-page-node-id="nSaf4il7u21kthZNddvGmk" id="srcCount"><!--pnid:ohbRTYXKoCyRntlSrClNl1-->135</b><!--pnid:m4bxVMWWp1iuvjNRq9jQps--> 个项目</span></h1>
+  </div>
+  <div data-page-node-id="Un54hOgXU2BilDRQXhSlPE" class="spacer"></div>
+  <button data-page-node-id="Cg2cUsjStGmRJSHAEzpO8K" class="btn primary" id="btnNewTop" title="新建项目"><!--pnid:akj7O5twpuCB0ySSBVZ9qX-->＋ 新建项目</button>
+  <button data-page-node-id="WO1rrPKC86AiAGPjHmgMGx" class="btn" id="btnTrash"><!--pnid:pUxVcZgjtfDeLlJLwfp2ig-->回收站 <b data-page-node-id="YdiqdFQ9SbMNG4eQGMpw2f" id="trashN"><!--pnid:jjI8odQhVo83eXYoeRIZDR-->3</b></button>
+  <button data-page-node-id="DzGpQLiUNc8IByezUZ4jjF" class="btn" id="btnSign"><!--pnid:f0MXTKy3bYNjYolUEAAUuY-->验收单 <b data-page-node-id="UD98Iov2MAbNlv1MnDuC7f" id="signN"><!--pnid:BGJOUBylLad5e2SqU8aoyB-->72</b></button>
+  <button data-page-node-id="9QOiwPnxbgxKkqptNA0J8B" class="btn" id="btnFix"><!--pnid:P4JiVAwwceY7mV8jOOUcUc-->维修过 <b data-page-node-id="jlU229iXbsl6Bqj3lzDYTA" id="fixN"><!--pnid:tsKugDA6SlyLBsmz4VtpJA-->0</b></button>
+  <button data-page-node-id="yZt15cmu2yYRXcVnHnwDLj" class="btn" id="btnBackup"><!--pnid:N0TMQbTlw0j3uXaHUaekZb-->备份 / 恢复</button>
+  <button data-page-node-id="NhjwkioOAE3Dd2ZKtQ3Hqr" class="btn" id="btnCsv"><!--pnid:hytaWjaiJabez0pv3Bu0GA-->导出 CSV</button>
+  <button data-page-node-id="hnPNU3cnqibEX7d4QtWHJB" class="btn" id="btnQuick"><!--pnid:PTbOCqTwAnI5XoZNot2Orj-->定位项目</button>
+</div>
+
+<div data-page-node-id="7pUWtMR31vTcu29rCeHu37" class="syncBar" id="syncBar" style="display:none">
+  <span data-page-node-id="cOjiyGvFvh9Ohln46g38A1"><b data-page-node-id="3CUx7NnxzCln8CNzIVJPJp"><!--pnid:7rp3mNXmLtoY0GC0JVdyOP-->云同步已暂停</b><!--pnid:uIhAEfkMxBpMTV64IjRCTd-->：浏览器需要重新确认网盘目录的访问权限。</span>
+  <button data-page-node-id="B4raZmsm96uBHESMZvVLM8" class="btn sm" id="syncBarBtn"><!--pnid:S3lTxbM1kfkUXODVpoZomA-->恢复自动同步</button>
+  <button data-page-node-id="ckPj19iGXyoRfMlOxKE9xb" class="sx" id="syncBarX" title="本次不再提示"><!--pnid:QL4U6MtnO9TtNxxCPk5DYj-->×</button>
+</div>
+
+<div data-page-node-id="BCWEJn9IxbvxcwwZjqi4rO" class="kpis" id="kpis"></div>
+
+<div data-page-node-id="6H5y1hwJx9gbteBhbI5Pwf" class="toolbar">
+  <div data-page-node-id="En28Wb1Kih9DfzzOOvxlDW" class="search">
+    <span data-page-node-id="CejCdISBpvcV0qgsFRfvaM" aria-hidden="true" class="ico"><svg data-page-node-id="hIsvOWwpaIyhRsbL5yoJFd" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 16 16"><circle data-page-node-id="F5El6bcYmZns2mEPmSMxPj" cx="7" cy="7" r="4.1"></circle><path data-page-node-id="I4QIYyaVRmSfRlbqS50MT2" d="M10.2 10.2 13.3 13.3"></path></svg></span>
+    <input data-page-node-id="HJySgbvvsVLOI61zA15Bkc" id="q" placeholder="搜索项目、编号、城市、联系人、进展内容…" type="text">
+  </div>
+  <div data-page-node-id="SWQS7sjvI9yeJkd7XwGiZ2" class="chips" id="stageChips"><button data-page-node-id="dMDpEqUrpYxP72mEkMWP6K" class="chip" data-s="跟进施工"><!--pnid:hwVBEYe5Ax25rGSMnMPGh0-->跟进施工<span data-page-node-id="McY7Ky7blkuh4OACMFxn2F" class="n"><!--pnid:aKZmZaQL3iD8IAyQnafp3o-->12</span></button><button data-page-node-id="8LvPqieZqjYZ2t0c59E1Qw" class="chip" data-s="已安装待验收"><!--pnid:xjv69OnOOZGUoUaTxTDEBW-->已安装待验收<span data-page-node-id="yE8M4jqQWcl5TZ0prO3e5s" class="n"><!--pnid:ZO6f8Fd1jRpoqI45ufPECO-->2</span></button><button data-page-node-id="rCAGlJX3EEcyJW7rUinUWF" class="chip" data-s="已完成"><!--pnid:PQYjH7YP0EXeGFt6VzijA2-->已完成<span data-page-node-id="YQlbCeAWJRC2WdcbJXqiZw" class="n"><!--pnid:isbQLmS0pPS6nddSJNeG2A-->120</span></button><button data-page-node-id="wkwP0DcAUOjv0JpUjpStF3" class="chip" data-s="维修"><!--pnid:wR12yU85iFHr0orAVv7XKm-->维修<span data-page-node-id="4Z3cfvTJgnxtqvm2x1y1Zj" class="n"><!--pnid:wtsIJgqSLzKuNLamVRxWaI-->1</span></button></div>
+  <select data-page-node-id="DJPwmq19PAUPux4MeImNYU" class="f" id="fBrand" aria-label="品牌"><option value="">全部品牌</option><option value="示例品牌A">示例品牌A</option><option value="示例品牌B">示例品牌B</option></select>
+  <select data-page-node-id="kGseH0dZAXRQIdUUDg9r3x" class="f" id="fType" aria-label="产品"><option data-page-node-id="18IgeDV1Nk6ZC1oEhp9fmP" value=""><!--pnid:ecvVcVuJVc46AYlKFF1lTq-->全部产品</option><option data-page-node-id="BT81ugqsfSRoI0aNdQ5WV7" value="LED屏"><!--pnid:uauPLsZtgd176hZyCLMhUc-->LED屏</option><option data-page-node-id="bQHsZgIXhSNj8NrFGNqnbN" value="电视机"><!--pnid:ckKPj9XWMRBIC9gBhnIaPg-->电视机</option><option data-page-node-id="r2xR9ifqH6ACCYqOXDQX73" value="音频"><!--pnid:muVRhrJTKBA9j3eVcXFc2d-->音频</option></select>
+  <select data-page-node-id="EVJyefGVUijYN0frOJR6fM" class="f" id="fCity" aria-label="城市"><option data-page-node-id="321RYu5qbImsZeqEKqdY2h" value=""><!--pnid:iL2jrRv5rRVzVixrvWoUAc-->全部城市</option><option data-page-node-id="OkbQ9sS7ebYUWL2UIaVKrQ" value="三亚"><!--pnid:hhdKPNSmrOEkwOwAXgotau-->三亚</option><option data-page-node-id="ba3jSmfy9z3ot1bVQV5bG2" value="上海"><!--pnid:NkdQXlgu2U40VbxjTja8gw-->上海</option><option data-page-node-id="XK6Rz6tNA9VaTPFHh0PMxt" value="东莞"><!--pnid:jeabGr9KzzzxkbkAkVjqI1-->东莞</option><option data-page-node-id="G5uUx6x7xS3oN8uhEYMVc6" value="佛山"><!--pnid:wamd9Zm86fWX0YiMLfvYWy-->佛山</option><option data-page-node-id="0vpk8xNO24NlNl3Sb2vQPL" value="兰州"><!--pnid:gDqqtxZ0q92NIE7etidGSV-->兰州</option><option data-page-node-id="1hK3VYW9GyBk9itNBuAcky" value="北京"><!--pnid:qmcga5xYAFbKN3zG12DpvU-->北京</option><option data-page-node-id="6fet0TJxKBJcePTvupaDoi" value="南京"><!--pnid:slZEXx9cttYclveJEivfBv-->南京</option><option data-page-node-id="afZNDqPGPHGRmvGKfodYC6" value="南宁"><!--pnid:pTCRgqFAh2Md3Y2zNQv5MD-->南宁</option><option data-page-node-id="C2nzjw8MDh1a2ZzFYu6wqx" value="南昌"><!--pnid:WbfBi8MPRPbwXZWmrEIBza-->南昌</option><option data-page-node-id="0a1nTitIgZRJgvKXMYuzty" value="厦门"><!--pnid:w8h8QkZHSxnkBuGGsnQZju-->厦门</option><option data-page-node-id="MunH3IiEoWMIMQerTOP5yw" value="合肥"><!--pnid:7k09VgX5orqBix5rGxgyf5-->合肥</option><option data-page-node-id="sP51IyGuSIRde6flYZajO2" value="哈尔滨"><!--pnid:faM3qtUZz1MdPph87H89tN-->哈尔滨</option><option data-page-node-id="XNuthRvNoqrFuednaTPHtx" value="唐山"><!--pnid:iB5u8QzZLySmhHLgIQNF0d-->唐山</option><option data-page-node-id="AXum25poikD20Gc53eOIxE" value="大连"><!--pnid:dSSDuG4jVcifWzsyzEKQKr-->大连</option><option data-page-node-id="u2GdoBmqGxeTJjOZjGu0kv" value="天津"><!--pnid:OTey9x2hlFLEUc3W6E1AoE-->天津</option><option data-page-node-id="S3tVYCPGYe0HjMiZjnZfbO" value="太原"><!--pnid:IlcxZiWhtGFnmWSAuHPt6z-->太原</option><option data-page-node-id="mNuSAL3x0y6QZDOir3iovV" value="广州"><!--pnid:xcbZJ16eHV5ss0opRIrJ4L-->广州</option><option data-page-node-id="4AjllamR9Ge5jUdAk4412t" value="成都"><!--pnid:wmv8pKr3wKUpEpyTMRXCBD-->成都</option><option data-page-node-id="FknZ1ymxbAsXMZMYLSZZV2" value="无锡"><!--pnid:5WrYt9cLonL5TPSi6YyxN5-->无锡</option><option data-page-node-id="X7hfIHxym9WkhpcQ3gTejR" value="示例城市"><!--pnid:91DCZ1t5J8OA9KNzla5wRN-->示例城市</option><option data-page-node-id="LQ8bamgqpgkXt1iqJsfcT1" value="武汉"><!--pnid:3rq3HhOWBgflqyYQpjaTX6-->武汉</option><option data-page-node-id="JPjedJtQgTjjfkNJ51EiwY" value="沈阳"><!--pnid:Scbg0K5L6lgYZDEQTJWNz0-->沈阳</option><option data-page-node-id="nqei0g5rRcRRIVPF5EEsYf" value="济南"><!--pnid:E8YiuRJgz6TFHggSxTQTph-->济南</option><option data-page-node-id="ea4OXHDB0iHLZwF3aFcK9r" value="海口"><!--pnid:mxr0Ml8cT2j67Qb7e7a139-->海口</option><option data-page-node-id="FkxBDxDyecemQkrjloyyiy" value="深圳"><!--pnid:zLtgi46KGU0MtDw3uEW8bW-->深圳</option><option data-page-node-id="tx1HSFVtCPBg28RXClDSPA" value="绍兴"><!--pnid:k8XPvYG8UFosPLO9xOBnD6-->绍兴</option><option data-page-node-id="rS8q550h6jLUJzItDPalO9" value="苏州"><!--pnid:XBDOHPvZZVzu7TuR529Bqd-->苏州</option><option data-page-node-id="nTpYyl2ad7zdiTfkHzJi6l" value="西安"><!--pnid:7D6xv60rVxdHoHOZXrkh8m-->西安</option><option data-page-node-id="s1Rkimhm7J4eQKRaLICmw2" value="贵阳"><!--pnid:ZEunyXOMHHhuse95Ecfn3x-->贵阳</option><option data-page-node-id="YeaVlqOadha5D1gDnhyLTA" value="郑州"><!--pnid:nV0FHf5GXAAVceszEPXGl6-->郑州</option><option data-page-node-id="9XjIh5jcRvpKNuiOATEm16" value="长春"><!--pnid:S9L9LINFQm6ilCNJcg08Wg-->长春</option><option data-page-node-id="EA1EdgSfaKVR9EmdN9GvBU" value="长沙"><!--pnid:0bc9lJZKy9BHQdznoGgwzC-->长沙</option><option data-page-node-id="nrtTbEXGMi6YUaXqmJwGby" value="青岛"><!--pnid:zqSSmQV6RNh9qZMJEexUhv-->青岛</option></select>
+  <select data-page-node-id="E7xKLx6xmAx0f5ka4rJtKG" class="f" id="fOwner" aria-label="负责人"><option value="">全部负责人</option><option value="__none">未指派</option><option value="示例负责人">示例负责人</option></select>
+  <select data-page-node-id="zeYUtZmNWK4aQjtqKY0zxc" class="f" id="fSort" aria-label="排序">
+    <option data-page-node-id="b1mPyIwIDkucB51vbGYh0F" value="recent"><!--pnid:P0nFyn5inx0JedWxXURDM2-->按最后更新</option>
+    <option data-page-node-id="TGJUPVLPMDTAzaTIEpb0ck" value="silent"><!--pnid:5z6ZhCSDExZuJn4ICfazlm-->按停滞天数</option>
+    <option data-page-node-id="V7JtVgvUttTDw1etiItOBG" value="no"><!--pnid:w9EttaOAlay6NzgFv42Jpt-->按编号倒序</option>
+    <option data-page-node-id="GilvgpCrCroBBIWx3U79Sa" value="proj"><!--pnid:YV3tbcgMA6EHn0UyLaDVwt-->按项目名</option></select>
+  <span data-page-node-id="8dGJQnonLK8ZrHhSPGH4lp" class="scopeNow" id="scopeNow"><!--pnid:X4J9H8tjNdNCf7jD3kco38-->全部 135 个</span>
+  <button data-page-node-id="JDtGEYIfZNcXwz2OL1owEr" class="btn sm ghost" id="btnReset"><!--pnid:dMbyH9UgmYfZN3R8WRp4Cy-->重置</button>
+
+</div>
+
+<div data-page-node-id="vg05aO9GoSvwshKU8oToBE" class="wrap" id="listWrap">
+  <div data-page-node-id="mKS5YhBiFFTrJwTsnMajVY" class="thead">
+    <div data-page-node-id="IW4qJhwxnXCITJ2KYKGJ5z"><!--pnid:4WLrIOAWQ1MC0wm7g6M08c-->编号</div><div data-page-node-id="5cFdZ5sK2GBiLUzauN88l6"><!--pnid:V0FOYrlkbQZ2BJmJDcfUZj-->项目</div><div data-page-node-id="kgs2u3wVwTfspxXvvUEqhU"><!--pnid:tGe2xbVLryQObm9EwzvYJB-->品牌</div><div data-page-node-id="mLaJQsTmKy0zs4z6aeLuqQ"><!--pnid:TJkrWTPHcRJIJxgXM9HmGr-->类型</div><div data-page-node-id="A3YHOG9eP65PTaKrulWFyF"><!--pnid:Ei23ynQ7XFj3YjkAcfIDA1-->阶段</div><div data-page-node-id="7pSlEZdfGQgzZqVZ896alZ"><!--pnid:tUnl55meEItg4yuXC3iHiK-->最后更新 · 进展</div><div data-page-node-id="bPNStCUFB0YNyvdxxZZzc5"><!--pnid:puvN4jZG5qmwDFXLFyAmMz-->负责人 / 总包</div><div data-page-node-id="rWoaPMtZRM5NpfXuWtHPAG"></div>
+  </div>
+  <div data-page-node-id="bveQi6Vr6hGJ7TyL4D4sD9" id="rows"></div>
+</div>
+
+<div data-page-node-id="Pq6AciJc1P6Y6kzyDgbncl" class="board" hidden="" id="board" style="display:none"></div>
+
+<div data-page-node-id="fyjGOLIL2CPuEJzM0GDX9c" hidden="" id="workbench"></div>
+<div data-page-node-id="CyipFN3LRGwXkdzaQCCG96" hidden="" id="ledger" style="display:none"></div>
+</main>
+</div>
+<div data-page-node-id="u3fQtakPGRV4A1DATW1aoL" class="sideMask" id="sideMask"></div>
+
+<div data-page-node-id="Tgr0fvkEAtD2MzJMzuumO6" hidden="" id="rc45Parking"><div data-page-node-id="pCM4bNxeRgGLLNBY7MTzxx" class="rc45DetailRoot" id="drawer">
+  <div data-page-node-id="BPGX8Xta5177HKspR3y6Ev" class="dh">
+    <div data-page-node-id="zpmQx3CJ4LjgAbSVYrDxkY">
+      <h2 data-page-node-id="M2LDJwo3rdzJytvlZFZ9VG" id="dTitle"><!--pnid:KPup9zop61EfOCOI02E4nU-->—</h2>
+      <div data-page-node-id="IevgAOO5ozaMah8NHUfdGQ" class="meta" id="dMeta"></div>
+    </div>
+    <button data-page-node-id="2qpCU95mfmYBpEtKoCQsCR" class="x" id="dClose"><!--pnid:TGM87ZjpqXsD2oEgQEAbuZ-->×</button>
+  </div>
+  <div data-page-node-id="qlJm5BlcDUCKnKfMTCwusF" class="dbody" id="dBody"></div>
+</div></div>
+
+<div data-page-node-id="rZi9j3UR1OjVExQlL1eDZO" class="modal" id="newModal">
+  <div data-page-node-id="0szqcKhtRturHA1i9OgsoV" class="mbox">
+    <div data-page-node-id="uQ8yapdO4AKWHWdeg7U1HS" class="mh"><h3 data-page-node-id="1C1WT759sLDgVDHSBevNJo"><!--pnid:YIeeG82jEc8auZ1jCK0tUi-->新建项目</h3><button data-page-node-id="4YyaYTT6atSxpphvRg2ARE" class="x" id="nmClose"><!--pnid:OBJzbBELaBych6cKRLuE4b-->×</button></div>
+    <div data-page-node-id="yqcBOAR9HIG3vHacdtekLg" class="mbody">
+
+      <div data-page-node-id="PLDDIAU89BnUQx33eLGLGE" class="nsec">
+        <div data-page-node-id="VIUjCKjKZ7afM5mbJnoICh" class="nsecH"><h5 data-page-node-id="5azWRAaltqvYelcgMoWfz8"><!--pnid:tSwc4hGq04n3dLdk6ljST9-->基本信息</h5><span data-page-node-id="ADQYl8fd0adjaQYepclr0C"><!--pnid:RzXbF9srxaRsn9bKk0IJ3s-->带 <b data-page-node-id="ILjZm9ffihPpLWPqEuGqg6" class="req"><!--pnid:SKWgmfqT4hbpuWuzQ9ExeA-->*</b><!--pnid:7XxMnGCGF2d3rP52hGZmTa--> 的必填</span></div>
+        <div data-page-node-id="zqqARBB0tXwBKHd8YeOLqC" class="grid2">
+          <div data-page-node-id="dJTVthcvQeWVRFYxhsTnsb" class="fld span2"><label data-page-node-id="ftOZq8nqnF2OVSSTQRbtCd" for="fProj"><!--pnid:lIYq4OgMrB1dlKhsBAAEtf-->项目名称 <b data-page-node-id="7lB10J7sffDBLGl9uiNJtO" class="req"><!--pnid:pcODB7sbXYuYzOQF4z9B5I-->*</b></label>
+            <input data-page-node-id="s0D7sX2Kx90wGUb7NZcEUd" id="fProj" placeholder="品牌 + 门店 / 商场，例：示例品牌 上海演示店"></div>
+          <div data-page-node-id="1kuXrtSFoCmLNGYwyOSMMP" class="fld"><label data-page-node-id="iNWGEAQ535iJ4qlbIN1SHq" for="fNo"><!--pnid:XYlTbvixs0Cl9leWsjLl3l-->项目编号</label><input data-page-node-id="N4dKDMQaqAFYnFBwb8WHna" id="fNo" placeholder="留空自动生成"></div>
+          <div data-page-node-id="iKDIOijnGNTxHvP8XcdaUA" class="fld"><label data-page-node-id="ilNBw9ZzA9dkxCbxjjSpmg" for="fDate"><!--pnid:wogYaOOyxmWbxT25nwVmsb-->安排时间</label><input data-page-node-id="3wlxa8UqA0XyVArtilQJ9K" id="fDate" type="date"></div>
+          <div data-page-node-id="n5BUEkaclcHl3eHZbS1AVw" class="fld span2"><label data-page-node-id="KZHCidF2Z58ANUfqseak00" for="fStage"><!--pnid:Wmnh3187Cno0fiAKjJl4pY-->当前阶段</label><select data-page-node-id="IJ4wKCTfCwANW8bsp9YkdD" id="fStage"></select></div>
+        </div>
+      </div>
+
+      <div data-page-node-id="5YX6qiHdHg8StF9ZaWLw8U" class="nsec">
+        <div data-page-node-id="x3FTQ65y5zk5wApgTwffXK" class="nsecH"><h5 data-page-node-id="Imq4lRXdu4t45h6ugc2cQr"><!--pnid:hMaX0ggpBl98LD1fJFZfwN-->分类</h5><span data-page-node-id="Ie4RwPYpTLGaK5JF1DDSLn" id="bizTip"><!--pnid:EjeXgqoV3NiWoeZ6ZDHGas-->选「维修」时地址可联想历史项目</span></div>
+        <div data-page-node-id="aGRO2umftr4vntj4vsrujv" class="grid2">
+          <div data-page-node-id="Bh5mgT5G0ZlMAvYUnDM4v9" class="fld"><label data-page-node-id="h5XF7llA0kn7JRrESDUJTY" for="fPtype"><!--pnid:7zKMSKmvl2nIJQPKZRGWfe-->产品类型</label>
+            <select data-page-node-id="mMrltRYHKAKBbzChWpjLUJ" id="fPtype"><option data-page-node-id="ZwHGZeh7xjVdQxSx76gVHh"><!--pnid:TdNejrviteuVzIVr2frcS2-->LED屏</option><option data-page-node-id="ksTgQyPwbCa8Pq7TIQu9pt"><!--pnid:21D6mkLJvsD15I2gfalaAo-->电视机</option><option data-page-node-id="rTuVmvaN0oJGVZGonHDASc"><!--pnid:37lKlobo5LYIPNZmsbOCVE-->音频</option><option data-page-node-id="vg5qRGIC0wXcS7xz3sXwWU"><!--pnid:qESpROaiq80jRfXjb5dSd6-->广告机</option><option data-page-node-id="9ShccjTTG1RVyryC621xdY"><!--pnid:4PGeJijpye8WEE7P0ruspK-->其他</option></select></div>
+          <div data-page-node-id="nhNOU7T6WwLO1w8AuNO0a3" class="fld"><label data-page-node-id="hCumK4Y6ZjxZPQlX1LXL5K" for="fBiz"><!--pnid:JcdH5CMGKeNaZFOkTt8wkI-->业务类型</label>
+            <select data-page-node-id="xWVokEr1YMOE3p6mdy0DXF" id="fBiz"><option data-page-node-id="w6zQFSDLtfw6UVqK3f7XE5"><!--pnid:e8BELIjkAYLovwlHYJFwLD-->采购/安装</option><option data-page-node-id="7AceRfBJO1vib3EkhiTb0Y"><!--pnid:PqPKHXqy2F6IsGxFfVxLPc-->售前服务</option><option data-page-node-id="Qbo6XrZTdewiNK0MoAplSN"><!--pnid:VQrRdZ8j6wwb6Rxwe2hpPd-->维修</option><option data-page-node-id="cPdTydKUdcATF4EguW5pI7"><!--pnid:JhxVUqUZZyeniCzFUdJIjT-->移机</option><option data-page-node-id="KknH3xXRBiTpkCCPPnEoSl"><!--pnid:9WAb4jdwJVsX1sbQ8EWMQv-->其他</option></select></div>
+          <div data-page-node-id="aaEMBdJLBbo5HeABGQdBXW" class="fld"><label data-page-node-id="ZkD5BGc9IQTAycq9mDY2xx" for="pBrand"><!--pnid:mBW9wRz7E6QElzfECMXir0-->品牌</label><input data-page-node-id="Ynl2dkxycfvFqx17dDYT9n" id="pBrand" placeholder="示例品牌A / 示例品牌B"></div>
+          <div data-page-node-id="OXF1oRIY67x6SsWkM22jKx" class="fld"><label data-page-node-id="hgECKVLPSRvJyk3sH89nz7" for="pCity"><!--pnid:a5OCL3WaoVraO6zH4NaXCF-->城市</label><input data-page-node-id="Pj3ckSI7G3cJJAwkPRbpXt" id="pCity" placeholder="示例城市"></div>
+        </div>
+      </div>
+
+      <div data-page-node-id="UpQILzM5b7Lja39S4iDmOV" class="nsec">
+        <div data-page-node-id="MF4lc9cMdVT3eCKLkfQpEi" class="nsecH"><h5 data-page-node-id="QzIGn9kHhybgdIMMIznZps"><!--pnid:fC6bh663tKJ0NcwTKvh9TZ-->联系与地址</h5><span data-page-node-id="DD47b7yrTPup1q9tzI8Pl7" id="acState"></span></div>
+        <div data-page-node-id="ZpoLMN1O1Ywx65KW4ExcQv" class="grid2">
+          <div data-page-node-id="8Ji8GFAsoINj2A1LLCHY1z" class="fld span2"><label data-page-node-id="mbGNzcSjY8RPMICCpXrExq" for="fSup"><!--pnid:ewN7bxxT5We0nLUiZ3Qkjl-->总包联系人</label>
+            <input data-page-node-id="xj6sQ7U7W8kQ4B4m9YgkH7" id="fSup" placeholder="姓名 + 电话，例：张工 000-0000-0000"></div>
+          <div data-page-node-id="N4bOuvZjmC9IHNyX0hluO5" class="fld span2 acWrap">
+            <label data-page-node-id="CXQbZoiTYa8eFFUVAI4zEl" for="fAddr"><!--pnid:Gy2vLNkTPg6it4XLOkHono-->施工地址</label>
+            <input data-page-node-id="3r24ovJUBzaZwxDLAzx7oQ" autocomplete="off" id="fAddr" placeholder="商场地址 + 铺位号">
+            <div data-page-node-id="WZjaJ8XUHFdsPgJH4bWmnX" class="acHint" id="acHint"></div>
+            <div data-page-node-id="Mh6faK9oZhswOLE30monOq" class="acList" hidden="" id="acList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-page-node-id="Z0sxWUZypdB0EddvFSQcuU" class="nsec">
+        <div data-page-node-id="flEAmorX48CbrOG8WmMG6Y" class="nsecH"><h5 data-page-node-id="VkFVZAE4y81HudIAuyhp1e"><!--pnid:uZtVP2XHD39JSLsX2Ygn0j-->设备与进展</h5></div>
+        <div data-page-node-id="ffwCb1HZXebtbT04v1hwET" class="grid2">
+          <div data-page-node-id="lboxdWDYyBqol2ZHBV11wt" class="fld span2"><label data-page-node-id="lrRUUoxSYuQ0z4hBRyw0DJ" for="fEquip"><!--pnid:PV8xZz9sTCqZjxFOXF0lbR-->设备清单</label>
+            <textarea data-page-node-id="udyYTCmsCXE2FLvd1dhQYr" id="fEquip" placeholder="品牌型号、尺寸、箱体数量、音响 / 播放盒等"></textarea></div>
+          <div data-page-node-id="wKClMf7fuZz8iYFzagFQTg" class="fld span2"><label data-page-node-id="WZFDNkNCtQQLq7Vp8e700A" for="fInfo"><!--pnid:jZBE5N3Hl478lO0zCfOxNA-->项目信息 / 备注</label>
+            <input data-page-node-id="DFCQIYOYmSpTwOgOU7vA2Q" id="fInfo" placeholder="屏体规格、开业时间等"></div>
+          <div data-page-node-id="mw9yJYn0UBgyDmfEED7NEe" class="fld span2"><label data-page-node-id="kGe9bb0GegrSaSCCWIiIDo" for="fNote"><!--pnid:3VXlrjvYKu9iDpEAoxDWd4-->首条进展</label>
+            <textarea data-page-node-id="3xZwsMBm90rjeYg4z67X2U" id="fNote" placeholder="留空记为「项目建档」；例：11/20 已到场，更换电源后恢复正常"></textarea></div>
+        </div>
+      </div>
+
+      <div data-page-node-id="5tokdEfZlgzUCrVX6EIImQ" class="nsec">
+        <div data-page-node-id="WEVgNOCFHjhXl0nQTNBuU8" class="nsecH"><h5 data-page-node-id="JmOGKB1lJXGTLdsJEXsowE"><!--pnid:XOmERnSHPebsrav0xdTfxI-->影像</h5><span data-page-node-id="EuWhGPQdJ92O0WNyXRufjZ"><!--pnid:9uCL5O6IB3Q0j3Av1jX4D2-->可选</span></div>
+        <div data-page-node-id="hC6QUW29dY3cGxqHiRT1xj" class="dzRow">
+          <div data-page-node-id="1Lx8Hs9qPZHpAyOt4h4bqz" class="dz" data-dz="sign" id="upSign" tabindex="0">
+            <span data-page-node-id="h3MzQolVu73XsAy2JoBMJ3" class="pz"><!--pnid:0drhZlDNovm05mcoFnqpEp-->Ctrl+V 粘贴到这里</span>
+            <div data-page-node-id="oYjfsPfX0Wsfk8GZ4FxMy7" class="dzi"><!--pnid:y00KS1UwPHgmYGjHYVKquR-->⤓</div><div data-page-node-id="XxMjZwWGZJK0YiyxhwAIWQ" class="dzt"><!--pnid:cV6mPMAds4lJ0PqTCEnIAM-->验收单</div><div data-page-node-id="aN0Rec56XWtk4xXSLZkwlb" class="thumbs"></div>
+          </div>
+          <div data-page-node-id="rLUIZB96FeanOWnCDjN4rc" class="dz" data-dz="equip" id="upEquip" tabindex="0">
+            <span data-page-node-id="RFSR0jRohtponB4FmPyqUh" class="pz"><!--pnid:QtL6kzHC8GOfU4O7zGZny5-->Ctrl+V 粘贴到这里</span>
+            <div data-page-node-id="x0eVnuHmL1EAocDUKN2jk7" class="dzi"><!--pnid:NaYTkumthurpjY1dUETrTX-->⤓</div><div data-page-node-id="RUNXO1tcuf8zNDjaTxEuST" class="dzt"><!--pnid:HJyNs11m7oIIbqEqUdmzow-->设备清单</div><div data-page-node-id="bXtFJcG5asdTyg8k0UEKUe" class="thumbs"></div>
+          </div>
+          <div data-page-node-id="B0l4layuKAAP2c61bvrtXV" class="dz" data-dz="site" id="upSite" tabindex="0">
+            <span data-page-node-id="Z7s7S3TkeOaM76Y9kfV0vL" class="pz"><!--pnid:Ghe1d0Ek4HC3smLn7bhhG3-->Ctrl+V 粘贴到这里</span>
+            <div data-page-node-id="9P7KcFLdz1Pqvov2cJW00r" class="dzi"><!--pnid:AOp9ygDvFt0MDL4oiWqgIV-->⤓</div><div data-page-node-id="rSiiuFgeH8cqF01ICQ8DKe" class="dzt"><!--pnid:cj9qH9Y5hmakQAAmZOL6uA-->现场记录</div><div data-page-node-id="460eI9hpZlkjX0ksOJ60JS" class="thumbs"></div>
+          </div>
+        </div>
+        <div data-page-node-id="8bjo6SldA8y1RWB2i2yQPf" class="ghint"><!--pnid:qavJjbTsdkKp6KguLgkCfU-->拖入或轻触选择 · JPG/PNG/WEBP/GIF/BMP · 单张 ≤10MB · 现场记录会问一句说明</div>
+      </div>
+
+    </div>
+    <div data-page-node-id="2knuIdv40hgrsul14gnxnw" class="mfoot">
+      <button data-page-node-id="WY4n4BTZF0Mi6I8dvkvJHB" class="btn" id="nmCancel"><!--pnid:Jj65zrQpLtow6n2CJfY6Zo-->取消</button>
+      <button data-page-node-id="GvJpvp64nhPFR8xo51LLgJ" class="btn primary" id="nmSave"><!--pnid:rOyAlBhUXT7Bd8PBWjo3iL-->创建项目</button>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="c2K9mbSQ8bb7K9DsskEa2M" class="modal" id="bkModal">
+  <div data-page-node-id="Xaf8BgiTPxP5B6rqz2bw2M" class="mbox" style="width:min(540px,94vw)">
+    <div data-page-node-id="G2X8VW9gJZFLIX7IrZkyJO" class="mh"><h3 data-page-node-id="PWHajXP5IP0RufgbLvIaq3"><!--pnid:zi2wvqBd9SnxrD2BsZRiYS-->备份 / 恢复</h3><button data-page-node-id="rTcWp7JEnKDCNG4ZgodIpZ" class="x" id="bkClose"><!--pnid:NRUbcUONcgCk2PajoevN6m-->×</button></div>
+    <div data-page-node-id="TXuLI4kaH3CcjnL6DMPn3c" class="mbody">
+      <div data-page-node-id="iKCm9yS0ohRRPhYyLZMvPg" class="bkVer" id="bkVer"><!--pnid:VXmqgUiFv4P3ytgj2nPsMc-->当前版本 <b data-page-node-id="rGtgNFQJ4GtepivNapOTMb"><!--pnid:KanVIldSXRSJjXkp4SSICY-->v95</b><!--pnid:0UyRbaHgWe8JoSznmzP5KV--> · 构建 <span data-page-node-id="Cyg1MmNnxewY1vsWxHYNQ0"><!--pnid:PiuNN1kC8H7gyU0ttvrBbY-->2026-12-03</span><!--pnid:mrg3uno3MtH3Ow2iemkYNr--> · 导出的文件请按 <b data-page-node-id="6a0SlKoZ67yaeLl6NfT8RA"><!--pnid:wP0A8Fa3Hf9MzhJAOKtEnO-->项目跟踪_v95_20261203_含数据.html</b><!--pnid:H93lstlN6La8mbqw92yQtl--> 命名</div>
+      <div data-page-node-id="mINtNAQ6HWlTu1DKJoDYnY" id="bkInfo" style="font-size:12.5px; line-height:2; color:var(--tx-2)"><!--pnid:Lk1atmEEXuxIEpN2aFZDk4-->本机现有：<b data-page-node-id="LGTwRG5hUawqFbWOLufzj5"><!--pnid:KNSFOUNXagR3eHkJIzJoqF-->13</b><!--pnid:gNjJeJfptGjeyPqJNzZmzx--> 个新建项目 · <b data-page-node-id="IcqZ7irZ1PyMJh0FaIii0e"><!--pnid:9e1wqirAAtgtilP7HjAl7N-->102</b><!--pnid:QQZPl0Fw5e1LOX8WsyXXZ7--> 条进展 · <b data-page-node-id="Ka88qWSv3VbAUOduobDFPB"><!--pnid:Q06x2X56TV9xyaMnIKKNx6-->75</b><!--pnid:1IdnhI5TIitRdKvcHAFmCh--> 张上传影像（约 16.3 MB）<br data-page-node-id="GaYXGVfuYtBBsPHJpXgEoL"><!--pnid:tOGkPvxJpwgiu0gRMBr84e-->回收站：<b data-page-node-id="1T2BgJmt1Gudb00J4e1rot"><!--pnid:ucxsOm9PevdOb8Smew8D8w-->3</b><!--pnid:n8Xhe2hNwsvCYOtQFdkrOJ--> 个项目 · 原表已移除影像：<b data-page-node-id="5i9jSqMjWYhx7S0vfqJ0wN"><!--pnid:7BInE0z1e8qsWJWZfTEK5w-->1</b><!--pnid:9qR2FBhT71wuKPWPfUU5hb--> 张</div>
+      <div data-page-node-id="limiJT8udw41eYkbeGa7Qv" class="ghint" style="margin-top:10px"><!--pnid:Cw8DanKvndD03aSTCdoQsb-->
+        备份含：项目记录、进展、阶段、负责人与流程信息、回收站、以及本机上传的全部影像。<br data-page-node-id="uUNnN5QGcIHD4XAHvnEZZc">
+        <b data-page-node-id="pbnYL0EeeJpddAD0sYgErf"><!--pnid:af53Mfn2xsX2SVXfbrFJ5h-->导出单文件</b><!--pnid:3AVnaHk9FueCJc47JcXYNn-->＝把当前数据直接写进 HTML，换设备打开即为最新状态，无需再导入；<br data-page-node-id="hoO9TXaOaNbsQtgO5DDMcz"><!--pnid:OkHNGWOEIxuuxDijeJEYbL-->
+        普通备份恢复时与当前数据<b data-page-node-id="ssJKUn3XuRN47RtbaxOuqB"><!--pnid:ApEmqMAxfggthjNAoMS7Qp-->合并</b><!--pnid:xbvXTi8r0F2Kbijo3W06d2-->，同名影像自动跳过。
+      </div>
+    </div>
+    <div data-page-node-id="UtX7ZRGiRyc6S2udCAF9qK" class="mfoot">
+      <button data-page-node-id="8gVmKSCMdKZFsxuE6NA9tp" class="btn" id="bkImport"><!--pnid:rrvtxjb1zkCPvzksgtPm1X-->从文件恢复</button>
+      <button data-page-node-id="8cizFXiNcqkBpKZ8j1EaOW" class="btn" id="bkStandalone"><!--pnid:f9YbafhsoUwYFnAcj0egAw-->导出单文件（含数据）</button>
+      <button data-page-node-id="a0wTVJc6qq4eQ6Rw6o0aUd" class="btn" id="bkFlowCsv" title="一行一条进展，含计划、备注、来源与识别依据"><!--pnid:ffLhH6sQH08ehRICSBEjEA-->导出进展明细 CSV</button>
+      <button data-page-node-id="JL9od22cMRYhU3AKRH03zX" class="btn primary" id="bkExport"><!--pnid:k6NHxPNDtVCMUSXoU8TsV7-->导出备份</button>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="cqrFuRev9j5TLoiXk13G6F" class="pkModal" hidden="" id="pkModal">
+  <div data-page-node-id="2wqlBva5tcB9Iz3dbgmnri" aria-label="选择项目" class="pkBox" role="dialog">
+    <input data-page-node-id="UfEyMJUzyREHfeEgKvmTTm" autocomplete="off" id="pkQ" placeholder="输入项目名 / 编号 / 城市筛选" type="text">
+    <div data-page-node-id="ss5t5budPrJbWrSIf7pPQc" class="pkList" id="pkList" role="listbox"></div>
+    <div data-page-node-id="DngvTqGsTcsT4FdTIlKyIa" class="pkFoot"><!--pnid:aMz0PqnxxRVYQ8WulJpUrW-->↑ ↓ 选择 · 回车打开 · Esc 取消</div>
+  </div>
+</div>
+
+<div data-page-node-id="vMoaV5W7e6rLMr0FFJlNHO" class="modal" id="syncModal">
+  <div data-page-node-id="LxDjRnTGKI535x4AfGfpy5" class="mbox" style="width:min(580px,94vw)">
+    <div data-page-node-id="hbpV4bPkezfAPT9T9jhnBe" class="mh"><h3 data-page-node-id="yRzemLaLQ9qDjxHNy8b0nx"><!--pnid:LdYjeQ9668EycY6hg55Bba-->保存与备份</h3><button data-page-node-id="ngJYC1j6yWOTSmDI8xFyso" class="x" id="syClose"><!--pnid:ZzH7CeeBJJo18HRxSi0tYw-->×</button></div>
+    <div data-page-node-id="Efhl4GgyvpSFji6efNjqo7" class="mbody" id="syBody"></div>
+    <div data-page-node-id="U5BBdUU5mXOrzRhg3qNSlg" class="mfoot" id="syFoot"></div>
+  </div>
+</div>
+
+<input data-page-node-id="eX6RuBcebpOW8S9IQf18MW" accept=".json,application/json" id="restoreFile" type="file" style="display:none">
+
+<div data-page-node-id="zddc64NOEFMUN342DY6KEM" class="modal" id="dlgModal">
+  <div data-page-node-id="vvmiW0HCgmsRdcLtZ1Cu6p" class="mbox" style="width:min(470px,94vw)">
+    <div data-page-node-id="TFpOfVW57Twgt1l7d6Xfld" class="mh"><h3 data-page-node-id="9Poa79YJiB8KMowOupSQDv" id="dlgTitle"><!--pnid:EdHhDSKqIUMxkck0guSuuG-->请确认</h3></div>
+    <div data-page-node-id="ciu6s57Sg0OvQ9Jm1Yyr45" class="mbody">
+      <div data-page-node-id="PCVDdkQQvE50epK0koLrzp" id="dlgMsg" style="font-size:13px; line-height:1.8; white-space:pre-wrap"></div>
+      <div data-page-node-id="74XfWaHxPHypcciO11X8dh" class="fld" id="dlgField" style="display:none; margin-top:10px">
+        <label data-page-node-id="NtcxPtVYOxjFTnbwHmFSWv" id="dlgLabel"></label>
+        <input data-page-node-id="JzdXLfCADzOXRpSg1m0xap" id="dlgInput">
+      </div>
+    </div>
+    <div data-page-node-id="aqELCsHFUk5Qwf1UjUtVpo" class="mfoot">
+      <button data-page-node-id="Y8gdMQozvu2XmTkU5UrsVT" class="btn" id="dlgCancel"><!--pnid:NF1dguZuGSFHPXvn71DIP6-->取消</button>
+      <button data-page-node-id="zeWrvLRHD5PnZBRwMRRR8Q" class="btn primary" id="dlgOk"><!--pnid:VqzJiIZWyrduP5mz8t9lPl-->确定</button>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="aBOc6Jeq2jykp2r9ojziXn" class="modal" id="delModal">
+  <div data-page-node-id="SObTGTqiIH1iqWjam6BCFr" class="mbox" style="width:min(480px,94vw)">
+    <div data-page-node-id="xQrVVnBlfGQ57gN8fkmMqC" class="mh"><h3 data-page-node-id="frYdgHkl22nbIBeF0pdcbx"><!--pnid:Ndi3kpesSf5m6FfV0L13Sa-->删除项目</h3><button data-page-node-id="OPgrbOaKssEoHkMYlEuv9b" class="x" id="dmClose"><!--pnid:2UaY7jNLcbCEUNF5ZPpeXB-->×</button></div>
+    <div data-page-node-id="NIz45ad3ySqnHhH0oOF5Xa" class="mbody">
+      <div data-page-node-id="lWtkemxvEYdS4U1JwCeQLy" id="dmText" style="font-size:13.5px; line-height:1.7"></div>
+      <div data-page-node-id="HGzpbANPmyEHXeUkRhqmFm" class="ghint" id="dmWarn" style="margin-top:8px; line-height:1.7"></div>
+    </div>
+    <div data-page-node-id="BCH3VEnZ5bC3x1UTL50ApU" class="mfoot">
+      <button data-page-node-id="HtvjmeWdR7edlE9JwL4TNf" class="btn" id="dmCancel"><!--pnid:cOWHh8K6sFUMGjVUNCUpf6-->取消</button>
+      <button data-page-node-id="AAmb42TMMO725NKWfwKL5Q" class="btn" id="dmOk" style="background:var(--red); border-color:var(--red); color:#fff; font-weight:600"><!--pnid:3paDiieR13YNUN5RxVyjRT-->确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="iZKHh40o8gCUM4OtoLgwgx" class="modal" id="trashModal">
+  <div data-page-node-id="iWW3UA3DWI7rLrvZgNH9go" class="mbox" style="width:min(840px,96vw)">
+    <div data-page-node-id="QHnk0NbDrFFW7egMAQ9uCX" class="mh"><h3 data-page-node-id="BGPu5RnuPa05vWuphBtpWb"><!--pnid:XREkYa0a98hX20XqPzQCSM-->项目回收站</h3><button data-page-node-id="GgC3qt5FQMsmAJD4SiOteW" class="x" id="tmClose"><!--pnid:XPVdxmWukef006xLYnxJOa-->×</button></div>
+    <div data-page-node-id="5PVMSESjuzwHx35wJxlcqa" class="mbody" id="tmBody"></div>
+    <div data-page-node-id="dCU1YkXlTP2Z4cM0eM1DUl" class="mfoot">
+      <button data-page-node-id="7gEinyc050NcM5k0QYeIcl" class="btn danger" id="tmEmpty"><!--pnid:LJsqQaAfoCH6NGEBNFbBPq-->清空回收站</button>
+      <div data-page-node-id="VNnxxzO05rvGagf0Ka9jZC" style="flex:1"></div>
+      <button data-page-node-id="bBZqKLapAA3IFXgfgY2Nc6" class="btn" id="tmClose2"><!--pnid:wb4xdC17hXCzoToDgwLzXV-->关闭</button>
+    </div>
+  </div>
+</div>
+
+<div data-page-node-id="aSXF2hOkeo5BbbtoYBpvqM" class="lb" id="lb">
+  <div data-page-node-id="yJEsCrQaYaBPDk80sEMbbC" class="lbBar"><span data-page-node-id="TecvNOyECcNT756RubOZrJ" id="lbCap"></span>
+    <button data-page-node-id="c7luUKjZoNbd9V5hKIv9vK" id="lbDel" title="删除这张图片"><!--pnid:HouNY4zR1stUwiJOzh1lS8-->删除</button>
+    <a data-page-node-id="TcKE157wD7D4QypubRqdDU" href="#" id="lbOpen" rel="noopener" target="_blank"><!--pnid:V4g14DVi7UBcJBCyfy68D2-->原图</a>
+    <button data-page-node-id="I7JRcG0qhmN37nDf2Y792g" id="lbClose"><!--pnid:VhEh2ZnPXNMbh8sOKLSwH4-->×</button>
+  </div>
+  <img data-page-node-id="EgEuYdW35ZG1wJIaJKe8pE" alt="" id="lbImg" src="">
+</div>
+
+<div data-page-node-id="vTZlRBHV595nvnOYAsZuJu" class="toast" id="toast"></div>
+<div data-page-node-id="eKHmDYhIWsmrqaANGyRKxq" class="rowTip" hidden="" id="rowTip"></div>
+
+
+<script id="rc4StaticAssets">__STATIC_ASSETS_JS__</script>
+<script id="seedData" type="application/json">__SEED_DATA_JSON__</script>
+<script data-page-node-id="8UMtdnlUJfTgU6Sa3mWou3" data-pnid-children="wLH0G8OgP4hb4ESdjltodd">
+__APP_MAIN_SCRIPT__
+</script>
+<script id="pm-enhancements">
+__APP_ENHANCEMENTS_SCRIPT__
+</script></body></html>

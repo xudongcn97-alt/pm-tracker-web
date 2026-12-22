@@ -1,0 +1,490 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data: blob:; connect-src 'self' https://pm-tracker-09297.app.workbuddy.host; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'"><title>项目跟踪终端</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=">
+<style>body{font:16px system-ui;color:#20385b;background:#f2f6fc}body>p{text-align:center;margin-top:25vh}</style>
+<p>正在连接项目跟踪终端…</p>
+<template id="old"><style>body{margin:0;background:linear-gradient(150deg,#e0ecff,#f5f8fc 65%);font:15px/1.7 system-ui;color:#122e53;min-height:100svh;display:grid;place-items:center}main{width:min(390px,82vw);padding:30px 6px}section{padding:26px;background:#ffffffed;border:1px solid white;box-shadow:0 14px 52px #15335612;border-radius:22px}img{width:58px;display:block}h1{font-size:25px;margin:14px 0 0}p{color:#526984}button{background:#205bb6;border:none;border-radius:10px;color:white;font:600 16px system-ui;width:100%;padding:14px}small{display:block;margin:12px 0;color:#536784}#msg{font-size:14px;color:#224e86}button:disabled{opacity:.6}#gate label{display:block;margin:16px 0;font-size:14px}#gate input[type=password]{width:100%;box-sizing:border-box;font-size:16px;border:1px solid #becde3;border-radius:10px;padding:12px;margin:8px 0}#gate button,#openBtn{margin-top:8px}#setup,#forget{background:#eef4fe;color:#17417e;font-size:14px;padding:10px}#gate [hidden],#gate[hidden]{display:none!important}#extra{margin-top:18px;color:#375575;font-size:14px}#extra summary{cursor:pointer;padding:6px 0}#extra button,#backLogin{background:#eef4fe;color:#16417e}#gate input{box-sizing:border-box}#gate label{font-size:14px}#gate button{cursor:pointer}</style>
+<main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区 · 自动保存</small><progress hidden max="100" style="width:100%;accent-color:#2165ba"></progress><small style="color:#88521d" id="status123">双身份服务尚未连接，当前使用原本机授权。暂时无法查看。</small><div id=msg role=status>正在打开项目…</div><div id="gate" hidden>
+<div id="login" hidden><input id="pw" type="password" placeholder="本机密码" autocomplete="current-password"><button id="enter">进入工作台</button></div>
+<div id="create" hidden><small>首次设置或重设时，粘贴 PM-121.key 中的 43 位授权码。仅在本机使用，请勿转发。</small><input id="activation" type="password" placeholder="本机授权码" autocomplete="off" autocapitalize="none" spellcheck="false"><input id="newpass" type="password" autocomplete="new-password" placeholder="新密码 · 至少 3 位"><input id="repeat" type="password" autocomplete="new-password" placeholder="再次输入"><button id="savepass">设置密码并进入</button></div>
+<label><input type="checkbox" id="trust"> 记住此设备，下次自动进入</label>
+<button id="backLogin" hidden>返回密码登录</button><details id="extra"><summary>设备设置与恢复</summary><button id="setup">重设本机密码</button><button id="forget">关闭此浏览器自动进入</button><button id=openBtn hidden>使用授权文件临时进入</button></details></div></section></main>
+</template>
+<template id="new"><style>body{margin:0;background:linear-gradient(150deg,#e0ecff,#f5f8fc 65%);font:15px/1.7 system-ui;color:#122e53;min-height:100svh;display:grid;place-items:center}main{width:min(390px,82vw);padding:30px 6px}section{padding:26px;background:#ffffffed;border:1px solid white;box-shadow:0 14px 52px #15335612;border-radius:22px}img{width:58px;display:block}h1{font-size:25px;margin:14px 0 0}p{color:#526984}button{background:#205bb6;border:none;border-radius:10px;color:white;font:600 16px system-ui;width:100%;padding:14px}small{display:block;margin:12px 0;color:#536784}#msg{font-size:14px;color:#224e86}button:disabled{opacity:.6}#gate label{display:block;margin:16px 0;font-size:14px}#gate input[type=password]{width:100%;box-sizing:border-box;font-size:16px;border:1px solid #becde3;border-radius:10px;padding:12px;margin:8px 0}#gate button,#openBtn{margin-top:8px}#setup,#forget{background:#eef4fe;color:#17417e;font-size:14px;padding:10px}#gate [hidden],#gate[hidden]{display:none!important}#extra{margin-top:18px;color:#375575;font-size:14px}#extra summary{cursor:pointer;padding:6px 0}#extra button,#backLogin{background:#eef4fe;color:#16417e}#gate input{box-sizing:border-box}#gate label{font-size:14px}#gate button{cursor:pointer}#roles,#more{display:flex;gap:6px;margin:12px 0}#roles button[aria-pressed=false],#more button{background:#eef4fc;color:#315683}#more button{font-size:13px;padding:9px}#more[hidden]{display:none}#modes input,#guestview input{display:block;width:100%;box-sizing:border-box;border:1px solid #ccd9ea;border-radius:9px;padding:11px;margin:10px 0;font-size:16px;background:white;color:#173450}#modes{margin-top:16px}#setup{background:white;color:#183354;padding:0}#guestview details{border-bottom:1px solid #dde5ef;padding:12px 0;overflow-wrap:anywhere}#guestview summary{cursor:pointer}#guestview p{white-space:pre-wrap}#msg{min-height:24px}</style>
+<main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区 · 自动保存</small><progress hidden max="100" style="width:100%;accent-color:#2165ba"></progress><div id=msg role=status>输入密码后即可更新</div><div id="modes">
+<div id="roles"><button id="admin" aria-pressed="true">更新</button><button id="visitor" aria-pressed="false">查看</button></div>
+<input id="pass" type="password" placeholder="更新密码 · 3～6 位" autocomplete="current-password">
+<label id="keep125" style="display:flex;align-items:center;gap:8px;font-size:14px;color:#3b526c;margin:12px 0;cursor:pointer"><input id="remember125" type="checkbox" checked style="width:17px;height:17px;margin:0;padding:0;accent-color:#2864af">记住此设备 30 天</label><div id="setup" hidden><input id="repeat" type="password" placeholder="再次输入更新密码" autocomplete="new-password"><small>仅开通或重置时导入 PM-121.key。日常登录无需文件。</small><input id="file" type="file"></div>
+<button id="entry">更新</button><div id="more"><button id="enroll">首次设置</button><button id="reset">忘记密码</button></div></div><div id="guestview"></div></section></main>
+</template><script>
+(async()=>{
+ const sealedEntry='__SEALED_ENTRY_B64__';
+ const endpoint=new URL('https://pm-tracker-09297.app.workbuddy.host/access123');
+ const shareCode=new URL(location.href).searchParams.get('sharecode');
+ if(shareCode)endpoint.searchParams.set('sharecode',shareCode);
+ let useNew=Boolean(shareCode);
+ try{useNew=useNew||localStorage.getItem('pm123-ready')==='yes'}catch{}
+ const view=document.getElementById(useNew?'new':'old').content.cloneNode(true);
+ document.body.replaceChildren(view);
+ if(useNew){
+
+(()=>{
+function burst113(){
+ try{
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const layer=document.createElement('div');
+ layer.id='burst113';layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483647';
+ document.getElementById(layer.id)?.remove();
+ document.body.append(layer);setTimeout(()=>layer.remove(),1000);
+ const colors=['#398af2','#ffae33','#16bba1','#fc6d6a','#8271ed','#64cced'];
+ for(let i=0;i<26;i++){
+ const e=document.createElement('i'),w=Math.min(innerWidth*.45,220),x=w*(i%2?1:-1)*(.08+Math.random()*.9),y=62+Math.random()*Math.min(108,innerHeight*.22),rot=180+Math.random()*460;
+ e.style.cssText='position:absolute;left:50%;top:54%;width:5px;height:'+(i%4?11:5)+'px;border-radius:'+(i%4?1:5)+'px;background:'+colors[i%6];
+ layer.append(e);
+ e.animate(Array.from({length:25},(_,n)=>{const t=n/24;return {opacity:Math.min(1,(1-t)*4),transform:'translate('+x*(1-(1-t)**2)+'px,'+(-4*y*t*(1-t)+80*t*t)+'px) rotate('+rot*t+'deg) scaleX('+Math.cos(8*t+i)+')'}}),{duration:740+Math.random()*180,fill:'forwards'});
+ }
+ }catch{}
+}
+const primaryURL=new URL(location.href);
+const accessRequested=primaryURL.searchParams.get('access')==='1'&&!primaryURL.searchParams.has('v');
+const share=primaryURL.searchParams.get('sharecode');
+primaryURL.search='';
+if(share)primaryURL.searchParams.set('sharecode',share);
+primaryURL.pathname=primaryURL.pathname.replace(/index[.]html$/,'');
+if(primaryURL.href!==location.href)history.replaceState(null,'',primaryURL.href);
+const msg=document.querySelector('#msg');
+async function launch(html,key){
+function officeTransport(endpoint,token){
+ const url=new URL('/sync',endpoint);
+ const sc=new URLSearchParams(location.search).get('sharecode');
+ if(sc)url.searchParams.set('sharecode',sc);
+ if(url.protocol!=='https:'&&url.hostname!=='127.0.0.1')throw Error('需要 HTTPS');
+ function diagClass(name){
+  if(typeof name!=='string')return '';
+  if(name==='pm_data.json')return 'pm_data.json';
+  if(/^pm_img_/.test(name))return 'pm_img_*';
+  if(/^pm_backup_history_/.test(name))return 'pm_backup_history_*';
+  if(/^pm_backup_/.test(name))return 'pm_backup_*';
+  return 'other';
+ }
+ function diagStage(op,data){
+  if(op==='meta')return 'meta';
+  if(op==='read')return 'read:'+diagClass(data&&data.name);
+  if(op==='write')return 'write:'+diagClass(data&&data.name);
+  return String(op||'unknown');
+ }
+ async function request(op,data){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),90000);
+  try{
+   const r=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',headers:{'X-PM-Token':token,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...data,op}),signal:ctrl.signal});
+   if(!r.ok){
+    let code='';try{const t=await r.text();const j=JSON.parse(t);code=typeof j==='string'?j:(j&&typeof j==='object'?String(j.code||j.error||''):'')}catch{}
+    code=String(code||'').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,32);
+    const diag={at:new Date().toISOString(),stage:diagStage(op,data),op:String(op||''),status:r.status};if(code)diag.code=code;
+    try{window.__pmLastSyncDiag=diag;sessionStorage.setItem('pm_last_sync_diag',JSON.stringify(diag))}catch{}
+    try{console.warn('[pm-sync]',diag)}catch{}
+    const msg=({401:'设备未授权，请重新登录',409:'云端版本已变化，已停止覆盖',422:'图片未上传完整，保留原记录',413:'图片超出限制，保留本机内容',503:'同步服务暂不可用，网络恢复后重试'})[r.status]||('同步请求失败 '+r.status);
+    throw Error(msg+'（'+diag.stage+(code?' / '+code:'')+'）');
+   }
+   return await r.json()
+  }catch(e){if(ctrl.signal.aborted)throw Error('网络超时');throw e}finally{clearTimeout(timer)}
+ }
+ return {read:name=>request('read',{name}),meta:names=>request('meta',{names}),insert:(name,payload,ts)=>request('write',{name,payload,ts}),commit:(payload,expected)=>request('write',{name:'pm_data.json',payload,ts:payload.ts,expected})}
+}
+const api=officeTransport('https://pm-tracker-09297.app.workbuddy.host',key);
+const readOriginal=api.read;
+let lastHead;
+api.read=async name=>{
+ if(name!=='pm_data.json')return readOriginal(name);
+ if(lastHead){
+  const rows=await api.meta([name]);
+  if(rows.length===1&&rows[0].name===name&&rows[0].ts===lastHead.ts)return JSON.parse(JSON.stringify(lastHead))
+ }
+ const row=await readOriginal(name);
+ lastHead=row?JSON.parse(JSON.stringify(row)):null;
+ return row
+};
+window.pmOffice={api,database:{from:()=>({select:()=>({
+ in:async(_,names)=>({data:await api.meta(names)}),
+ eq:(_,name)=>({maybeSingle:async()=>({data:(await api.meta([name]))[0]||null})})
+})})}};
+document.open();document.write(html);document.close()
+}
+function wb(path){
+ const u=new URL(path,location.href);if(code122)u.searchParams.set('sharecode',code122);return u
+}
+const gh122=location.hostname==='xudongcn97-alt.github.io';
+const wb122=location.hostname==='pm-tracker-09297.app.workbuddy.host';
+const root122=new URL('.',location.href);
+const code122=new URL(location.href).searchParams.get('sharecode');
+const bytes122=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const sha122=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
+const decrypt122=(key,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12));
+const unpack122=b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+if(!gh122&&!wb122){msg.textContent='请使用原办公域名。';return}
+const by=id=>document.getElementById(id);
+const target=new URL('/access123','https://pm-tracker-09297.app.workbuddy.host');
+if(code122)target.searchParams.set('sharecode',code122);
+async function requestRole(data,token){
+ const r=await fetch(target,{method:'POST',cache:'no-store',redirect:'error',credentials:wb122?'same-origin':'omit',headers:{'Content-Type':'application/json',...(token?{'X-PM-Token':token}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
+ if(!r.ok)throw Error(({401:'密码不正确、尚未开通或授权已失效。',403:'请使用带访问参数的完整主链接。',409:'账户状态已变化，请核实开通或重置选项。',422:'请检查密码长度、两种密码是否不同及分享内容。',413:'分享内容过大，请减少图片或项目。',429:'请求较多，请稍后再试。'})[r.status]||'账户服务暂时不可用。');
+ return r.json()
+}
+let resume123=null;
+try{resume123=JSON.parse(sessionStorage.getItem('pm.nav126'));sessionStorage.removeItem('pm.nav126')}catch{}
+window.resumeProject123=resume123;
+async function showVisitor(result){
+ const html=await unpack122(bytes122('__VISITOR_HTML_B64__'));
+ const frame=document.createElement('iframe');
+ frame.title='项目跟踪终端';frame.setAttribute('sandbox','allow-scripts');
+ frame.style='position:fixed;inset:0;width:100%;height:100%;border:none;background:white;z-index:2147483647';
+ window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.manage){resume123=e.data.position;window.resumeProject123=resume123;frame.hidden=true;selectMode('login');by('pass').focus()}});
+ let queue=Promise.resolve();
+ let ids=new Set(result.view.ids);
+ window.addEventListener('message',e=>{
+  const id=e.data?.photo;
+  if(e.source!==frame.contentWindow||!ids.has(id))return;
+  queue=queue.then(async()=>{let src;try{src=(await requestRole({op:'photo',id,small:e.data.small===true})).src}catch{}
+   frame.contentWindow?.postMessage({photo:id,src,small:e.data.small===true},'*')})
+ });
+ frame.srcdoc=html.replace('SNAPSHOT_123',()=>JSON.stringify({...result.view,position126:resume123}).replaceAll('<','\\u003c'));
+ document.body.append(frame);
+ const cancel=document.createElement('button');cancel.textContent='返回查看';cancel.onclick=()=>{frame.hidden=false;by('pass').value=''};by('modes').append(cancel);
+ let rev=result.revision,busy=false;
+ async function update(){
+  if(document.hidden||busy||!frame.isConnected)return;
+  busy=true;
+  try{if((await requestRole({op:'revision'})).revision!==rev){
+    const next=await requestRole({op:'browse'});ids=new Set(next.view.ids);
+    frame.contentWindow.postMessage({refresh:next.view},'*');rev=next.revision
+  }}catch{}finally{busy=false}
+ }
+ setInterval(update,30000);document.addEventListener('visibilitychange',update)
+
+}
+async function box123(password,raw,box){
+ const bytes=box?bytes122(box):crypto.getRandomValues(new Uint8Array(28));
+ const salt=bytes.slice(0,16),iv=bytes.slice(16,28);
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ if(box)return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,bytes.slice(28)));
+ return btoa(String.fromCharCode(...bytes,...new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(raw)))))
+}
+async function unlock123(raw){
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(raw))throw Error('授权文件格式不正确。');
+ const key=await crypto.subtle.importKey('raw',bytes122(raw.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['decrypt']);
+ const sealed=bytes122(sealedEntry);
+ try{return {key,bundle:JSON.parse(await unpack122(await decrypt122(key,sealed)))}}catch{throw Error('授权文件与此版本不匹配。')}
+}
+let mode='login';
+function fits(p){return !/\s/u.test(p)&&Array.from(p).length>=3&&Array.from(p).length<=6}
+function selectMode(next){
+ if(by('entry').disabled)return;
+ mode=next;const guest=next==='guest',setup=next==='enroll'||next==='reset';
+ by('admin').setAttribute('aria-pressed',String(!guest));by('visitor').setAttribute('aria-pressed',String(guest));
+ by('keep125').style.display=guest||setup?'none':'flex';by('setup').hidden=!setup;by('more').hidden=guest||setup;
+ by('entry').textContent=setup?(next==='reset'?'重置更新密码':'设置更新密码'):'更新';
+ by('pass').hidden=guest;by('pass').style.display=guest?'none':'';by('pass').placeholder=(setup?'新密码':'更新密码')+' · 3～6 位';if(guest)by('entry').textContent='免密码查看所有项目';
+ by('pass').autocomplete=setup?'new-password':'current-password';
+ for(const id of ['pass','repeat','file'])by(id).value='';
+ msg.textContent=guest?'查看所有项目':setup?'设置更新密码':'输入密码后即可更新';
+}
+for(const [id,op] of [['admin','login'],['visitor','guest'],['enroll','enroll'],['reset','reset']])by(id).onclick=()=>{if(by('entry').disabled)return;selectMode(op);if(op==='guest')by('entry').click()};
+by('pass').onkeydown=e=>{if(e.key==='Enter')by('entry').click()};
+by('entry').onclick=async()=>{
+ const password=by('pass').value,op=mode;
+ if(op!=='guest'&&!fits(password))return msg.textContent='请输入 3～6 位密码，不含空格。';
+ const button=by('entry');button.disabled=true;msg.textContent='正在验证…';
+ try{
+ if(op==='guest'){
+ const result=await requestRole({op:'browse'});
+ if(!result.view)throw Error('数据读取失败')
+ await showVisitor(result);return}
+ if(op==='login'){
+ const {box,session}=await requestRole({op,password,remember:by('remember125').checked});
+ const raw125=await box123(password,null,box),{key,bundle}=await unlock123(raw125);try{await keep125(raw125,session)}catch{forget125();alert('浏览器无法记住本次登录，仍可继续更新。')}by('pass').value='';
+ await open123(key,bundle);return
+ }
+ if(!fits(password)||password!==by('repeat').value)throw Error('新密码3～6 位，两次输入需一致。');
+ const file=by('file').files[0];if(!file||file.size>128)throw Error('请选择原 PM-121.key。');
+ if(op==='reset'&&!confirm('重置更新密码？'))return;
+ const raw=(await file.text()).trim(),{bundle}=await unlock123(raw);
+ await requestRole({op,password,proof:await sha122(new TextEncoder().encode('pm123-enroll:'+raw)),box:await box123(password,raw)},bundle.token);
+ forget125();button.disabled=false;selectMode('login');msg.textContent='设置成功，请输入新密码。'
+ }catch(e){msg.textContent=e.message||'验证失败。'}finally{button.disabled=false;}
+};
+
+const deviceSlot='pm.update.v125';
+const encoded=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function wrap125(secret){
+ return crypto.subtle.importKey('raw',bytes122(secret),'AES-GCM',false,['encrypt','decrypt'])
+}
+function forget125(){try{localStorage.removeItem(deviceSlot)}catch{}}
+window.leaveUpdate125=()=>{forget125();location.reload()};
+async function keep125(raw,session){
+ forget125();
+ if(!session)return;
+ const iv=crypto.getRandomValues(new Uint8Array(12)),key=await wrap125(session.secret);
+ const body=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(raw));
+ localStorage.setItem(deviceSlot,JSON.stringify({ticket:session.ticket,iv:encoded(iv),data:encoded(body)}))
+}
+async function restore125(){
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(deviceSlot))}catch{forget125()}
+ if(!saved?.ticket)return false;
+ try{
+  msg.textContent='正在打开项目…';
+  const r=await fetch(target,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(10000),body:JSON.stringify({op:'resume',ticket:saved.ticket})});
+  if(!r.ok){if(r.status===401)forget125();return false}
+  const key=await wrap125((await r.json()).secret);
+  const raw=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes122(saved.iv)},key,bytes122(saved.data)));
+  if(JSON.parse(localStorage.getItem(deviceSlot))?.ticket!==saved.ticket)return false;
+  const unlocked=await unlock123(raw);await open123(unlocked.key,unlocked.bundle);return true
+ }catch{return false}
+}
+by('roles').style.display='none';by('entry').textContent='更新';
+by('modes').style.visibility='hidden';msg.textContent='正在打开项目…';
+restore125().then(ok=>{if(ok)return;return requestRole({op:'browse'}).then(showVisitor)}).catch(()=>{msg.textContent='暂时无法读取项目，请重试或进入更新。';by('roles').style.display='';by('visitor').textContent='重试'}).finally(()=>{if(by('modes'))by('modes').style.visibility='visible'});
+async function open123(key,bundle){
+  const ids=new Set(bundle.ids);
+  window.pmCatalog122=Object.freeze(bundle.catalog);
+  window.pmRead122=async (id,small=false)=>{
+    if(!ids.has(id))throw Error('影像未登记');
+    const url=new URL((small?'thumb122/':'media122/')+id+'.bin',root122);
+    if(wb122&&code122)url.searchParams.set('sharecode',code122);
+    const r=await fetch(url,{credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+    if(!r.ok)throw Error('无法读取原图');
+    const data=await unpack122(await decrypt122(key,new Uint8Array(await r.arrayBuffer())));
+    if(!data.startsWith('data:image/')||await sha122(new TextEncoder().encode(data))!==(small?bundle.thumbs[id]:id))throw Error('图片校验失败');
+    return data
+  };
+  await launch(bundle.html,bundle.token)
+
+}
+})()
+
+ }else{
+
+(()=>{
+function burst113(){
+ try{
+ if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+ const layer=document.createElement('div');
+ layer.id='burst113';layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483647';
+ document.getElementById(layer.id)?.remove();
+ document.body.append(layer);setTimeout(()=>layer.remove(),1000);
+ const colors=['#398af2','#ffae33','#16bba1','#fc6d6a','#8271ed','#64cced'];
+ for(let i=0;i<26;i++){
+ const e=document.createElement('i'),w=Math.min(innerWidth*.45,220),x=w*(i%2?1:-1)*(.08+Math.random()*.9),y=62+Math.random()*Math.min(108,innerHeight*.22),rot=180+Math.random()*460;
+ e.style.cssText='position:absolute;left:50%;top:54%;width:5px;height:'+(i%4?11:5)+'px;border-radius:'+(i%4?1:5)+'px;background:'+colors[i%6];
+ layer.append(e);
+ e.animate(Array.from({length:25},(_,n)=>{const t=n/24;return {opacity:Math.min(1,(1-t)*4),transform:'translate('+x*(1-(1-t)**2)+'px,'+(-4*y*t*(1-t)+80*t*t)+'px) rotate('+rot*t+'deg) scaleX('+Math.cos(8*t+i)+')'}}),{duration:740+Math.random()*180,fill:'forwards'});
+ }
+ }catch{}
+}
+const primaryURL=new URL(location.href);
+const accessRequested=primaryURL.searchParams.get('access')==='1'&&!primaryURL.searchParams.has('v');
+const share=primaryURL.searchParams.get('sharecode');
+primaryURL.search='';
+if(share)primaryURL.searchParams.set('sharecode',share);
+primaryURL.pathname=primaryURL.pathname.replace(/index[.]html$/,'');
+if(primaryURL.href!==location.href)history.replaceState(null,'',primaryURL.href);
+const btn=document.querySelector('#openBtn'),msg=document.querySelector('#msg');
+async function launch(html,key){
+function officeTransport(endpoint,token){
+ const url=new URL('/sync',endpoint);
+ const sc=new URLSearchParams(location.search).get('sharecode');
+ if(sc)url.searchParams.set('sharecode',sc);
+ if(url.protocol!=='https:'&&url.hostname!=='127.0.0.1')throw Error('需要 HTTPS');
+ function diagClass(name){
+  if(typeof name!=='string')return '';
+  if(name==='pm_data.json')return 'pm_data.json';
+  if(/^pm_img_/.test(name))return 'pm_img_*';
+  if(/^pm_backup_history_/.test(name))return 'pm_backup_history_*';
+  if(/^pm_backup_/.test(name))return 'pm_backup_*';
+  return 'other';
+ }
+ function diagStage(op,data){
+  if(op==='meta')return 'meta';
+  if(op==='read')return 'read:'+diagClass(data&&data.name);
+  if(op==='write')return 'write:'+diagClass(data&&data.name);
+  return String(op||'unknown');
+ }
+ async function request(op,data){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),90000);
+  try{
+   const r=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',headers:{'X-PM-Token':token,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({...data,op}),signal:ctrl.signal});
+   if(!r.ok){
+    let code='';try{const t=await r.text();const j=JSON.parse(t);code=typeof j==='string'?j:(j&&typeof j==='object'?String(j.code||j.error||''):'')}catch{}
+    code=String(code||'').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,32);
+    const diag={at:new Date().toISOString(),stage:diagStage(op,data),op:String(op||''),status:r.status};if(code)diag.code=code;
+    try{window.__pmLastSyncDiag=diag;sessionStorage.setItem('pm_last_sync_diag',JSON.stringify(diag))}catch{}
+    try{console.warn('[pm-sync]',diag)}catch{}
+    const msg=({401:'设备未授权，请重新登录',409:'云端版本已变化，已停止覆盖',422:'图片未上传完整，保留原记录',413:'图片超出限制，保留本机内容',503:'同步服务暂不可用，网络恢复后重试'})[r.status]||('同步请求失败 '+r.status);
+    throw Error(msg+'（'+diag.stage+(code?' / '+code:'')+'）');
+   }
+   return await r.json()
+  }catch(e){if(ctrl.signal.aborted)throw Error('网络超时');throw e}finally{clearTimeout(timer)}
+ }
+ return {read:name=>request('read',{name}),meta:names=>request('meta',{names}),insert:(name,payload,ts)=>request('write',{name,payload,ts}),commit:(payload,expected)=>request('write',{name:'pm_data.json',payload,ts:payload.ts,expected})}
+}
+const api=officeTransport('https://pm-tracker-09297.app.workbuddy.host',key);
+const readOriginal=api.read;
+let lastHead;
+api.read=async name=>{
+ if(name!=='pm_data.json')return readOriginal(name);
+ if(lastHead){
+  const rows=await api.meta([name]);
+  if(rows.length===1&&rows[0].name===name&&rows[0].ts===lastHead.ts)return JSON.parse(JSON.stringify(lastHead))
+ }
+ const row=await readOriginal(name);
+ lastHead=row?JSON.parse(JSON.stringify(row)):null;
+ return row
+};
+window.pmOffice={api,database:{from:()=>({select:()=>({
+ in:async(_,names)=>({data:await api.meta(names)}),
+ eq:(_,name)=>({maybeSingle:async()=>({data:(await api.meta([name]))[0]||null})})
+})})}};
+document.open();document.write(html);document.close()
+}
+function wb(path){
+ const u=new URL(path,location.href);if(code122)u.searchParams.set('sharecode',code122);return u
+}
+const gh122=location.hostname==='xudongcn97-alt.github.io';
+const wb122=location.hostname==='pm-tracker-09297.app.workbuddy.host';
+const root122=new URL('.',location.href);
+const code122=new URL(location.href).searchParams.get('sharecode');
+const bytes122=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const sha122=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
+const decrypt122=(key,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12));
+const unpack122=b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+let busy122=false;
+const el=id=>document.getElementById(id);
+const prefs=new URL(location.href),manage=accessRequested;
+prefs.searchParams.delete('access');prefs.hash='';
+const storeKey='pm122-office-keys';
+async function accessStore(action){
+ const db=await new Promise((ok,no)=>{
+ const q=indexedDB.open(storeKey,1);
+ q.onupgradeneeded=()=>q.result.createObjectStore('keys');
+ q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=no
+ });
+ try{return await new Promise((ok,no)=>{
+ const tx=db.transaction('keys','readwrite'),s=tx.objectStore('keys');
+ const req=action(s);tx.oncomplete=()=>ok(req?.result);tx.onabort=no
+ })}finally{db.close()}
+}
+const passwordKey=async(p,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+async function wrapLocal(p,raw){
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await passwordKey(p,salt),new TextEncoder().encode(raw));
+ return {salt,iv,data}
+}
+async function unsealLocal(p,v){
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},await passwordKey(p,v.salt),v.data))
+}
+let localBox;
+async function showAccess(){
+ el('gate').hidden=false;btn.hidden=false;btn.textContent='使用授权文件进入';
+ try{localBox=await accessStore(s=>s.get('box1'))}catch{msg.textContent='本机存储不可用。可用授权文件临时进入。';el('setup').hidden=true;el('trust').checked=false;el('trust').disabled=true}
+ el('login').hidden=!localBox;
+ el('create').hidden=!!localBox||el('trust').disabled;
+ el('backLogin').hidden=true;
+ el('setup').hidden=!localBox;
+ el('extra').open=manage||el('trust').disabled;
+ if(!localBox&&!el('trust').disabled)msg.textContent='在此浏览器设置本机密码。';
+ if(localBox)msg.textContent='请输入本机密码。'
+}
+function choose(setup){
+ if(busy122)return;
+ const f=document.createElement('input');f.type='file';
+ f.onchange=async()=>{const file=f.files[0];if(!file)return;
+ try{await start122(file.size===0||file.size>=128?'invalid':(await file.text()).trim()||'invalid',setup?'setup':'file')}catch{msg.textContent='授权文件读取失败'}};
+ f.click()
+}
+btn.onclick=()=>choose(false);
+el('setup').onclick=()=>{el('create').hidden=false;el('login').hidden=true;el('backLogin').hidden=false;el('extra').open=false;el('pw').value='';msg.textContent='重设此浏览器的密码';el('activation').focus()};
+el('backLogin').onclick=()=>{for(const id of ['activation','newpass','repeat'])el(id).value='';showAccess()};
+el('savepass').onclick=()=>{
+ const p=el('newpass').value;
+ if(p.trim().length<3||p!==el('repeat').value){msg.textContent='请填写至少 3 位的密码，两次输入需一致。';return}
+ const raw=el('activation').value.trim();
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(raw)){msg.textContent='请核对 43 位授权码。';return}
+ if(busy122)return;
+ el('activation').value='';
+ start122(raw,'setup',p)
+};
+el('enter').onclick=async()=>{
+ if(busy122||!localBox)return;
+ const p=el('pw').value;el('pw').value='';el('enter').disabled=true;
+ try{const raw=await unsealLocal(p,localBox);await start122(raw,'password')}
+ catch{msg.textContent='密码不正确或本机凭据不可读，请重试或用授权文件重设。'}
+ finally{const enter=el('enter');if(enter)enter.disabled=false}
+};
+el('pw').onkeydown=e=>{if(e.key==='Enter')el('enter').click()};
+el('forget').onclick=async()=>{
+ if(busy122||!confirm('关闭此浏览器的自动进入？本机密码、业务数据和其他设备不变。'))return;
+ try{await accessStore(s=>s.delete('office'));el('trust').checked=false;msg.textContent='已关闭自动进入。请关闭其他已打开的工作台标签页。'}
+ catch{msg.textContent='未能关闭自动进入，请检查浏览器存储。'}
+};
+
+async function start122(pass,kind="auto",chosenPassword){
+ if(busy122)return;
+ busy122=true;btn.hidden=true;
+ let db;
+ try{
+  if(!gh122&&!wb122)throw Error('请使用原办公域名。');
+  const sealed=bytes122(sealedEntry);
+  try{db=await new Promise((yes,no)=>{
+    const q=indexedDB.open('pm122-office-keys',1);
+    q.onupgradeneeded=()=>q.result.createObjectStore('keys');
+    q.onsuccess=()=>yes(q.result);q.onerror=q.onblocked=no;
+  })}catch{}
+  let key;
+  if(!pass&&db)try{key=await new Promise((yes,no)=>{
+    const q=db.transaction('keys').objectStore('keys').get('office');
+    q.onsuccess=()=>yes(q.result);q.onerror=no
+  })}catch{}
+  if(pass){
+    if(!/^[a-zA-Z0-9_-]{43}$/.test(pass))throw Error('文件无效，请选择 PM-121.key。');
+    key=await crypto.subtle.importKey('raw',bytes122(pass.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['decrypt'])
+  }
+  if(!key)throw Error('首次使用，请选择 PM-121.key。');
+  msg.textContent='正在打开项目…';
+  let plain;
+  try{plain=await decrypt122(key,sealed)}catch{throw Error('授权未通过，请重新选择 PM-121.key。')}
+  const bundle=JSON.parse(await unpack122(plain));
+  if(pass&&kind!=='auto'){
+    const remember=el('trust').checked;
+    const box=kind==='setup'?await wrapLocal(chosenPassword,pass):null;
+    if(box||remember||db){
+     try{await accessStore(s=>{if(box)s.put(box,'box1');if(remember)s.put(key,'office');else s.delete('office')})}
+     catch{if(box||remember||db)throw Error('无法保存本机授权设置，请检查存储空间或使用临时访问。')}
+    }
+    el('newpass').value='';el('repeat').value='';
+    history.replaceState(null,'',prefs.href);
+  }
+  const ids=new Set(bundle.ids);
+  window.pmCatalog122=Object.freeze(bundle.catalog);
+  window.pmRead122=async (id,small=false)=>{
+    if(!ids.has(id))throw Error('影像未登记');
+    const url=new URL((small?'thumb122/':'media122/')+id+'.bin',root122);
+    if(wb122&&code122)url.searchParams.set('sharecode',code122);
+    const r=await fetch(url,{credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+    if(!r.ok)throw Error('无法读取原图');
+    const data=await unpack122(await decrypt122(key,new Uint8Array(await r.arrayBuffer())));
+    if(!data.startsWith('data:image/')||await sha122(new TextEncoder().encode(data))!==(small?bundle.thumbs[id]:id))throw Error('图片校验失败');
+    return data
+  };
+  await launch(bundle.html,bundle.token)
+ }catch(e){await showAccess();if(pass)msg.textContent=kind==='setup'?'设置未完成，请核对授权码和本机存储。':e.message;btn.disabled=false}
+ finally{db?.close();busy122=false}
+}
+const fragment122=location.hash.slice(1);
+if(fragment122)history.replaceState(null,'',location.pathname+location.search);
+if(manage){msg.textContent='本机授权设置';showAccess()}else start122(fragment122)
+})()
+
+ }
+})()
+</script></html>

@@ -7,39 +7,47 @@
 
 ## 一、各环境版本对照
 
-| 环境 / 分支 | 当前版本 | 最新提交 | 说明 |
+| 环境 / 分支 | 当前版本 | 最新状态 | 说明 |
 |---|---|---|---|
-| **GitHub `main`（线上主版本）** | `v136` | `094b9ba` | 包含待验收/维修置顶、历史筛选收进更多、四项响应式筛选对齐及缺失图同步修复 |
-| **WorkBuddy 静态入口** | 旧于 `094b9ba` | 待同步 | 需与 GitHub 保持同包一致；同步前务必确认 `cloudHostOK` 已同时放行 GitHub 与 WorkBuddy 双域 |
+| **开发分支 `feat/v137-modular-m1`** | **`v137`** | 已完成构建与全量校验，已提 PR 待合并 | 路线二 M1：基于 `094b9ba` 脱壳模块化、零运行时补丁、`cloudHostOK` 双域放行 |
+| **GitHub `main`（当前线上）** | `v136` | `8b13148`（含 `094b9ba`） | 待合并 `v137` PR 后自动升级为 `v137` |
+| **WorkBuddy 静态入口** | 旧于 `v136` | 待同步 `v137` 的 `go/index.html` | `v137` 合并并在 GitHub 验证后，可直接同步同一份 `go/index.html` 至 WorkBuddy |
 | **历史基线仓 `pm-tracker`** | `v102-dev.9` | `b30cc5b` | 仅作历史归档参考，不再作为开发源，统一以 `pm-tracker-web` 为准 |
 
 ---
 
-## 二、当前架构状态与路线二（模块化脱壳重构）规划
+## 二、当前架构状态（v137 模块化架构已成型）
 
-### 当前线上架构（`094b9ba`）
-- 线上 `go/index.html` 为「外层登录壳 + AES-256-GCM 加密旧内核（`v122-RC2`）+ 运行时补丁包（v130 + v135/136）+ 独立免密访客 HTML」。
-- **隐私数据分布（切勿明文提交公开仓）**：加密包内含 WorkBuddy 同步令牌 `token`、250 张加密图目录（`ids`/`thumbs`/`catalog`）、以及嵌入在内核 HTML 内的 4 块历史底数（`__ASSETS`、`#seedData`、`RAW`、`RAW_EXTRA`）。
-- **双域同步已知必改点**：外层壳中 `cloudHostOK` 原仅放行 `https://xudongcn97-alt.github.io`，**必须扩展为同时放行 `https://xudongcn97-alt.github.io` 与 `https://pm-tracker-09297.app.workbuddy.host`**，确保同一份 `go/index.html` 在 GitHub 与 WorkBuddy 双域名下均可正常云同步。
-
-### 已确认的路线二里程碑
-- [x] **M0 · 协作与版本规范体系**：建立 `AGENTS.md`、`CHANGELOG.md`、`docs/CURRENT_STATE.md`、`docs/releases/TEMPLATE.md`。
-- [ ] **M1 · 无损脱壳与模块化拆分（下一步）**：
-  - 基于最新 `094b9ba` 无损拆解并合并全部补丁为干净的模块化源码（`styles/`、`core/`、`modules/`、`views/`），隐私底数与令牌继续独立 AES-256-GCM 加密封包。
-  - 修复 `cloudHostOK` 双域放行，提供本地封包构建与自动化校验脚本，消除运行时字符串补丁机制。
-  - **严格约束**：M1 仅做架构拆分与双域兼容，**界面整体布局与既有业务行为 100% 保持原样**。
-- [ ] **M2 · 业务核心升级（在干净源码上落地）**：
-  1. **独立松耦合的设备台账**：专注「进货/入库 · 正常出货 · 返修收货 · 维修出货」，「关联项目」为纯选填项，单条记录强绑凭证图与物流单号，支持按型号/单号/类型/月份快查汇总与导出。
-  2. **自动识别与流程流转**：
-     - 项目侧：粘贴微信消息或单据 → 自动匹配项目与阶段节点，弹窗确认一键推进，并把凭证强绑到对应节点；
-     - 台账侧：粘贴发货/维修消息或快递截图 → 自动拆出类型、型号、数量、单号、日期，核对一眼入账（不强绑项目）。
-  3. **坚持个人高效定位**：不加多人录入标识，编辑端与免密只读端同源同步。
-- [ ] **M3 · 双端平行验证 → GitHub 与 WorkBuddy 同包同步上线**。
+- **纯净公开源码 (`src/app/`)**：
+  - 5 份 CSS 模块（`src/app/styles/01..05-*.css`）+ 7 份 JS 模块（`src/app/scripts/01..07-*.js`）+ `src/app/index.html`。
+  - 彻底消除了原有 80 条运行时字符串补丁（v130×13 + v135/136×67）与 `change()`/`inject()` 脆弱锚点。
+  - 外层壳（`src/shell/index.template.html`）仅保留双域校验、登录/30 天免登、`/access123`、`/sync` 传输层与访客 iframe；成品 `go/index.html` 瘦身至 `928 KB`。
+- **隐私数据加密隔离 (`src/vault/private-vault.enc.b64`)**：
+  - `token`、250 张加密图目录（`ids`/`thumbs`/`catalog`）与 4 块历史底数（`__ASSETS`、`#seedData`、`RAW`、`RAW_EXTRA`）均以 AES-256-GCM 加密态隔离保存；构建时通过未入库的 `PM-121.key` 在内存中自动拼装并重新封包。
+- **双域同步已打通**：
+  - `src/app/scripts/05-export-and-sync.js` 中的 `cloudHostOK()` 已同时放行 `https://xudongcn97-alt.github.io` 与 `https://pm-tracker-09297.app.workbuddy.host`。
 
 ---
 
-## 三、接手注意事项
+## 三、路线二里程碑进度
 
-1. 一切新开发必须从最新 `origin/main`（`094b9ba` 及之后）切出分支，严禁回退 `f836c6b`、`f78e73a`、`9b66d00`、`094b9ba` 四次线上修复。
-2. 严禁修改 WorkBuddy `/access123`、`/sync` 协议与 `RC414_` 数据结构。
-3. 每次更新完成后，必须补齐 `docs/releases/vXXX.md`，并同步更新 `CHANGELOG.md` 和本文件。
+- [x] **M0 · 协作与版本规范体系**：建立 `AGENTS.md`、`CHANGELOG.md`、`docs/CURRENT_STATE.md`、`docs/releases/TEMPLATE.md`。
+- [x] **M1 · `v137` 无损脱壳、模块化拆分与双域同步**：已完成并通过 7 项自动化校验与 Headless Chrome 实测，已提交 PR 待上线并同步 WorkBuddy。
+- [ ] **M2-上 · `v138` 独立松耦合的「设备台账」升级（下一步）**：
+  - 直接在 `src/app/scripts/03-render-and-ledger.js` 与 `06-init-and-flow130.js` 等干净模块上开发；
+  - 聚焦「进货/入库 · 正常出货 · 返修收货 · 维修出货」四类流水；
+  - 「关联项目」为纯选填项（不与项目强挂钩），单条记录强绑凭证图与物流单号，支持按型号/单号/类型/月份快查汇总与导出；
+  - 严格保持 1 人编辑 + 1 人免密只读，不加多人录入标识；同步更新 `src/guest/visitor.html`。
+- [ ] **M2-下 · `v139` 「自动识别 + 流程自动流转」升级**：
+  - 项目侧：粘贴微信消息或单据 → 自动匹配项目与节点，弹窗确认一键推进并强绑凭证至节点；
+  - 台账侧：粘贴发货/维修消息或快递截图 → 自动拆出类型、型号、数量、单号、日期，核对一眼入账（不强绑项目）。
+- [ ] **M3 · `v140` 移动端现场体验与细节收口**。
+
+---
+
+## 四、接手注意事项（给下一位 AI / GPT）
+
+1. 开发新功能前确认 `v137` PR 是否已合并进 `main`；合并后请从最新 `main` 切分支开发 `v138`。
+2. 改完代码务必运行 `node scripts/verify.mjs`（若本地有 `PM-121.key`，请用 `node scripts/build.mjs --key <路径> --out go/index.html` 和 `node scripts/verify.mjs --key <路径>` 完成封包与深度零泄露校验）。
+3. 严禁修改 WorkBuddy `/access123`、`/sync` 协议与既有 `RC414_` 核心字段；新增台账/流转字段必须向后兼容。
+4. 每次更新完成后必须按 `AGENTS.md` 第四节补齐 `docs/releases/vXXX.md`，并同步刷新 `CHANGELOG.md` 与本文件。
