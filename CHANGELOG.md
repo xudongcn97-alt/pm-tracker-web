@@ -1,6 +1,18 @@
 # 更新日志（CHANGELOG）
 
 > 每个正式版本的详细变更、数据兼容性说明与 GitHub → WorkBuddy 同步步骤，均记录在 `docs/releases/` 对应文档中。
+## [v141](docs/releases/v141.md) · 2026-12-23 待发布
+紧凑手机台账、编辑表单、图文速记与逐笔防重。
+
+
+## [v141-dev3](docs/releases/v141-dev3.md) · 2026-12-23 开发中
+手机表单收纳、八列返修速记、日期匹配调整。未部署。
+
+## [v141-dev2](docs/releases/v141-dev2.md) · 2026-12-23 开发中
+手机台账紧凑卡、筛选收纳、逐笔入账和重复单号提示。未发布。
+
+## [v141-dev1](docs/releases/v141-dev1.md) · 2026-12-23 开发中
+手机台账压缩、单击编辑和图片加微信文字速记。未发布。
 
 ## [v140] - 2026-12-22（分支 `feat/v140-mobile-polish` · 路线二 M3 收口）
 - 详见：[docs/releases/v140.md](docs/releases/v140.md)

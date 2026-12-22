@@ -33,7 +33,7 @@
       const d = new Date(+iso[1], +iso[2] - 1, +iso[3]);
       if(d.getMonth() === +iso[2] - 1 && d.getDate() === +iso[3]) return fmt(d);
     }
-    const md = s.match(/(?:^|[^\d])(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*[日号]?(?!\d)/);
+    const md = s.match(/(?:^|[^A-Za-z\d.])(\d{1,2})\s*[月./-]\s*(\d{1,2})\s*[日号]?(?!\d)/);
     if(md && +md[1] >= 1 && +md[1] <= 12 && +md[2] >= 1 && +md[2] <= 31){
       const y = base.getFullYear();
       const d = new Date(y, +md[1] - 1, +md[2]);
@@ -135,6 +135,16 @@
     return { date, projectKey, cands, node, logi, text: cleanText };
   }
 
+  // 微信转发的八列记录，按列保留小数型号和收件地址。
+  function columns141(text){
+    const cells=text.trim().replace(/^\||\|$/g,'').split(/[|\t]/).map(x=>x.trim());
+    if(cells.length!==8)return null;
+    const [date,type,proj,party,model,bill,addr,qty]=cells;
+    if(!/^((20\d\d)[年./-])?\d{1,2}[月./-]\d{1,2}[日号]?$/.test(date)||
+       !/^(进货|入库|进货\/入库|出货|正常出货|返修|返修收货|维修出货)$/.test(type)||
+       !model||!/^\d+(?:\.\d+)?\s*(台|套|张|块|件|个|箱|片|只|条|米|pcs)?$/i.test(qty))return null;
+    return {date,type,proj,party,model,bill,addr,qty};
+  }
   function afParseLedgerMsg(raw){
     const text = String(raw || '').normalize('NFKC').trim();
     const date = afParseDate(text);
@@ -147,6 +157,13 @@
     else if(/进货|采购|入库|到仓|补货|仓库收货|供应商发来|到货入库/.test(text)) kind = '进货/入库';
     else if(/出货|发货|寄出|发往|发出|顺丰|跨越|快递/.test(text)) kind = '正常出货';
 
+    const cols=columns141(text);
+    if(cols){
+      const freight=afParseLogistics(cols.bill);
+      return {kind:({'返修':'返修收货','出货':'正常出货','入库':'进货/入库','进货':'进货/入库'})[cols.type]||cols.type,date:afParseDate(cols.date),party:cols.party,proj:cols.proj,addr:cols.addr,
+        items:[{name:cols.model,qty:cols.qty}],waybill:cols.bill,returnWaybill:'',
+        carrier:/^SF/i.test(cols.bill)?'顺丰':freight.carrier,cands:afMatchProjects(cols.proj),note:''};
+    }
     // 2. 提取字段（往来方、去向/客户、地址）
     const pick = re => { const m = text.match(re); return m ? m[1].trim().replace(/[，,；;。]+$/, '') : ''; };
     const party = pick(/(?:往来方|供应商|维修方|发货方|厂家|收件人|收货人|联系人)\s*[:：]\s*([^\n，,；;\s]+)/) ||
@@ -282,6 +299,51 @@
   let afParsedProj = null;
   let afParsedLedger = null;
 
+  let session141=0, pending141=[], saving141=false;
+  // Split only at explicit separators or independently identifiable shipments.
+  function split141(value){
+    const tabular=value.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!/^[|:\s-]+$/.test(x));
+    if(tabular.length&&tabular.every(x=>columns141(x.normalize('NFKC'))))return tabular;
+    const parts=value.replace(/\r/g,'').split(/\n[ \t]*\n+|^\s*[-—]{3,}\s*$/m).map(x=>x.trim()).filter(Boolean);
+    const complete=line=>/(?:\d+\s*(?:台|套|张|块|件|个|箱|片|只|条|米|pcs))/i.test(line)&&!!afParseLogistics(line).waybill;
+    return parts.flatMap(part=>{
+      const lines=part.split('\n').map(x=>x.trim()).filter(Boolean);
+      return lines.length>1&&lines.every(complete)?lines:[part];
+    });
+  }
+  function clean141(text){
+    if(columns141(text.normalize("NFKC")))return text.normalize("NFKC").trim();
+    return text.normalize('NFKC').replace(/([一-龥]) +(?=[一-龥])/g,'$1')
+      .replace(/^(?:[^\n]{1,22}\s+)?\d{1,2}:\d{2}(?::\d{2})?\s*$/gm,'')
+      .replace(/^(?:我|对方|微信用户)[:：]\s*/gm,'')
+      .replace(/\bS\s*F\s*((?:\d[ ]*){8,18})/gi,(_,n)=>'SF'+n.replace(/ /g,''))
+      .replace(/^(?:[一-龥a-zA-Z0-9_]{1,15})[:：]\s*(?=(?:今天|明天|已发|发货|正常出货|返修|维修出货|入库|客户[:：]|设备[:：]|型号[:：]|顺丰|SF\d))/gm,'')
+      .replace(/([A-Za-z]) +(\d)/g,'$1$2').trim()
+  }
+  async function scan141(files,extra=''){
+    const dlg=document.getElementById('afModal139'),raw=dlg.querySelector('#afRaw139');
+    const state=dlg.querySelector('#scanState141'),btn=dlg.querySelector('#scan141');
+    if(btn.disabled||!dlg.open)return;
+    const session=session141,lines=[extra];let failed=0;
+    btn.disabled=true;dlg.querySelector('#afResult139').inert=true;
+    dlg.querySelector('#afFootActs139').inert=true;
+    try{
+      for(const [i,file] of Array.from(files).entries()){
+        if(session!==session141||!dlg.open)return;
+        state.textContent='本机识别中 '+(i+1)+' / '+files.length;
+        try{const t=await window.Screen135.readChat141(file);if(t)lines.push(t);else failed++}catch{failed++}
+      }
+      if(session!==session141||!dlg.open)return;
+      const additions=lines.map(t=>clean141(t).replace(/\n\s*\n/g,'\n')).filter(Boolean);
+      if(additions.length){
+        const sources=[raw.value.trim(),...additions].filter(Boolean);
+        const perBill=afMode==='ledger'&&sources.every(t=>afParseLogistics(t).waybill&&/\d+\s*(台|套|张|块|件|个|箱|片|只|条|米)/.test(t));
+        raw.value=sources.join(perBill?'\n\n':'\n');
+        raw.dispatchEvent(new Event('input'));
+      }
+      state.textContent=(failed?failed+' 张未识别，请粘贴文字。':'')+(additions.length?'已合并，请核对型号、数量和单号。':failed?'':'未发现新文字。');
+    }finally{if(session===session141){btn.disabled=false;dlg.querySelector('#afResult139').inert=false;dlg.querySelector('#afFootActs139').inert=false}}
+  }
   function ensureModal(){
     let dlg = document.getElementById('afModal139');
     if(dlg) return dlg;
@@ -291,24 +353,26 @@
     dlg.innerHTML =
       '<div class="afWrap139">' +
         '<header class="afHead139">' +
-          '<h3>⚡ 智能识别与自动流转</h3>' +
+          '<h3>快速识别</h3>' +
           '<div class="afTabs139" role="tablist">' +
-            '<button type="button" role="tab" data-afmode="project" aria-selected="true">项目进度流转</button>' +
-            '<button type="button" role="tab" data-afmode="ledger" aria-selected="false">独立设备台账</button>' +
+            '<button type="button" role="tab" data-afmode="project" aria-selected="true">项目进度</button>' +
+            '<button type="button" role="tab" data-afmode="ledger" aria-selected="false">设备台账</button>' +
           '</div>' +
           '<button type="button" class="afClose139" id="afClose139" aria-label="关闭">×</button>' +
         '</header>' +
         '<div class="afBody139">' +
           '<div class="afInputBox139">' +
-            '<label for="afRaw139"><span>粘贴微信消息 / 物流通知 / 施工验收反馈</span><small>自动拆字段 · 支持同时 Ctrl+V 或拖入凭证图片</small></label>' +
-            '<textarea id="afRaw139" placeholder="示例（项目）：深圳万象城店今天安装完毕已点亮，明日安排验收&#10;示例（台账）：12月22日 顺丰 SF123456789012 发往上海客户 P2.5模组 12块，5V电源 4台"></textarea>' +
+            '<label for="afRaw139"><span>微信消息与单据</span><small>同一笔可换行，多笔用空行隔开</small></label>' +
+            '<textarea id="afRaw139" placeholder="粘贴聊天记录，或从下方导入截图。可直接修改识别文字。"></textarea>' +
           '</div>' +
-          '<div class="afDrop139" id="afDrop139">' +
+          '<div class="scan141"><button type="button" class="btn" id="scan141">识别图片</button><span id="scanState141" role="status"></span></div>' +
+          '<div id="batch141" role="status" hidden></div>' +
+          '<div class="afDrop139"   id="afDrop139">' +
             '<div class="afDropHead139">' +
-              '<span>强绑凭证图片 <small id="afDropHint139">将直接绑定到当前节点 / 台账记录</small></span>' +
-              '<button type="button" class="btn sm" id="afPickImg139">＋ 选择图片</button>' +
+              '<span>附凭证（选填） <small id="afDropHint139">将直接绑定到当前节点 / 台账记录</small></span>' +
+              '<button type="button" class="btn sm" id="afPickImg139">＋ 添加凭证</button>' +
             '</div>' +
-            '<div class="afThumbs139" id="afThumbs139"><span class="lgVoucherEmpty138">可直接拖入图片，或在弹窗内按 Ctrl+V 粘贴截图</span></div>' +
+            '<div class="afThumbs139" id="afThumbs139"><span class="lgVoucherEmpty138">拖入此处添加凭证</span></div>' +
           '</div>' +
           '<div class="afResult139" id="afResult139"></div>' +
         '</div>' +
@@ -319,16 +383,19 @@
       '</div>';
     document.body.appendChild(dlg);
 
+    dlg.addEventListener('cancel',e=>{if(saving141)e.preventDefault()});
     dlg.querySelector('#afClose139').onclick = () => dlg.close();
     dlg.addEventListener('close', () => { afFiles = []; afLockedProjectKey = ''; });
     dlg.querySelectorAll('[data-afmode]').forEach(btn => {
       btn.onclick = () => {
+        rawEl.dataset.afAutoMode='0';
         afMode = btn.dataset.afmode;
         syncTabs();
         reparseAndRender();
       };
     });
     const rawEl = dlg.querySelector('#afRaw139');
+    dlg.querySelector('#scan141').onclick=()=>{const epoch=session141;pickImages(files=>{if(epoch===session141)scan141(files)})};
     rawEl.addEventListener('input', () => {
       if(!afLockedProjectKey && rawEl.dataset.afAutoMode === '1' && rawEl.value.trim().length >= 6){
         afMode = afDetectMode(rawEl.value);
@@ -388,7 +455,7 @@
     const box = document.getElementById('afThumbs139');
     if(!box) return;
     if(!afFiles.length){
-      box.innerHTML = '<span class="lgVoucherEmpty138">可直接拖入图片，或在弹窗内按 Ctrl+V 粘贴截图</span>';
+      box.innerHTML = '<span class="lgVoucherEmpty138">拖入此处添加凭证</span>';
       return;
     }
     box.innerHTML = afFiles.map((f, i) =>
@@ -405,12 +472,16 @@
   function reparseAndRender(){
     const dlg = document.getElementById('afModal139');
     if(!dlg) return;
-    const raw = dlg.querySelector('#afRaw139').value || '';
+    const manualNote=dlg.querySelector('#note141')?.value||'';
+    const raw = clean141(dlg.querySelector('#afRaw139').value || '');
     const resBox = dlg.querySelector('#afResult139');
     const actsBox = dlg.querySelector('#afFootActs139');
     const statusEl = dlg.querySelector('#afStatus139');
     const dropHint = dlg.querySelector('#afDropHint139');
 
+    const batch=dlg.querySelector('#batch141');
+    batch.hidden=true;batch.textContent='';
+    pending141=[];
     if(afMode === 'project'){
       afParsedProj = afParseProjectMsg(raw, afLockedProjectKey);
       const p = afParsedProj;
@@ -474,7 +545,16 @@
       actsBox.querySelector('#afCancelBtn').onclick = () => dlg.close();
       actsBox.querySelector('#afCommitProj').onclick = commitProjectAutoFlow;
     } else {
-      afParsedLedger = afParseLedgerMsg(raw);
+      const chunks=split141(dlg.querySelector('#afRaw139').value);
+      pending141=chunks.slice(1);
+      afParsedLedger = afParseLedgerMsg(clean141(chunks[0]||''));
+      if(pending141.length){
+        batch.hidden=false;
+        const first=afParsedLedger;
+        batch.textContent='共 '+chunks.length+' 笔 · 当前 '+(first.proj||first.party||'第 1 笔')+' · 凭证仅附本笔';
+        const input=dlg.querySelector('#afRaw139');
+        if(input.selectionStart===input.value.length)requestAnimationFrame(()=>{input.scrollTop=0});
+      }
       const l = afParsedLedger;
       if(dropHint) dropHint.textContent = '直接强绑到此条独立设备台账（不挂钩项目）';
       const projOpts = DATA.slice().sort((a, b) => String(a.proj).localeCompare(String(b.proj), 'zh-CN')).map(r =>
@@ -494,19 +574,51 @@
           '<label class="afField139"><span>往来方</span><input id="afLgParty" value="' + esc(l.party) + '" placeholder="供应商 / 客户 / 维修方"></label>' +
           '<label class="afField139"><span>去向 / 客户（选填）</span><input id="afLgProj" value="' + esc(l.proj) + '" placeholder="留空也可以"></label>' +
           '<label class="afField139 span2"><span>收发地址（选填）</span><input id="afLgAddr" value="' + esc(l.addr) + '"></label>' +
-          '<details class="lgOptProj138 span2"><summary>关联项目（纯选填 · 留空即为独立设备台账）</summary>' +
+          '<label class="afField139 span2"><span>备注（原聊天不自动保存）</span><input id="note141"></label><details class="lgOptProj138 span2"><summary>关联项目（纯选填 · 留空即为独立设备台账）</summary>' +
             '<label class="afField139"><select id="afLgOptProj"><option value="__none" selected>不关联项目（独立设备台账）</option>' + projOpts + '</select></label>' +
           '</details>' +
         '</div>';
 
-      statusEl.textContent = '默认独立入账 · 识别到 ' + l.items.filter(i => i.name).length + ' 项设备' + (l.waybill ? ' · 单号 ' + l.waybill : '');
+      dlg.querySelector('#note141').value=manualNote;
+      if(matchMedia('(max-width:600px)').matches){
+        const extra=document.createElement('details');
+        extra.className='moreScan141 span2';
+        extra.innerHTML='<summary>地址、备注和项目关联</summary>';
+        const addr=dlg.querySelector('#afLgAddr');
+        const opt=dlg.querySelector('.lgOptProj138');
+        addr.closest('label').before(extra);
+        extra.append(addr.closest('label'),dlg.querySelector('#note141').closest('label'),opt);
+        extra.open=!!(addr.value||manualNote);
+      }
+      statusEl.textContent = '已识别 ' + l.items.filter(i => i.name).length + ' 项设备' + (l.waybill ? ' · 单号 ' + l.waybill : '');
       actsBox.innerHTML =
         '<button type="button" class="btn sm ghost" id="afCancelBtn">取消</button>' +
-        '<button type="button" class="btn sm" id="afFillFormBtn">填入完整表单微调</button>' +
-        '<button type="button" class="btn sm primary" id="afCommitLedger">一键直接入账</button>';
+        '<button type="button" class="btn sm" id="afFillFormBtn">完整编辑</button>' +
+        '<button type="button" class="btn sm primary" id="afCommitLedger">确认入账</button>';
       actsBox.querySelector('#afCancelBtn').onclick = () => dlg.close();
       actsBox.querySelector('#afFillFormBtn').onclick = fillLedgerForm;
-      actsBox.querySelector('#afCommitLedger').onclick = commitLedgerDirect;
+      const submit=actsBox.querySelector('#afCommitLedger');
+      if(pending141.length){
+        submit.textContent='入账并继续';
+        actsBox.querySelector('#afFillFormBtn').hidden=true;
+      }
+      const bill=dlg.querySelector('#afLgBill');
+      const status=statusEl.textContent;
+      const uncertain=columns141((chunks[0]||'').normalize('NFKC'))?.type==='返修';
+      if(uncertain){batch.hidden=false;batch.textContent+=(pending141.length?' · ':'');batch.textContent+='请核对返修方向';}
+      function warn(){
+        const row={waybill:bill.value,returnWaybill:l.returnWaybill};
+        const duplicate=lgDuplicate141(row);
+        const repeated=lgBillKey141(row.waybill)&&pending141.some(t=>lgBillKey141(afParseLogistics(clean141(t)).waybill)===lgBillKey141(row.waybill));
+        statusEl.textContent=duplicate?'该单号已有记录，请核对':repeated?'后续记录含相同单号':status;
+        statusEl.classList.toggle('duplicate141',!!(duplicate||repeated));
+      }
+      bill.addEventListener('input',warn);warn();
+      submit.onclick=async()=>{
+        if(saving141)return;
+        saving141=true;dlg.querySelector('.afWrap139').inert=true;
+        try{await commitLedgerDirect()}finally{saving141=false;dlg.querySelector('.afWrap139').inert=false}
+      };
     }
   }
 
@@ -599,7 +711,7 @@
     const items = parseItemsTextarea(dlg.querySelector('#afLgItems')?.value || '');
     const optProj = dlg.querySelector('#afLgOptProj')?.value || '__none';
     const linked = optProj !== '__none' ? liteByRef(optProj) : null;
-    const rawNote = (dlg.querySelector('#afRaw139')?.value || '').trim();
+    const rawNote = (dlg.querySelector('#note141')?.value || '').trim();
     return {
       date: dlg.querySelector('#afLgDate')?.value || todayStr(),
       kind: dlg.querySelector('#afLgKind')?.value || '正常出货',
@@ -621,6 +733,7 @@
     if(!dlg) return;
     const v = readLedgerModal();
     if(!v.items.length || !v.items.some(i => i.name)){ toast('请至少填写一项设备名称与数量'); return; }
+    if(!lgAllow141(v))return;
     let newId;
     try{ newId = lgNewRecordId('devices'); }catch(e){ toast(e.message); return; }
 
@@ -659,7 +772,8 @@
     b.add.unshift(row);
     if(!saveStore()){ b.add.shift(); toast('保存失败，请重试'); return; }
     try{ markSyncDirty(); }catch(e){}
-    dlg.close();
+    const remaining=pending141.slice();
+    if(!remaining.length)dlg.close();
     ui.view = 'ledger';
     lgTab = 'devices';
     lgFilter = '';
@@ -668,6 +782,13 @@
     lgOpen.clear();
     lgOpen.add(String(newId));
     render();
+    if(remaining.length){
+      afFiles=[];renderThumbs();
+      dlg.querySelector('#note141').value='';
+      dlg.querySelector('#afRaw139').value=remaining.join('\n\n');
+      dlg.querySelector('#scanState141').textContent='上一笔已保存，继续核对';
+      reparseAndRender();dlg.querySelector('.afBody139').scrollTop=0;
+    }
     toast('已入账「' + v.kind + '」' + (vCount ? '并绑定 ' + vCount + ' 张单据凭证' : ''));
   }
 
@@ -701,6 +822,11 @@
     if(typeof can130 !== 'undefined' && !can130) return;
     const dlg = ensureModal();
     afFiles = [];
+    session141++;
+    dlg.querySelector('#afResult139').replaceChildren();
+    dlg.querySelector('#scan141').disabled=false;
+    dlg.querySelector('#afResult139').inert=dlg.querySelector('#afFootActs139').inert=false;
+    dlg.querySelector('#scanState141').textContent='截图仅提取文字，不自动附图';
     afLockedProjectKey = opts.projectKey || '';
     afMode = (opts.mode === 'ledger' || (opts.mode !== 'project' && ui.view === 'ledger' && !afLockedProjectKey)) ? 'ledger' : 'project';
     const rawEl = dlg.querySelector('#afRaw139');
@@ -729,7 +855,7 @@
     if(!files.length) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    await addModalFiles(typeof wrapPasted === 'function' ? wrapPasted(files) : files);
+    await scan141(files,dt.getData('text/plain'));
   }, true);
 
   /* 挂载入口按钮：顶栏 + 台账快捷栏 + 项目抽屉进展区 */

@@ -7,7 +7,7 @@ const RAW = __RAW_DATA_JSON__;
 const RAW_EXTRA = __RAW_EXTRA_JSON__;
 const LS_KEY = 'pm_track_terminal_rc413_rc2_external_v1';
 /* 迭代编号：改版本只改这一行；资料库文件名、侧栏、备份面板都读它 */
-const APP_VER = 'v140';
+const APP_VER = 'v141';
 const APP_BUILD = '2026-12-22';
 
 /* 统一流程（v34）：

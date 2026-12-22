@@ -1,0 +1,140 @@
+@media(max-width:820px){
+body.liteLedgerMode #btnAutoFlow139,#ledger .liteBranchNote,#ledger #lgQuickAdd138 .lgQaLab,#ledger #lgQuickAdd138 [data-af-ledger],#ledger #lgKpis .sub,#ledger #lgKpis .dot{display:none!important}
+#ledger #lgKpis,#ledger #lgQuickAdd138{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;margin:0 0 8px!important;padding:0!important;background:none;border:0}
+#ledger #lgQuickAdd138{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#ledger #lgKpis .kpi,#ledger #lgQuickAdd138 button{min-width:0!important;min-height:0!important;padding:0!important;height:40px!important;border-radius:6px!important;font-size:12px!important;display:grid!important;place-content:center;gap:0!important}
+#ledger #lgKpis .kpi{height:52px!important;text-align:center}
+#ledger #lgKpis :is(.lab,.val){display:block!important;font-size:12px!important;line-height:18px!important;margin:0!important;white-space:nowrap}
+#ledger #lgKpis .val{font-size:14px!important}
+#ledger .lgWrap>.toolbar{gap:4px!important;padding:0!important;margin:0!important}
+#ledger #lgMonth{flex:1 1 108px!important;width:108px!important;min-width:100px!important}
+#ledger #lgSummaryBar{padding:4px 8px!important;margin:4px 0!important;font-size:12px}
+#ledger .rc415Ticket:not(.rc415Editing){padding:8px 10px!important;margin:0 0 8px!important;border-radius:10px!important;box-shadow:0 1px 3px #17345a12!important}
+#ledger .rc415Ticket .rc415Header{display:flex!important;align-items:center;gap:6px!important;flex-wrap:wrap;padding:0!important;margin:0!important}
+#ledger .rc415Header .rc415Project{order:-2;flex:1 1 100%!important;grid-column:auto!important;font-size:15px!important}
+#ledger .rc415Header .rc415EditBtn{margin-left:auto!important;height:32px!important}
+#ledger .rc415Ticket :is(.rc415Grid,.rc415Section,.rc414Items,.rc414Item,.rc415Bottom,.rc415Fact,.r20hint){padding:0!important;margin:0!important;gap:4px!important;background:none!important;border:none!important;min-height:0!important}
+#ledger .rc415Grid{display:block!important}
+#ledger .rc415Section h4,#ledger .rc412Tear,#ledger .rc415Fact[data-empty],#ledger .rc415Ticket .r20hint:empty{display:none!important}
+#ledger .rc415Ticket .rc414Item{display:flex!important;align-items:center;flex-wrap:wrap}
+#ledger .rc415Ticket .rc414Item .rc415Device{flex:1;min-width:0;font-size:15px!important;font-weight:600!important}
+#ledger .rc415Ticket :is(.rc415Value,.rc415Device,.rc415Qty){height:auto!important;padding:2px 0!important;min-height:28px!important;line-height:20px!important;overflow-wrap:anywhere}
+#ledger .rc415Ticket .rc415Fact:not([data-empty]){display:flex!important;align-items:center}
+#ledger .rc415Fact>span:first-child{flex:none;width:52px;font-size:12px}
+#ledger .rc415Fact .rc415Value{flex:1;min-width:0;text-align:left!important;font-size:13px!important}
+#ledger .rc415Ticket .lgVoucherSec138,#ledger .rc415Ticket .rc415Actions{margin:0!important;padding:4px 0!important}
+#ledger .rc415Ticket .lgVoucherHead138 small,#ledger .rc415Ticket .lgVoucherGrid138:has(.lgVoucherEmpty138){display:none!important}
+#ledger .rc415Ticket .rc415Actions{display:flex!important;justify-content:flex-end;gap:6px!important;flex-wrap:wrap}
+#ledger .rc415Ticket .rc415Actions button{flex:none!important;width:auto!important;min-height:32px!important}
+}
+@media(max-width:820px){
+#ledger #lgKpis button.kpi{min-height:48px!important;height:48px!important;padding:0!important;align-items:center!important}
+#ledger #lgKpis button.kpi .sub{display:none!important}
+#ledger #lgKpis button.kpi .val{font-size:14px!important}
+#ledger #lgKpis button.kpi .lab{font-size:12px!important;letter-spacing:0!important}
+#ledger .rc415Ticket .rc415Header{display:grid!important;grid-template-columns:auto 1fr auto!important;grid-template-areas:"kind name edit" "date date edit"!important;gap:0 6px!important}
+#ledger .rc415Header .rc415Type{grid-area:kind!important}
+#ledger .rc415Header .rc415Project{grid-area:name!important;min-width:0;overflow-wrap:anywhere}
+#ledger .rc415Header .rc415EditBtn{grid-area:edit!important}
+#ledger .rc415Header .rc415Date{grid-area:date!important}
+#ledger .rc415Ticket .rc415Date .rc415Value{min-height:18px!important;font-size:12px!important;color:var(--tx-3)}
+#ledger .rc415Ticket .rc415Qty b{color:var(--accent);font-size:15px}
+#ledger .rc415Ticket .rc415Fact:has([data-rc415-focus="waybill"]) .rc415Value{color:var(--accent);font-variant-numeric:tabular-nums}
+#ledger .rc415Ticket .rc415Section:nth-child(2){display:flex;flex-wrap:wrap;align-items:center}
+#ledger .rc415Section:nth-child(2) .rc415Fact:first-of-type>span:first-child{display:none}
+#ledger .rc415Section:nth-child(2) .rc415Fact:nth-of-type(2){flex:1 1 190px}
+#ledger .rc415Ticket .more141{border-top:1px dashed var(--line,#d6deea);margin-top:4px}
+#ledger .more141 summary{font-size:12px;line-height:32px;color:var(--accent);cursor:pointer}
+#ledger .rc415Ticket .rc415Fact[data-empty]{display:none!important}
+#ledger .rc415Ticket .rc415Project .lgStandaloneTag138{display:none!important}
+#ledger #lgKindChips{display:flex!important;overflow:auto;flex-wrap:nowrap!important}
+}
+#ledger .more141 summary{cursor:pointer}
+#afModal139 .scan141{display:flex;gap:8px;align-items:center;margin:4px 0}
+#afModal139 #scan141{color:var(--accent);min-height:40px;white-space:nowrap}
+#afModal139 #scanState141{font-size:12px;line-height:16px;color:var(--tx-2)}
+#afModal139 #afRaw139{min-height:76px;height:80px}
+#afModal139 .afDrop139{padding:6px 10px}
+#afModal139 .afDropHead139 small,#afModal139 .afThumbs139:has(.lgVoucherEmpty138){display:none}
+@media(max-width:600px){
+#afModal139 .afHead139 h3{display:none}
+#afModal139 .afBody139{padding:12px;gap:8px}
+#afModal139 .afGrid139{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#afModal139 .afField139{min-width:0}
+#afModal139 .afField139:has(#afLgBill),#afModal139 .afField139:has(#afLgCarrier){grid-column:1/-1}
+#afModal139 .afField139 :is(input,select,textarea){width:100%;min-width:0;box-sizing:border-box}
+}
+@media(max-width:820px){
+#ledger .rc415Ticket .rc415Grid .rc415Section:nth-child(2){display:flex!important;flex-direction:row!important;gap:8px!important}
+#ledger .rc415Ticket .rc415Grid .rc415Section:nth-child(2) .rc415Fact:first-of-type>span:first-child{display:none!important}
+#ledger .rc415Ticket .rc415Grid .rc415Section:nth-child(2) .rc415Fact:first-of-type .rc415Value{flex:auto!important}
+#ledger .rc415Ticket .rc415Grid .rc415Section:nth-child(2) .rc415Fact:nth-of-type(2)>span:first-child{display:none!important}
+#ledger .rc415Ticket .rc415Fact .rc415Value{font-variant-numeric:tabular-nums}
+#ledger .rc415Ticket .rc415Fact .lgCopyBill138{min-height:32px}
+#ledger .rc415Ticket .rc415Date .rc415Value{line-height:16px!important}
+#ledger .rc415Ticket .rc415Section .rc414Item .rc415Qty{margin-left:auto!important}
+#ledger #lgKindChips:has(button:nth-child(6)),#ledger #lgKindChips:has(.on:not(:first-child)){display:flex!important;overflow:auto}
+#ledger .rc415Ticket .rc415Fact .rc415Value{white-space:normal!important;word-break:break-word}
+#ledger #lgQuickAdd138 button{white-space:normal!important}
+#ledger #lgKpis button.kpi .lab{white-space:normal!important;line-height:14px!important}
+#ledger #lgKpis button.kpi{height:auto!important}
+#ledger .rc415Ticket .rc415Fact .rc415Value{min-height:32px!important}
+}
+
+@media(max-width:820px){
+#ledger .rc415Ticket .rc415Grid .rc415Section:nth-child(2) .rc415Fact:first-of-type{flex:0 1 auto!important;width:auto!important}
+#ledger .rc415Ticket .rc415Grid .rc415Section:nth-child(2) .rc415Fact:nth-of-type(2){flex:1 1 200px!important;width:auto!important}
+#ledger #lgKindChips:not(:has(.on:not(:first-child))):not(:has(button:nth-child(6))):not(:has([data-lgk]:not([data-lgk=""],[data-lgk="正常出货"],[data-lgk="维修出货"],[data-lgk="返修收货"],[data-lgk="进货/入库"]))){display:none!important}
+#ledger .rc415Ticket .rc415Grid .rc415Section:nth-child(2) .rc415Fact:first-of-type[data-empty]+.rc415Fact>span:first-child{display:block!important}
+}
+#ledger #moreFilters141{display:none}
+@media(max-width:820px){
+#ledger .lgWrap>.toolbar:has(#moreFilters141) .search{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important}
+#ledger .lgWrap>.toolbar #moreFilters141{display:block!important;min-height:36px!important;font-size:13px!important}
+#ledger #moreFilters141[aria-expanded=true]{color:var(--accent);background:var(--accent-soft)}
+#ledger .lgWrap:not(.extras141) .toolbar:has(#moreFilters141)>:not(.search,#moreFilters141){display:none!important}
+#ledger .lgWrap:not(.extras141) #lgSummaryBar .lgSumParts{display:none!important}
+#ledger .lgWrap #lgSummaryBar{min-height:0!important;font-size:12px!important;background:none!important;border:0!important;padding:0 2px!important;margin:6px 0!important}
+#ledger .lgWrap.extras141 #lgKindChips{display:flex!important;flex-wrap:wrap!important}
+#ledger .lgWrap .rc415Ticket:not(.rc415Editing){padding:4px 10px!important;margin-bottom:4px!important;background:var(--card,white)!important}
+#ledger .lgWrap .rc415Ticket .rc415Header{grid-template-areas:"kind name edit" "date date edit"!important;gap:0 4px!important;position:relative;border:none!important}
+#ledger .lgWrap .rc415Ticket .rc415Header{grid-template-areas:"kind name date edit"!important;grid-template-columns:auto minmax(0,1fr) auto auto!important}
+#ledger .lgWrap .rc415Ticket .rc415Header .rc415Date{position:static;grid-area:date!important}
+#ledger .lgWrap .rc415Ticket .rc415Header .rc415Date .rc415Value{font-size:12px!important;font-variant-numeric:tabular-nums}
+#ledger .lgWrap .rc415Ticket .rc415Header .rc415Project .rc415Value{white-space:normal!important;line-height:18px!important;overflow-wrap:anywhere}
+#ledger .lgWrap .rc415Ticket .rc415Grid .rc415Fact .rc415Value{min-height:26px!important}
+#ledger .lgWrap .rc415Ticket .rc415Grid .rc415Section:nth-child(3) .rc415Fact{min-height:24px!important}
+#ledger .lgWrap .rc415Ticket .more141{margin:0!important}
+#ledger .lgWrap .rc415Ticket .more141 summary{line-height:30px!important}
+#ledger .lgWrap .rc415Ticket .rc414Item .rc415Qty{margin-left:8px!important}
+#ledger .lgWrap .rc415Ticket .rc414Item .rc415Device{flex:0 1 auto!important}
+#ledger .lgWrap .rc415Ticket .rc415Grid .rc415Section{row-gap:0!important}
+}
+#batch141:not([hidden]){color:var(--accent);background:var(--accent-soft);padding:6px 10px;border-radius:6px;font-size:12px}
+#afModal139 .duplicate141{color:var(--red,#b42318);font-weight:600}
+#afModal139 #afFillFormBtn[hidden]{display:none!important}
+@media(max-width:820px){
+#ledger #lgForm .rc418Paper{padding:8px!important;border-radius:10px!important}
+#ledger #lgForm :is(.rc418Mast,.rc418Stub,.rc418Tear,.rc418Logistics h4){display:none!important}
+#ledger #lgForm .rc418Body{padding:0!important;gap:6px!important}
+#ledger #lgForm .rc418Row{padding:6px 0!important;gap:6px!important;margin:0!important}
+#ledger #lgForm .rc418Basics,#ledger #lgForm .rc418Logistics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#ledger #lgForm .rc418Logistics{grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important}
+#ledger #lgForm .rc418Basics .rc418Field,#ledger #lgForm .rc418Logistics .rc418Field{grid-column:auto!important;min-width:0!important}
+#ledger #lgForm :is(.lgOptProj138,.rc418Field-returnWaybill){grid-column:1/-1!important}
+#ledger #lgForm :is(input:not([type=checkbox]),select,textarea){font-size:16px!important;min-height:36px!important;max-width:100%!important;box-sizing:border-box}
+#ledger #lgForm .rc418Actions{margin-top:6px!important;padding:6px!important}
+#ledger #lgForm .rc418Actions button{height:40px!important}
+#ledger #lgForm .extrasForm141>summary,#afModal139 .moreScan141>summary{font:500 13px/38px var(--font,system-ui);color:var(--accent);cursor:pointer}
+#ledger #lgForm .extrasForm141{grid-column:1/-1}
+#ledger #lgForm .extrasForm141[open]>.rc418Field{display:grid;gap:4px}
+}
+@media(max-width:600px){
+#afModal139 .afBody139{padding:10px!important;gap:6px!important}
+#afModal139 .afGrid139 .afField139:has(#afLgCarrier),#afModal139 .afGrid139 .afField139:has(#afLgBill){grid-column:auto!important}
+#afModal139 .afGrid139:has(#afLgBill){grid-template-columns:minmax(0,4fr) minmax(0,6fr)!important}
+#afModal139 #afLgItems{height:48px!important;min-height:42px!important}
+#afModal139 .moreScan141{grid-column:1/-1}
+#afModal139 .afDrop139{padding:4px 8px!important}
+#afModal139 .afField139 :is(input,select){min-height:38px!important;padding-inline:6px!important}
+}
