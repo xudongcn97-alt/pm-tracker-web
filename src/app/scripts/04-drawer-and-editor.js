@@ -211,8 +211,13 @@ document.addEventListener('paste', async e=>{
     }
   });
   if(!files.length) return;                 /* 普通文字粘贴不拦截 */
+  if(typeof ui !== 'undefined' && ui.view === 'ledger' && typeof lgEdit !== 'undefined' && lgEdit && lgEdit.tab === 'devices' && document.getElementById('lgForm')){
+    e.preventDefault();
+    await lgUploadVouchers(lgEdit.id, wrapPasted(files));
+    return;
+  }
   const zone = currentPasteZone();
-  if(!zone){ toast('先打开一个项目或点「新建项目」，再按 Ctrl+V 粘贴'); return; }
+  if(!zone){ toast('先打开一个项目、台账编辑表单或「新建项目」，再按 Ctrl+V 粘贴'); return; }
   e.preventDefault();
   const kind = zone.dataset.dz;
   const wrapped = wrapPasted(files);
