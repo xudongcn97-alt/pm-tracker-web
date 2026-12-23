@@ -9,8 +9,8 @@
 
 | 环境 / 分支 | 当前版本 | 最新状态 | 说明 |
 |---|---|---|---|
-| **测试链接 `test/index.html`** | **`v147`** | 已上线 `https://xudongcn97-alt.github.io/pm-tracker-web/test/`（待用户验收） | 在 `v146` 基础上移除工作台冗余「交付与跟进」区块并修复侧栏左下角截断 |
-| **正式链接 `go/index.html`** | **`v145`** | 稳定线上 `https://xudongcn97-alt.github.io/pm-tracker-web/go/`（SHA256 `42a6425a…`） | 待测试链接验收通过后，再晋升覆盖为正式版 |
+| **测试链接 `test/index.html`** | **`v148`** | 已上线 `https://xudongcn97-alt.github.io/pm-tracker-web/test/`（待用户验收） | 跟进引擎（快捷下次跟进日 + 等通知静音）、售后返修未闭环自动进工作台、内置版本更新提示与下版方向 |
+| **正式链接 `go/index.html`** | **`v145`** | 稳定线上 `https://xudongcn97-alt.github.io/pm-tracker-web/go/`（SHA256 `42a6425a…`） | 沿用原永久地址不动；待测试链接验收通过后，再晋升覆盖为正式版 |
 | **WorkBuddy 静态入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html` | 待正式版升级确认后，将同一份 `go/index.html` 同步覆盖至 WorkBuddy |
 | **历史基线仓 `pm-tracker`** | `v102-dev.9` | `b30cc5b` | 仅作历史归档参考，统一以 `pm-tracker-web` 为准 |
 

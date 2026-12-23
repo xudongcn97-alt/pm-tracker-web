@@ -420,11 +420,12 @@ function isFixOver(r){ return r.stage==='维修' && r.silent!==null && r.silent*
 function isStall(r){ return r.stage!=='已完成' && r.silent!==null && r.silent>=RISK.stall; }
 function isSleep(r){ return r.stage!=='已完成' && r.silent!==null && r.silent>RISK.sleep; }
 function missingSign(r){ return r.stage==='已安装待验收' && !imgList(r,'sign').length; }
-/* 优先级：维修超时 > 沉睡 > 停滞 > 缺单 */
+/* 优先级：维修超时 > 沉睡 > 停滞 > 缺单；设为「等通知(followPause)」的项目免除沉默/停滞误报 */
 function riskLevel(r){
   if(isFixOver(r)) return 'p0';
-  if(isSleep(r))   return 'p3';
-  if(isStall(r))   return 'p1';
+  const paused = !!(r.meta && r.meta.followPause);
+  if(!paused && isSleep(r))   return 'p3';
+  if(!paused && isStall(r))   return 'p1';
   if(missingSign(r)) return 'p2';
   return '';
 }
@@ -751,13 +752,90 @@ function liteWbProjectHTML(x,today){
  const device=detail27(x,today,liteWbScope);
  return '<div class="liteWbProject"><div class="liteWbProjectMain" data-open="'+esc(r.idx)+'" role="button" tabindex="0" aria-label="打开项目 '+esc(r.proj)+'"><div class="liteWbHead"><b>'+(r.pin?'<i class="liteWbPin" title="已置顶">顶</i>':'')+mark+esc(r.proj)+repair+'</b><span>'+esc(r.stage)+'</span></div><div class="liteWbProgress" data-recent="'+esc(r.idx)+'">'+esc(lastDayText(r)||'暂无进展')+'</div><div class="liteWbMeta"><span>'+esc(meta)+'</span>'+(tag?'<span class="'+(pe<today?'liteWbLate':pe===today?'liteWbToday':'')+'">'+esc(tag)+'</span>':'')+risk+'</div></div>'+device+(hint?'<div class="r20hint'+(x.openFix.length?' fix':'')+'">'+esc(hint)+'</div>':'')+'</div>';
 }
+function unclosedRepairs148(rows){
+  const list = Array.isArray(rows) ? rows : (typeof lgMerge === 'function' ? lgMerge('devices') : []);
+  const shipOutByProj = new Map();
+  for(const d of list){
+    const g = typeof lgKindGroup === 'function' ? lgKindGroup(d.kind) : '';
+    if(d.kind === '维修出货' || g === 'fix'){
+      const pKey = (d.projectKey || d.proj || '').trim();
+      if(pKey && d.date){
+        const prev = shipOutByProj.get(pKey) || '';
+        if(d.date > prev) shipOutByProj.set(pKey, d.date);
+      }
+    }
+  }
+  const lackRe = /缺件|漏发|待补发|未返回|未寄回/;
+  const out = [];
+  for(const d of list){
+    if(d._done) continue;
+    const g = typeof lgKindGroup === 'function' ? lgKindGroup(d.kind) : '';
+    const isRet = d.kind === '返修收货' || d.kind === '返修' || g === 'ret';
+    const hasLack = lackRe.test([d.note, d.reason, d.result, d.nextAction].filter(Boolean).join(' '));
+    if(!isRet && !hasLack) continue;
+    if(isRet && String(d.returnWaybill || '').trim()) continue;
+    const pKey = (d.projectKey || d.proj || '').trim();
+    const outDate = pKey ? shipOutByProj.get(pKey) : '';
+    if(isRet && !hasLack && outDate && d.date && outDate >= d.date) continue;
+    const days = d.date && typeof daysBetween === 'function' ? Math.max(0, daysBetween(d.date, todayStr())) : null;
+    out.push({ d, isRet, hasLack, days });
+  }
+  out.sort((a, b) => (b.days ?? -1) - (a.days ?? -1));
+  return out;
+}
+function wbFollowAndRepairHTML148(today){
+  const follows = [];
+  for(const r of DATA){
+    if(isClosed(r)) continue;
+    const fd = r.meta && r.meta.followDate;
+    if(!fd) continue;
+    const diff = daysBetween(today, fd);
+    if(diff <= 7) follows.push({ r, fd, diff });
+  }
+  follows.sort((a, b) => a.fd.localeCompare(b.fd));
+  const dueCount = follows.filter(x => x.diff <= 0).length;
+  const repairs = unclosedRepairs148(typeof lgMerge === 'function' ? lgMerge('devices') : []);
+
+  const followRows = follows.length
+    ? follows.slice(0, 6).map(({ r, fd, diff }) => {
+        const cls = diff < 0 ? 'over' : diff === 0 ? 'today' : 'soon';
+        const badge = diff < 0 ? ('逾期 ' + (-diff) + ' 天') : diff === 0 ? '今天' : (diff + ' 天后');
+        return '<button type="button" class="wbActRow148" data-open-prog="' + esc(r.idx) + '">' +
+          '<span class="wbActName148">' + esc(r.proj || '—') + '</span>' +
+          '<span class="wbActSub148">' + esc(lastDayText(r) || r.stage) + '</span>' +
+          '<span class="wbActTag148 ' + cls + '">' + esc(badge) + ' · ' + esc(fd.slice(5)) + '</span>' +
+        '</button>';
+      }).join('')
+    : '<div class="wbActEmpty148">暂无近 7 天约定跟进 · 在项目进展里可一键设「明天 / 3天后 / 等通知」</div>';
+
+  const repairRows = repairs.length
+    ? repairs.slice(0, 6).map(({ d, hasLack, days }) => {
+        const tag = hasLack ? '缺件/待补发' : '返修未寄回';
+        const dayTxt = days !== null ? (days + ' 天') : '';
+        return '<button type="button" class="wbActRow148" data-lite-device="' + esc(d.id) + '">' +
+          '<span class="wbActName148">' + esc(d.proj || d.party || '独立设备记录') + '</span>' +
+          '<span class="wbActSub148">' + esc([d.model, d.qty].filter(Boolean).join(' × ') || d.kind) + '</span>' +
+          '<span class="wbActTag148 over">' + esc(tag) + (dayTxt ? ' · ' + esc(dayTxt) : '') + '</span>' +
+        '</button>';
+      }).join('')
+    : '<div class="wbActEmpty148">当前无返修未寄回或缺件待补发记录</div>';
+
+  return '<div class="wbActionDeck148" id="wbFollow148">' +
+    '<div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>约定跟进</h3><span class="wbSub">' +
+      (dueCount ? ('今日/逾期 ' + dueCount + ' 项 · ') : '') + '近 7 天共 ' + follows.length + ' 项</span></div>' +
+      '<div class="wbActList148">' + followRows + '</div></div>' +
+    '<div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>售后返修未闭环</h3><span class="wbSub">' +
+      (repairs.length ? (repairs.length + ' 笔待寄回 / 缺件') : '全部已闭环') + '</span></div>' +
+      '<div class="wbActList148">' + repairRows + '</div></div>' +
+  '</div>';
+}
 function wbWorkbenchHTML(){
  const today=todayStr(), model=liteWbModel(DATA,lgMerge('devices'),today), {counts,scopes,unlinked}=model;
  const open=model.rows.filter(scopes[liteWbScope]||scopes.all), visible=liteWbAllProjects?open:open.slice(0,6);
  const rows=visible.map(x=>liteWbProjectHTML(x,today)).join('');
  const filters='<div class="liteWbFilters" aria-label="项目跟进筛选">'+scopes27.map(([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
  const unlinkedHTML=unlinked.length?'<div class="wbCard liteWbUnlinked"><div class="wbCardH"><h3>独立设备跟进</h3><span class="wbSub">'+unlinked.length+' 条到期 · 未确认项目关联</span></div><div class="wbTodo">'+unlinked.map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.model||d.kind)+'</span><span class="wbTdS">'+esc((liteLink(d).state==='candidate'?'待确认关联 · ':'')+(d.nextAction||liteLatestText(d)||'跟进'))+'</span><span class="wbTdD '+(d.nextDate<today?'over':'today')+'">'+esc(d.nextDate)+'</span></button>').join('')+'</div></div>':'';
- return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<div class="hint27">'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</div><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
+ return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbFollowAndRepairHTML148(today)+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<div class="hint27">'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</div><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
 }
 
 /* 待办：未完结项目按「计划完成」远近排，逾期置顶。只读 meta.planEnd，不改数据结构 */
@@ -836,6 +914,9 @@ function wbBind(scope){
   if(!box) return;
   box.querySelectorAll('[data-open]').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); rc45Navigate(el.dataset.open); };
+  });
+  box.querySelectorAll('[data-open-prog]').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); rc45Navigate(el.dataset.openProg, false, 'progress'); };
   });
   box.querySelectorAll('.liteWbProjectMain').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rc45Navigate(el.dataset.open);}});
   box.querySelectorAll('[data-lite-device]').forEach(el=>el.onclick=e=>{e.stopPropagation();liteOpenDevice(el.dataset.liteDevice);});

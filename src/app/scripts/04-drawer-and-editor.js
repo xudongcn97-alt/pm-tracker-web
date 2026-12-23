@@ -309,6 +309,73 @@ function stageStepperHTML(r){
   '</div>';
 }
 
+function addDays148(n){
+  const d = new Date(todayStr() + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+function nextMon148(){
+  const d = new Date(todayStr() + 'T12:00:00');
+  const delta = (8 - d.getDay()) % 7 || 7;
+  d.setDate(d.getDate() + delta);
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+function followBarHTML148(r){
+  const m = r.meta || {};
+  const fd = m.followDate || '';
+  const paused = !!m.followPause;
+  const status = paused
+    ? '<span class="fbStat148 paused">等通知（已静音停滞）</span>'
+    : fd ? '<span class="fbStat148 on">下次跟进 ' + esc(fd) + '</span>' : '<span class="fbStat148">未设跟进日</span>';
+  return '<div class="followBar148" id="followBar148">' +
+    status +
+    '<div class="fbBtns148">' +
+      '<button type="button" class="fbBtn148" data-fb148="tmr">明天</button>' +
+      '<button type="button" class="fbBtn148" data-fb148="3d">3天后</button>' +
+      '<button type="button" class="fbBtn148" data-fb148="mon">下周一</button>' +
+      '<input type="date" class="fbDate148" id="fbDate148" value="' + esc(fd) + '" title="指定下次跟进日期">' +
+      '<button type="button" class="fbBtn148' + (paused ? ' on' : '') + '" data-fb148="pause">等通知</button>' +
+      (fd || paused ? '<button type="button" class="fbBtn148 clear" data-fb148="clear">清除</button>' : '') +
+    '</div></div>';
+}
+function setFollow148(k, nextDate, nextPause, msg){
+  const r = DATA.find(x => x.k === k);
+  if(!r) return;
+  store.meta = store.meta || {};
+  const cur = Object.assign({}, store.meta[k] || {});
+  if(nextDate) cur.followDate = nextDate; else delete cur.followDate;
+  if(nextPause) cur.followPause = true; else delete cur.followPause;
+  if(Object.keys(cur).length) store.meta[k] = cur; else delete store.meta[k];
+  saveStore(); rebuild(); render();
+  const rr = DATA.find(x => x.k === k);
+  if(rr) openDrawer(rr.idx);
+  if(msg) toast(msg);
+}
+function bindFollowBar148(r){
+  const bar = document.getElementById('followBar148');
+  if(!bar) return;
+  bar.querySelectorAll('[data-fb148]').forEach(b => {
+    b.onclick = () => {
+      const act = b.dataset.fb148;
+      if(act === 'tmr'){ const d = addDays148(1); setFollow148(r.k, d, false, '已设下次跟进：明天（' + d + '）'); }
+      else if(act === '3d'){ const d = addDays148(3); setFollow148(r.k, d, false, '已设下次跟进：3天后（' + d + '）'); }
+      else if(act === 'mon'){ const d = nextMon148(); setFollow148(r.k, d, false, '已设下次跟进：下周一（' + d + '）'); }
+      else if(act === 'pause'){
+        const now = !!(r.meta && r.meta.followPause);
+        setFollow148(r.k, '', !now, !now ? '已设为「等通知」，静音停滞预警' : '已恢复常规跟进预警');
+      }else if(act === 'clear'){
+        setFollow148(r.k, '', false, '已清除约定跟进日');
+      }
+    };
+  });
+  const inp = document.getElementById('fbDate148');
+  if(inp) inp.onchange = () => {
+    const v = (inp.value || '').trim();
+    if(v) setFollow148(r.k, v, false, '已设下次跟进：' + v);
+    else setFollow148(r.k, '', false, '已清除约定跟进日');
+  };
+}
+
 function openDrawer(idx, focus){
   const r = DATA.find(x=>String(x.idx)===String(idx)); if(!r) return;
   const k = r.k;
@@ -371,6 +438,7 @@ function openDrawer(idx, focus){
           <label class="fixChk" title="勾选后这条标记为维修记录"><input type="checkbox" id="nFix"><span class="fixChkTxt">维修</span></label>
           <button class="btn primary sm" id="nSave">保存</button>
         </div>
+        ${followBarHTML148(r)}
       </div>
       ${timeline135(r)}
     </div>
@@ -433,6 +501,7 @@ function openDrawer(idx, focus){
   /* 流程信息：折叠 + 就地编辑（统一走 bindFlowInfo） */
   bindFlowInfo(r);
   bindInfoSection(r);
+  bindFollowBar148(r);
   rc412Render(r);
   document.querySelectorAll('[data-lite-addkind]').forEach(b=>b.onclick=()=>liteOpenProjectLedger(r,b.dataset.liteAddkind));
   document.querySelectorAll('[data-lite-case]').forEach(b=>b.onclick=()=>open26(r,b.dataset.liteCase));
