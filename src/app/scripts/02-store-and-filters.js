@@ -252,9 +252,10 @@ function history136(sign,fix){
   document.querySelector('.toolbar').after(box);
   box.innerHTML='<button type="button" class="btn" id="signed136"></button><button type="button" class="btn" id="fixed136"></button>';
   const more=document.createElement('button');more.type='button';more.className='btn';more.id='desk136';
-  document.getElementById('btnSign').before(more);
+  const anchor=document.getElementById('btnSign')||document.getElementById('btnCsv')||document.getElementById('btnTrash');
+  if(anchor)anchor.before(more);
   more.onclick=()=>{box.classList.toggle('shown');update()};
-  function update(){const on=box.classList.contains('shown');more.textContent=on?'收起 −':'更多 ＋';more.setAttribute('aria-expanded',String(on))}
+  function update(){const on=box.classList.contains('shown');more.textContent=on?'收起 −':'更多筛选';more.setAttribute('aria-expanded',String(on))}
   update();
   box.children[0].onclick=()=>choose136('signed');
   box.children[1].onclick=()=>choose136('history');
@@ -291,10 +292,10 @@ function renderKPI(){
       choose136(k);
     };
   });
-  document.getElementById('srcCount').textContent = DATA.length;
-  document.getElementById('signN').textContent = signN;
+  const scEl=document.getElementById('srcCount');if(scEl)scEl.textContent = DATA.length;
+  const snEl=document.getElementById('signN');if(snEl)snEl.textContent = signN;
   const fixN = DATA.filter(r=>r.repairTag).length;
-  document.getElementById('fixN').textContent = fixN;history136(signN,fixN2);
+  const fnEl=document.getElementById('fixN');if(fnEl)fnEl.textContent = fixN;history136(signN,fixN2);
 }
 
 /* ============ 筛选 ============ */

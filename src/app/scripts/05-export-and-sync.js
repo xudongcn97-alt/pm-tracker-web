@@ -1612,6 +1612,13 @@ function renderSync(){
  }else choices105(body);show136(body);
  const down=body.querySelector('#download106'),restore=body.querySelector('#restore106');
  down.disabled=restore.disabled=busy;
+ const adv=document.createElement('details');adv.className='more146Bk';
+ adv.innerHTML='<summary>更多导出选项（单文件 / 进展明细）</summary><div class="more146BkRow"><button type="button" class="btn sm" id="bkStandalone146">导出单文件（含数据）</button><button type="button" class="btn sm" id="bkFlowCsv146">导出进展明细 CSV</button></div>';
+ body.append(adv);
+ const stBtn=adv.querySelector('#bkStandalone146'),flBtn=adv.querySelector('#bkFlowCsv146');
+ stBtn.disabled=flBtn.disabled=busy;
+ stBtn.onclick=()=>{if(!syncBusy)exportStandalone()};
+ flBtn.onclick=()=>{if(!syncBusy)flowRowsCSV()};
  const exitBtn=document.createElement('button');exitBtn.className='btn';exitBtn.textContent='返回查看';
  exitBtn.onclick=()=>document.getElementById('backRead')?.click();
  body.append(exitBtn);

@@ -314,7 +314,7 @@ function openDrawer(idx, focus){
   const k = r.k;
   if(lgEdit){toast('请先保存或取消台账编辑');return;}
   if(rc45Excluded===k&&rc43Key!==k)return;
-  if(ui.view!=='list'||!document.querySelector('#rows .row[data-open="'+r.idx+'"]')){rc45Navigate(r.idx,!!focus);return;}
+  if(!(rc44SheetView146&&ui.view===rc44SheetView146)&&(ui.view!=='list'||!document.querySelector('#rows .row[data-open="'+r.idx+'"]'))){rc45Navigate(r.idx,!!focus);return;}
   if(curKey&&curKey!==k&&rc45FormActive()){toast('请先保存或取消当前项目编辑');return;}
   if(curKey===k&&rc412Draft)return;
   if(curKey===k&&((infoEditKey===k&&document.getElementById('ieForm'))||(flowEditKey===k&&document.getElementById('flowInfoForm'))))return;
@@ -665,6 +665,42 @@ function display136(label,value,empty='',kind=''){
  const dial=phone?' <a class="telLink" href="tel:'+phone+'">拨号</a>':'';
  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+dial+'</dd></div>';
 }
+function copyText146(text, okMsg){
+  const s = String(text||'').trim();
+  if(!s){ toast('没有可复制的内容'); return; }
+  const done = ()=>toast(okMsg || '已复制到剪贴板');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(s).then(done).catch(()=>{
+      const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(e){toast('复制失败，请手动选择');}
+      ta.remove();
+    });
+    return;
+  }
+  const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){toast('复制失败，请手动选择');}
+  ta.remove();
+}
+function buildDispatchText146(r){
+  if(!r) return '';
+  const m = r.meta || {};
+  const lines = [];
+  lines.push('项目：' + (r.proj || '—') + (r.noLabel || r.no ? '（' + (r.noLabel || r.no) + '）' : ''));
+  if(r.city || r.addr) lines.push('地址：' + [r.city, r.addr].filter(Boolean).join(' '));
+  if(m.sitePerson || r.person) lines.push('现场联系人：' + (m.sitePerson || r.person));
+  if(r.sup) lines.push('总包联系人：' + r.sup);
+  if(r.owner) lines.push('安装负责人：' + r.owner);
+  if(m.planStart) lines.push('计划进场：' + m.planStart);
+  const cfgList = typeof rc412Groups === 'function'
+    ? rc412Groups(r).filter(g=>g.heads.length===1&&!g.heads[0].archived).map(g=>{
+        const d=g.heads[0].data||{};
+        return [d.name,d.model,d.quantity?'×'+d.quantity:''].filter(Boolean).join(' ');
+      }).filter(Boolean)
+    : [];
+  const equipTxt = cfgList.length ? cfgList.join('；') : (r.equip || '').trim();
+  if(equipTxt) lines.push('设备：' + equipTxt);
+  return lines.join('\n');
+}
 function infoSectionHTML(r){
  const editing=infoEditKey===r.k;
  const detail=display136('施工地址',r.addr,'','address')+
@@ -673,7 +709,7 @@ function infoSectionHTML(r){
    display136('售后 / 故障',r.fault,'','wide')+display136('项目备注',r.info,'','wide');
  const body=editing?inlineEditHTML(r):detail?'<dl class="pm136Info">'+detail+'</dl>':'';
  const merged=r.mergedCount>1?'<div class="specNote">合并来源 · '+esc((r.aliasNos||[]).join(' / '))+'</div>':'';
- const action=editing?'':'<button type="button" id="fxEdit" class="btn sm">编辑项目</button>';
+ const action=editing?'':'<div class="secHeadActs146"><button type="button" id="copyDispatch146" class="btn sm ghost" title="一键复制项目、地址、联系人与设备摘要">复制派单</button><button type="button" id="fxEdit" class="btn sm">编辑项目</button></div>';
  return '<div class="sec" id="infoSec"><div class="secHead"><h4>项目信息</h4>'+action+'</div>'+body+merged+'</div>';
 }
 function flowInfoBodyHTML(r){
@@ -712,6 +748,8 @@ function options23(values){return [...new Set(values.map(optionKey23).filter(Boo
 
 function bindInfoSection(r){
   const k = r.k;
+  const cp = document.getElementById('copyDispatch146');
+  if(cp) cp.onclick = ()=> copyText146(buildDispatchText146(r), '已复制派单信息');
   const e = document.getElementById('fxEdit');
   if(e) e.onclick = ()=>{
     if(rc412Draft||flowEditKey){toast('请先保存或取消当前编辑');return;}
@@ -870,10 +908,14 @@ function closeDrawer(force){
     return;
   }
   infoEditKey = null; infoDirty = false;
-  const temporary=rc45Temporary;rc44Park();
+  const temporary=rc45Temporary, wasSheet=rc44SheetView146;
+  rc44Park();
+  if(typeof hideDrawerSheet146==='function') hideDrawerSheet146();
+  rc44SheetView146=null;
   document.getElementById('drawer').classList.remove('on');
   rc43Key=null;rc43Tab='overview';curKey=null;rc45Temporary=null;rc45Excluded=null;
   if(ui.view==='list'){if(temporary)render();else rc43Apply();}
+  else if(wasSheet){render();}
 }
 // Read the same current versions as the project overview, including screens created in dev3.
 function screenList137(r){
