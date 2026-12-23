@@ -15,6 +15,7 @@ document.addEventListener('keydown', e=>{
     return;
   }
   if(e.key === 'Escape'){
+    if(document.getElementById('verModal148')?.classList.contains('on')){ document.getElementById('verModal148').classList.remove('on'); return; }
     if(document.getElementById('dlgModal').classList.contains('on')){ dlgDone(null); return; }
     if(document.getElementById('bkModal').classList.contains('on')){ closeBackup(); return; }
     closeLB(); closeNewModal(); closeDrawer();
@@ -342,13 +343,17 @@ async function initAll(){
   const vt = document.getElementById('verTag');
   if(vt){
     vt.textContent = APP_VER;
-    vt.title = APP_VER + ' · 独立本机库（点一下复制版本号）';
-    vt.onclick = ()=>{
-      const txt = APP_VER + ' ' + APP_BUILD;
-      try{ navigator.clipboard.writeText(txt); toast('已复制：' + txt); }
-      catch(e){ toast(txt); }
-    };
+    vt.title = APP_VER + ' · 点击查看本版升级内容与下版方向';
+    vt.onclick = ()=> openChangelogModal148();
   }
+  try{
+    const seenKey = 'pm_seen_ver_148';
+    const prevVer = localStorage.getItem(seenKey);
+    if(prevVer && prevVer !== APP_VER){
+      setTimeout(()=> toast('已更新至 ' + APP_VER + '，点此看升级内容', { label:'查看', fn:()=> openChangelogModal148() }), 900);
+    }
+    localStorage.setItem(seenKey, APP_VER);
+  }catch(e){}
   /* 发布域登录回调必须挡在一切同步逻辑之前：code 是一次性的，被别处消费就白扫了 */
   /* RC4.7 只在明确开启自动同步并已对齐后恢复连接。 */
   const statusButton=document.getElementById('btnSync');
@@ -356,6 +361,30 @@ async function initAll(){
   paintSyncDot();
   Promise.resolve(start103()).finally(()=>{boot103=false;try{paint103();renderSync()}catch{}});
   
+}
+function openChangelogModal148(){
+  let m = document.getElementById('verModal148');
+  if(!m){
+    m = document.createElement('div');
+    m.id = 'verModal148'; m.className = 'modal verModal148';
+    const logs = typeof APP_CHANGELOG_148 !== 'undefined' ? APP_CHANGELOG_148 : [];
+    const nextPlan = typeof NEXT_VERSION_PLAN_148 !== 'undefined' ? NEXT_VERSION_PLAN_148 : '';
+    m.innerHTML = '<div class="mbox" style="width:min(540px,94vw)">' +
+      '<div class="mh"><h3>版本更新说明 · ' + esc(APP_VER) + '</h3><button type="button" class="x" data-vm148-close>×</button></div>' +
+      '<div class="mbody vmBody148">' +
+        logs.map((g, i) => '<section class="vmVer148' + (i === 0 ? ' cur' : '') + '"><div class="vmHead148"><b>' + esc(g.ver) + '</b><span>' + esc(g.title) + '</span>' + (i === 0 ? '<em>当前</em>' : '') + '</div><ul>' + g.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>').join('') +
+        (nextPlan ? '<div class="vmNext148"><b>下个版本方向</b><p>' + esc(nextPlan) + '</p></div>' : '') +
+      '</div>' +
+      '<div class="mfoot"><button type="button" class="btn" id="vmCopy148">复制版本号</button><button type="button" class="btn primary" data-vm148-close>知道了</button></div>' +
+    '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', ev => {
+      if(ev.target === m || ev.target.closest('[data-vm148-close]')) m.classList.remove('on');
+    });
+    const cp = m.querySelector('#vmCopy148');
+    if(cp) cp.onclick = () => copyText146(APP_VER + ' ' + APP_BUILD, '已复制：' + APP_VER + ' ' + APP_BUILD);
+  }
+  m.classList.add('on');
 }
 window.addEventListener('beforeunload',e=>{if(lgEdit||liteDrawerDraft()||liteProgressDrafts.size){e.preventDefault();e.returnValue='';}});
 const can130=true;
