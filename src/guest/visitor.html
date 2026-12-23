@@ -4109,6 +4109,35 @@ body .main:has(#kpis:not([style*="display: none"])) .toolbar.expanded109+#hist13
 @media(max-width:900px){.wbActionDeck148{grid-template-columns:1fr}}
 .boardDoneToggle149{width:100%;margin-top:8px;padding:7px 10px;border:1px dashed #c5d4e6;border-radius:8px;background:#f7faff;color:#2b5384;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
 .boardDoneToggle149:hover{background:#eaf2fd;border-color:#8fb0d9}
+.rp149Box{margin:8px 0 4px;padding:8px 10px;border-radius:8px;border:1px solid #d5e2f2;background:#f7faff}
+.rp149Box.warn{border-color:#f5c26b;background:#fffaf0}
+.rp149Box.ok{border-color:#93d6b0;background:#f2fbf6}
+.rp149Box.done{border-color:#dbe4ee;background:#f8fafc}
+.rp149Bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rp149Info{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1 1 200px}
+.rp149St{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.rp149St.open{background:#e7f0fd;color:#1d4e89}
+.rp149St.warn{background:#fef3c7;color:#92400e}
+.rp149St.ok{background:#dcfce7;color:#166534}
+.rp149St.done{background:#e2e8f0;color:#475569}
+.rp149Dir{font-size:11.5px;color:#50657d;background:#fff;border:1px solid #d8e2ee;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.rp149Sum{font-size:12.5px;font-weight:600;color:#18304c;word-break:break-word}
+.rp149Anoms{display:flex;flex-direction:column;gap:3px;margin-top:6px;padding-top:6px;border-top:1px dashed #e6cfa3}
+.rp149Anom{font-size:12px;color:#9a3412;line-height:1.45;word-break:break-word}
+.rp149Timeline{margin-top:6px;padding-top:6px;border-top:1px solid #e3ecf5;font-size:12px}
+.rp149Timeline summary{cursor:pointer;color:#35567c;font-weight:600;padding:2px 0}
+.rp149EvList{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.rp149Ev{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 7px;border-radius:6px;background:#fff;border:1px solid #e4ecf4}
+.rp149Ev.reversed{opacity:.62;background:#f8fafc}
+.rp149Ev.reversed .rp149EvMain{text-decoration:line-through}
+.rp149EvTag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.rp149EvTag.qualified,.rp149EvTag.waived{background:#dcfce7;color:#166534}
+.rp149EvTag.in_transit,.rp149EvTag.received_pending{background:#e0f2fe;color:#075985}
+.rp149EvTag.defective{background:#fee2e2;color:#991b1b}
+.rp149EvMain{flex:1 1 160px;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#223854;word-break:break-word}
+.rp149EvMain time{font-size:11.5px;color:#64748b;font-variant-numeric:tabular-nums}
+.rp149EvMain em{font-style:normal;color:#5a6e85}
+.rp149EvRevTag{font-size:11px;color:#64748b;padding:2px 6px;border-radius:4px;background:#e2e8f0}
 </style></head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 
@@ -5680,29 +5709,116 @@ function liteWbProjectHTML(x,today){
  const device=detail27(x,today,liteWbScope);
  return '<div class="liteWbProject"><div class="liteWbProjectMain" data-open="'+esc(r.idx)+'" role="button" tabindex="0" aria-label="打开项目 '+esc(r.proj)+'"><div class="liteWbHead"><b>'+(r.pin?'<i class="liteWbPin" title="已置顶">顶</i>':'')+mark+esc(r.proj)+repair+'</b><span>'+esc(r.stage)+'</span></div><div class="liteWbProgress" data-recent="'+esc(r.idx)+'">'+esc(lastDayText(r)||'暂无进展')+'</div><div class="liteWbMeta"><span>'+esc(meta)+'</span>'+(tag?'<span class="'+(pe<today?'liteWbLate':pe===today?'liteWbToday':'')+'">'+esc(tag)+'</span>':'')+risk+'</div></div>'+device+(hint?'<div class="r20hint'+(x.openFix.length?' fix':'')+'">'+esc(hint)+'</div>':'')+'</div>';
 }
-function unclosedRepairs148(rows){
-  const list=Array.isArray(rows)?rows:(typeof lgMerge==='function'?lgMerge('devices'):[]);
-  const shipOutByProj=new Map();
-  for(const d of list){
-    const g=typeof lgKindGroup==='function'?lgKindGroup(d.kind):'';
-    if(d.kind==='维修出货'||g==='fix'){const pKey=(d.projectKey||d.proj||'').trim();if(pKey&&d.date){const prev=shipOutByProj.get(pKey)||'';if(d.date>prev)shipOutByProj.set(pKey,d.date);}}
-  }
-  const lackRe=/缺件|漏发|待补发|未返回|未寄回/,out=[];
-  for(const d of list){
-    if(d._done)continue;
-    const g=typeof lgKindGroup==='function'?lgKindGroup(d.kind):'';
-    const isRet=d.kind==='返修收货'||d.kind==='返修'||g==='ret';
-    const hasLack=lackRe.test([d.note,d.reason,d.result,d.nextAction].filter(Boolean).join(' '));
-    if(!isRet&&!hasLack)continue;
-    if(isRet&&String(d.returnWaybill||'').trim())continue;
-    const pKey=(d.projectKey||d.proj||'').trim(),outDate=pKey?shipOutByProj.get(pKey):'';
-    if(isRet&&!hasLack&&outDate&&d.date&&outDate>=d.date)continue;
-    const days=d.date&&typeof daysBetween==='function'?Math.max(0,daysBetween(d.date,todayStr())):null;
-    out.push({d,isRet,hasLack,days});
-  }
-  out.sort((a,b)=>(b.days??-1)-(a.days??-1));
-  return out;
+function parseQtyUnit149(raw){
+  const s = String(raw ?? '').normalize('NFKC').trim();
+  if(!s) return { num: null, unit: '', raw: '' };
+  const m = s.match(/^(\d+(?:\.\d+)?)\s*([\u4e00-\u9fffA-Za-z]+)?$/);
+  if(!m) return { num: null, unit: '', raw: s };
+  const num = Number(m[1]);
+  if(!Number.isFinite(num) || num < 0) return { num: null, unit: '', raw: s };
+  return { num, unit: (m[2] || '').trim(), raw: s };
 }
+function analyzeLackText149(text){
+  const s = String(text || '').normalize('NFKC').trim();
+  if(!s) return { hasLack: false, contradiction: false };
+  const negRe = /(?:无|不|未发现|没有|不存在|已补齐|已补发完毕|已全部补齐)\s*(?:缺件|漏发|待补发|未返回|未寄回)/g;
+  const hasNeg = negRe.test(s);
+  const stripped = s.replace(negRe, ' ');
+  const posRe = /缺件|漏发|待补发|未返回|未寄回|仍缺|尚缺|少发/;
+  const hasPos = posRe.test(stripped);
+  return { hasLack: hasPos, contradiction: hasNeg && hasPos };
+}
+function parseRepairEvents149(raw){
+  if(!raw) return [];
+  if(Array.isArray(raw)) return raw.filter(e => e && typeof e === 'object');
+  try{ const a = JSON.parse(String(raw)); return Array.isArray(a) ? a.filter(e => e && typeof e === 'object') : []; }catch(e){ return []; }
+}
+function parseRepairLines149(d){
+  let rawItems = [];
+  if(d.rc412Items){ try{ const parsed = JSON.parse(d.rc412Items); if(Array.isArray(parsed) && parsed.length) rawItems = parsed; }catch(e){} }
+  if(!rawItems.length) rawItems = [{ name: String(d.model || ''), qty: String(d.qty || '') }];
+  return rawItems.map((it, idx) => {
+    const lineId = String(it.lineId || ('legacy:' + d.id + ':' + idx));
+    const parsed = parseQtyUnit149(it.qty);
+    return { lineId, name: String(it.name || '').trim() || '未命名设备', rawQty: String(it.qty || '').trim(), expectedQty: parsed.num, unit: String(it.unit || parsed.unit || '').trim() };
+  });
+}
+function computeRepairBalances149(rows, today){
+  const list = Array.isArray(rows) ? rows : (typeof lgMerge === 'function' ? lgMerge('devices') : []);
+  const nowDay = today || (typeof todayStr === 'function' ? todayStr() : '');
+  const items = [], byId = new Map();
+  for(const d of list){
+    const g = typeof lgKindGroup === 'function' ? lgKindGroup(d.kind) : '';
+    const isRet = d.kind === '返修收货' || d.kind === '返修' || g === 'ret';
+    const lack = analyzeLackText149([d.note, d.reason, d.result, d.nextAction].filter(Boolean).join(' '));
+    const rawEvents = parseRepairEvents149(d.rp149Events);
+    if(!isRet && !lack.hasLack && !rawEvents.length) continue;
+    const direction = d.rp149Dir === 'client_to_us' || d.rp149Dir === 'us_to_vendor' ? d.rp149Dir : '';
+    const directionLabel = direction === 'client_to_us' ? '客户送修（我方交还）' : direction === 'us_to_vendor' ? '送供应商维修（供应商归还）' : '方向待核对';
+    const dedupMap = new Map();
+    for(const ev of rawEvents){ const eid = String(ev.eventId || '').trim(); if(eid && !dedupMap.has(eid)) dedupMap.set(eid, ev); }
+    const events = [...dedupMap.values()];
+    const reversedIds = new Set();
+    for(const ev of events){ if(ev.type === 'reversal' && ev.reversesId) reversedIds.add(String(ev.reversesId)); }
+    const baseLines = parseRepairLines149(d), lineMap = new Map();
+    const lines = baseLines.map(l => {
+      const obj = { lineId: l.lineId, name: l.name, rawQty: l.rawQty, expectedQty: l.expectedQty, unit: l.unit, qualifiedQty: 0, waivedQty: 0, inTransitQty: 0, pendingCheckQty: 0, defectiveQty: 0, remainingQty: l.expectedQty, anomalies: [], events: [] };
+      lineMap.set(l.lineId, obj); return obj;
+    });
+    const anomalies = [];
+    if(isRet && !direction) anomalies.push('物流方向未明确（客户送修 / 送供应商），请核对');
+    if(lack.contradiction) anomalies.push('备注同时含否定与缺件描述，请人工核对');
+    for(const ev of events){
+      const isRev = reversedIds.has(String(ev.eventId));
+      if(ev.type === 'reversal') continue;
+      const targetLine = lineMap.get(String(ev.lineId || '')) || (lines.length === 1 ? lines[0] : null);
+      if(!targetLine){ if(!isRev) anomalies.push('事件 ' + ev.eventId + ' 未匹配到设备行'); continue; }
+      targetLine.events.push(Object.assign({}, ev, { reversed: isRev }));
+      if(isRev) continue;
+      const evQty = Number(ev.qty), evUnit = String(ev.unit || '').trim();
+      if(!Number.isFinite(evQty) || evQty <= 0){ targetLine.anomalies.push('回件数量无效'); continue; }
+      if(targetLine.unit && evUnit && targetLine.unit !== evUnit){ targetLine.anomalies.push('单位不匹配（原 ' + targetLine.unit + ' vs 回件 ' + evUnit + '）'); continue; }
+      if(ev.type === 'in_transit') targetLine.inTransitQty += evQty;
+      else if(ev.type === 'received_pending') targetLine.pendingCheckQty += evQty;
+      else if(ev.type === 'defective') targetLine.defectiveQty += evQty;
+      else if(ev.type === 'qualified') targetLine.qualifiedQty += evQty;
+      else if(ev.type === 'waived') targetLine.waivedQty += evQty;
+    }
+    for(const l of lines){
+      if(l.expectedQty === null){ l.remainingQty = null; if(isRet) l.anomalies.push('原送修数量未明确（' + (l.rawQty || '空') + '）'); }
+      else{ l.remainingQty = +(l.expectedQty - l.qualifiedQty - l.waivedQty).toFixed(4); if(l.remainingQty < 0) l.anomalies.push('超额冲抵（超出 ' + Math.abs(l.remainingQty) + (l.unit || '') + '），请核对重复或并发回件'); }
+      if(l.defectiveQty > 0) l.anomalies.push('检测异常 ' + l.defectiveQty + (l.unit || '') + ' 待重修/换新');
+      for(const a of l.anomalies) anomalies.push(l.name + '：' + a);
+    }
+    const hasRemaining = lines.some(l => l.remainingQty !== null && l.remainingQty > 0), hasDefective = lines.some(l => l.defectiveQty > 0), allZero = lines.length > 0 && lines.every(l => l.remainingQty === 0);
+    let status = 'open';
+    if(d._done) status = (anomalies.length || hasRemaining || hasDefective || lack.hasLack) ? 'review' : 'closed';
+    else if(anomalies.length) status = 'review';
+    else if(isRet && allZero && !hasDefective && !lack.hasLack) status = 'pending_close';
+    else if(hasRemaining || hasDefective || lack.hasLack) status = 'open';
+    else status = 'closed';
+    const parts = lines.map(l => {
+      const u = l.unit || '';
+      if(l.expectedQty === null) return l.name + ' 数量待核对';
+      const doneN = +(l.qualifiedQty + l.waivedQty).toFixed(4), segs = [];
+      if(lines.length > 1) segs.push(l.name);
+      segs.push('已回 ' + doneN + '/' + l.expectedQty + u);
+      if(l.remainingQty > 0) segs.push('尚缺 ' + l.remainingQty + u);
+      else if(l.remainingQty < 0) segs.push('超额 ' + Math.abs(l.remainingQty) + u);
+      if(l.inTransitQty > 0) segs.push('在途 ' + l.inTransitQty + u);
+      if(l.pendingCheckQty > 0) segs.push('待检 ' + l.pendingCheckQty + u);
+      if(l.defectiveQty > 0) segs.push('异常 ' + l.defectiveQty + u);
+      return segs.join(' · ');
+    });
+    if(lack.hasLack && !isRet) parts.push('备注含缺件/待补发');
+    const days = d.date && nowDay && typeof daysBetween === 'function' ? Math.max(0, daysBetween(d.date, nowDay)) : null;
+    const rec = { id: String(d.id), d, isRet, hasLack: lack.hasLack, direction, directionLabel, status, lines, events, reversedIds, anomalies, summaryText: parts.join('；'), days };
+    items.push(rec); byId.set(rec.id, rec);
+  }
+  const openItems = items.filter(x => x.status !== 'closed').sort((a, b) => (b.days ?? -1) - (a.days ?? -1));
+  return { items, openItems, openCount: openItems.length, anomalyCount: items.filter(x => x.anomalies.length > 0).length, byId };
+}
+function unclosedRepairs148(rows){ return computeRepairBalances149(rows).openItems; }
 function wbFollowAndRepairHTML148(today){
   const follows=[];
   for(const r of DATA){if(isClosed(r))continue;const fd=r.meta&&r.meta.followDate;if(!fd)continue;const diff=daysBetween(today,fd);if(diff<=7)follows.push({r,fd,diff});}
@@ -5713,12 +5829,14 @@ function wbFollowAndRepairHTML148(today){
   return '<div class="wbActionDeck148" id="wbFollow148"><div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>约定跟进</h3><span class="wbSub">'+(dueCount?('今日/逾期 '+dueCount+' 项 · '):'')+'近 7 天共 '+follows.length+' 项</span></div><div class="wbActList148">'+followRows+'</div></div><div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>售后返修未闭环</h3><span class="wbSub">'+(repairs.length?(repairs.length+' 笔待寄回 / 缺件'):'全部已闭环')+'</span></div><div class="wbActList148">'+repairRows+'</div></div></div>';
 }
 function wbWorkbenchHTML(){
- const today=todayStr(), model=liteWbModel(DATA,lgMerge('devices'),today), {counts,scopes,unlinked}=model;
+ const today=todayStr(), devRows=lgMerge('devices'), model=liteWbModel(DATA,devRows,today), {counts,scopes,unlinked}=model;
  const open=model.rows.filter(scopes[liteWbScope]||scopes.all), visible=liteWbAllProjects?open:open.slice(0,6);
  const rows=visible.map(x=>liteWbProjectHTML(x,today)).join('');
  const filters='<div class="liteWbFilters" aria-label="项目跟进筛选">'+scopes27.map(([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
  const unlinkedHTML=unlinked.length?'<div class="wbCard liteWbUnlinked"><div class="wbCardH"><h3>独立设备跟进</h3><span class="wbSub">'+unlinked.length+' 条到期 · 未确认项目关联</span></div><div class="wbTodo">'+unlinked.map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.model||d.kind)+'</span><span class="wbTdS">'+esc((liteLink(d).state==='candidate'?'待确认关联 · ':'')+(d.nextAction||liteLatestText(d)||'跟进'))+'</span><span class="wbTdD '+(d.nextDate<today?'over':'today')+'">'+esc(d.nextDate)+'</span></button>').join('')+'</div></div>':'';
- return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<div class="hint27">'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</div><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
+ const rpBal=typeof computeRepairBalances149==='function'?computeRepairBalances149(devRows,today):{openItems:[],openCount:0,anomalyCount:0};
+ const repairBalHTML=rpBal.openCount?'<div class="wbCard rp149WbCard" id="wbRepair149"><div class="wbCardH"><h3>返修未清余额</h3><span class="wbSub">'+rpBal.openCount+' 笔未清'+(rpBal.anomalyCount?' · '+rpBal.anomalyCount+' 笔待核对':'')+'</span></div><div class="wbTodo">'+rpBal.openItems.slice(0,6).map(x=>'<button type="button" class="wbTd" data-lite-device="'+esc(x.id)+'"><span class="wbTdN">'+esc(x.d.proj||x.d.party||'返修单')+'</span><span class="wbTdS">'+esc(x.summaryText)+'</span><span class="wbTdD '+(x.anomalies.length?'over':'today')+'">'+esc(x.status==='pending_close'?'待结案':x.anomalies.length?'待核对':(x.days!==null?x.days+'天':'未清'))+'</span></button>').join('')+'</div></div>':'';
+ return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<div class="hint27">'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</div><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+repairBalHTML+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
 }
 
 /* 待办：未完结项目按「计划完成」远近排，逾期置顶。只读 meta.planEnd，不改数据结构 */
@@ -6763,7 +6881,21 @@ function rc414TicketItemTraceHTML(d,item,index,trace){
   const spec=rc414ConfigRefSpec(s),date=Number(ref.ts)>0?new Date(ref.ts).toLocaleString():'版本时间未记录';
   return '<details class="rc414TicketRef"><summary>配置引用 · '+esc(date)+' · 查看快照</summary><div>'+esc(spec||s.type||'设备配置')+'</div><small title="'+esc(ref.versionId)+'">版本 ID · '+esc(ref.versionId)+'</small><em class="'+(x?.chainState==='mismatch'?'warn':'')+'">'+esc(status)+'</em></details>';
 }
-function rc412TicketHTML(d,expanded,editing){const link=liteLink(d),id=esc(d.id),hint=link.state==='candidate'?'待确认关联':link.state==='ambiguous'?'重名待核对':link.state==='missing'?'关联不可见':'';if(editing)return '<article class="rc412Ticket rc414Ticket rc415Ticket expanded rc415Editing" data-rc414-id="'+id+'">'+rc414Form(Object.assign({},d,lgEdit.draft||{}),false)+'</article>';const click=(k,label,v)=>'<button type="button" class="rc415Value" data-lgedit="'+id+'" data-rc415-focus="'+k+'" aria-label="编辑'+label+'">'+esc(v||'—')+'</button>';const fact=(k,label,v)=>{const txt=String(v||'').trim();return txt?'<div class="rc415Fact"><span>'+label+'</span><div class="rc415ValRow146">'+click(k,label,txt)+'</div></div>':'';};const items=rc414Items(d),trace=link.state==='linked'?rc414ConfigRefsFor(link.project):null,historical=liteHistory(d).filter(e=>e.bill&&e.bill!==d.waybill&&e.bill!==d.returnWaybill||e.qty&&e.qty!==d.qty).map(e=>[e.date,e.bill?'物流 '+e.bill:'',e.qty?'数量 '+e.qty:''].filter(Boolean).join(' · '));const hintTxt=[rc420State(d).label,rc420State(d).follow?'跟进 '+d.nextDate:''].filter(Boolean).join(' · ');const logiHTML=fact('rc412Carrier','快递',d.rc412Carrier)+fact('waybill','单号',d.waybill)+fact('returnWaybill','寄回',d.returnWaybill);const partyHTML=fact('party','往来方',d.party)+fact('addr','地址',d.addr);const noteHTML=String(d.note||'').trim()?fact('note','备注',d.note):'';const metaSections=(logiHTML?'<section class="rc415Section rc415Meta146">'+logiHTML+'</section>':'')+(partyHTML?'<section class="rc415Section rc415Meta146">'+partyHTML+'</section>':'');return '<article class="rc412Ticket rc414Ticket rc415Ticket lgCompact146 expanded'+(expanded?' target26':'')+'" data-rc414-id="'+id+'" data-rc415-kind="'+esc(d.kind)+'"><div class="rc415Header"><div class="rc415Date">'+click('date','日期',d.date||'日期未填')+'</div><button type="button" class="rc415Type" data-lgedit="'+id+'" data-rc415-focus="kind">'+lgTag(d.kind)+'</button><div class="rc415Project">'+click('proj','项目',rc412TicketName(d))+(hint?'<small>'+esc(hint)+'</small>':'')+(d._pin?'<span class="pinTag">置顶</span>':'')+'</div>'+(hintTxt?'<span class="r20hint r20Inline146">'+esc(hintTxt)+'</span>':'')+'<button type="button" class="btn sm rc415EditBtn" data-lgedit="'+id+'" aria-label="编辑记录">✎ 编辑</button></div><div class="rc415Grid'+(metaSections?'':' singleCol146')+'"><section class="rc415Section rc415Items146"><div class="rc414Items">'+items.map((i,n)=>'<div class="rc414Item"><button type="button" class="rc415Device" data-lgedit="'+id+'" data-rc415-focus="name:'+n+'">'+esc(i.name||'设备未填写')+(i.rc412Ref?'<small class="rc415RefBadge"> · 引用配置</small>':'')+'</button><button type="button" class="rc415Qty" data-lgedit="'+id+'" data-rc415-focus="qty:'+n+'"><b>'+esc(i.qty||'—')+'</b></button>'+rc414TicketItemTraceHTML(d,i,n,trace)+'</div>').join('')+'</div></section>'+metaSections+'</div><div class="rc415Bottom'+(noteHTML?'':' noNote146')+'">'+noteHTML+'<footer class="rc415Actions">'+(link.state==='linked'?'<button type="button" class="btn sm ghost" data-lgopen="'+esc(link.project.idx)+'">关联项目 ↗</button>':'<button type="button" class="btn sm ghost" data-lgedit="'+id+'" data-rc415-focus="association">关联项目</button>')+'<button type="button" class="btn sm" data-rc414-repeat="'+id+'">再记一笔</button><button type="button" class="btn sm ghost" data-lgpin="'+id+'">'+(d._pin?'取消置顶':'置顶')+'</button><button type="button" class="btn sm ghost rc415Delete" data-lgdelete="'+id+'">删除</button></footer></div>'+(historical.length?'<details class="rc414Archive"><summary>历史物流及数量补充</summary>'+esc(historical.join('\n'))+'</details>':'')+(lgVoucherList(d.id).length?lgVoucherSectionHTML(d.id):'')+'</article>';}
+function rp149VisitorEventLabel(t){return ({qualified:'检测合格',in_transit:'已寄回在途',received_pending:'已签收待检',defective:'检测异常',waived:'免归还核销',reversal:'已撤销'})[t]||t||'回件';}
+function rp149VisitorBalanceHTML(d,bal){
+  if(!bal)return '';
+  const stMap={open:['未清','open'],pending_close:['待确认结案','ok'],review:['待核对','warn'],closed:['已结案','done']};
+  const [stLabel,stCls]=stMap[bal.status]||['未清','open'];
+  const nonRev=bal.events.filter(e=>e.type!=='reversal').slice().reverse();
+  const lineNameById=new Map(bal.lines.map(l=>[l.lineId,l.name]));
+  const tlHTML=nonRev.length?'<details class="rp149Timeline"'+(bal.status!=='closed'?' open':'')+'><summary>回件批次（'+nonRev.length+' 笔 · 只读）</summary><ol class="rp149EvList">'+nonRev.map(ev=>{
+    const isRev=bal.reversedIds.has(String(ev.eventId)),ln=lineNameById.get(String(ev.lineId||''))||(bal.lines[0]?.name||'设备');
+    return '<li class="rp149Ev'+(isRev?' reversed':'')+'"><span class="rp149EvTag '+esc(ev.type)+'">'+esc(rp149VisitorEventLabel(ev.type))+'</span><span class="rp149EvMain"><b>'+esc(ln)+' × '+esc(String(ev.qty??''))+esc(ev.unit||'')+'</b>'+(ev.occurredAt?' <time>'+esc(ev.occurredAt)+'</time>':'')+(ev.waybill?' <span>单号 '+esc(ev.waybill)+'</span>':'')+(ev.note?' <em>'+esc(ev.note)+'</em>':'')+'</span>'+(isRev?'<span class="rp149EvRevTag">已撤销</span>':'')+'</li>';
+  }).join('')+'</ol></details>':'';
+  const anomHTML=bal.anomalies.length?'<div class="rp149Anoms">'+bal.anomalies.map(a=>'<span class="rp149Anom">⚠ '+esc(a)+'</span>').join('')+'</div>':'';
+  return '<div class="rp149Box '+stCls+'" data-rp149-box="'+esc(d.id)+'"><div class="rp149Bar"><div class="rp149Info"><span class="rp149St '+stCls+'">'+esc(stLabel)+'</span><span class="rp149Dir">'+esc(bal.directionLabel)+'</span><span class="rp149Sum">'+esc(bal.summaryText)+'</span></div></div>'+anomHTML+tlHTML+'</div>';
+}
+function rc412TicketHTML(d,expanded,editing){const link=liteLink(d),id=esc(d.id),hint=link.state==='candidate'?'待确认关联':link.state==='ambiguous'?'重名待核对':link.state==='missing'?'关联不可见':'';if(editing)return '<article class="rc412Ticket rc414Ticket rc415Ticket expanded rc415Editing" data-rc414-id="'+id+'">'+rc414Form(Object.assign({},d,lgEdit.draft||{}),false)+'</article>';const click=(k,label,v)=>'<button type="button" class="rc415Value" data-lgedit="'+id+'" data-rc415-focus="'+k+'" aria-label="编辑'+label+'">'+esc(v||'—')+'</button>';const fact=(k,label,v)=>{const txt=String(v||'').trim();return txt?'<div class="rc415Fact"><span>'+label+'</span><div class="rc415ValRow146">'+click(k,label,txt)+'</div></div>':'';};const items=rc414Items(d),trace=link.state==='linked'?rc414ConfigRefsFor(link.project):null,historical=liteHistory(d).filter(e=>e.bill&&e.bill!==d.waybill&&e.bill!==d.returnWaybill||e.qty&&e.qty!==d.qty).map(e=>[e.date,e.bill?'物流 '+e.bill:'',e.qty?'数量 '+e.qty:''].filter(Boolean).join(' · '));const hintTxt=[rc420State(d).label,rc420State(d).follow?'跟进 '+d.nextDate:''].filter(Boolean).join(' · ');const logiHTML=fact('rc412Carrier','快递',d.rc412Carrier)+fact('waybill','单号',d.waybill)+fact('returnWaybill','寄回',d.returnWaybill);const partyHTML=fact('party','往来方',d.party)+fact('addr','地址',d.addr);const noteHTML=String(d.note||'').trim()?fact('note','备注',d.note):'';const metaSections=(logiHTML?'<section class="rc415Section rc415Meta146">'+logiHTML+'</section>':'')+(partyHTML?'<section class="rc415Section rc415Meta146">'+partyHTML+'</section>':'');const bal149=typeof computeRepairBalances149==='function'?computeRepairBalances149([d]).byId.get(String(d.id)):null;return '<article class="rc412Ticket rc414Ticket rc415Ticket lgCompact146 expanded'+(expanded?' target26':'')+'" data-rc414-id="'+id+'" data-rc415-kind="'+esc(d.kind)+'"><div class="rc415Header"><div class="rc415Date">'+click('date','日期',d.date||'日期未填')+'</div><button type="button" class="rc415Type" data-lgedit="'+id+'" data-rc415-focus="kind">'+lgTag(d.kind)+'</button><div class="rc415Project">'+click('proj','项目',rc412TicketName(d))+(hint?'<small>'+esc(hint)+'</small>':'')+(d._pin?'<span class="pinTag">置顶</span>':'')+'</div>'+(hintTxt?'<span class="r20hint r20Inline146">'+esc(hintTxt)+'</span>':'')+'<button type="button" class="btn sm rc415EditBtn" data-lgedit="'+id+'" aria-label="编辑记录">✎ 编辑</button></div><div class="rc415Grid'+(metaSections?'':' singleCol146')+'"><section class="rc415Section rc415Items146"><div class="rc414Items">'+items.map((i,n)=>'<div class="rc414Item"><button type="button" class="rc415Device" data-lgedit="'+id+'" data-rc415-focus="name:'+n+'">'+esc(i.name||'设备未填写')+(i.rc412Ref?'<small class="rc415RefBadge"> · 引用配置</small>':'')+'</button><button type="button" class="rc415Qty" data-lgedit="'+id+'" data-rc415-focus="qty:'+n+'"><b>'+esc(i.qty||'—')+'</b></button>'+rc414TicketItemTraceHTML(d,i,n,trace)+'</div>').join('')+'</div></section>'+metaSections+'</div>'+rp149VisitorBalanceHTML(d,bal149)+'<div class="rc415Bottom'+(noteHTML?'':' noNote146')+'">'+noteHTML+'<footer class="rc415Actions">'+(link.state==='linked'?'<button type="button" class="btn sm ghost" data-lgopen="'+esc(link.project.idx)+'">关联项目 ↗</button>':'<button type="button" class="btn sm ghost" data-lgedit="'+id+'" data-rc415-focus="association">关联项目</button>')+'<button type="button" class="btn sm" data-rc414-repeat="'+id+'">再记一笔</button><button type="button" class="btn sm ghost" data-lgpin="'+id+'">'+(d._pin?'取消置顶':'置顶')+'</button><button type="button" class="btn sm ghost rc415Delete" data-lgdelete="'+id+'">删除</button></footer></div>'+(historical.length?'<details class="rc414Archive"><summary>历史物流及数量补充</summary>'+esc(historical.join('\n'))+'</details>':'')+(lgVoucherList(d.id).length?lgVoucherSectionHTML(d.id):'')+'</article>';}
 
 function rc411LedgerOpen(id,toggle=true){if(lgEdit){toast('请先保存或取消当前台账编辑');return false;}id=String(id);const already=lgOpen.has(id);lgOpen.clear();if(!toggle||!already)lgOpen.add(id);lgRenderBody();if(lgTab==='devices')requestAnimationFrame(()=>Array.from(document.querySelectorAll('[data-rc414-id]')).find(el=>el.dataset.rc414Id===id)?.scrollIntoView({block:'center'}));return true;}
 function rc411LedgerBind(root){root.querySelectorAll('[data-lgexpand]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.lgexpand;if(rc411LedgerOpen(id)){Array.from(root.querySelectorAll('.rc411LgToggle')).find(x=>x.dataset.lgexpand===id)?.focus({preventScroll:true});}});root.querySelectorAll('[data-lgrow]').forEach(row=>row.onclick=e=>{if(e.target.closest('button,a,input,select,textarea,label'))return;if(globalThis.getSelection?.()?.toString())return;rc411LedgerOpen(row.dataset.lgrow);});root.querySelectorAll('[data-lgdelete]').forEach(b=>b.onclick=async e=>{e.stopPropagation();if(lgEdit)return;const tab=lgTab,id=b.dataset.lgdelete;if(!await uiConfirm('确认删除此条台账记录？关联视图将同步更新。',{title:'删除台账记录',okText:'确认删除',danger:true}))return;if(lgEdit||lgTab!==tab||!lgMerge(tab).some(d=>String(d.id)===id))return;lgDeleteRow(tab,id);});}
