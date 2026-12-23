@@ -89,7 +89,9 @@ function setSaveState(ok, txt){
   if(!el) return;
   const t = new Date();
   const hh = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
-  el.textContent = txt || (ok? ('已保存 '+hh) : '未保存：本地存储不可用');
+  const shortTxt = txt || (ok? ('已保存 ' + hh) : '未保存');
+  el.textContent = shortTxt;
+  el.title = ok ? (shortTxt + ' · 改动自动保存') : '未保存：本地存储不可用';
   el.className = 'saveState' + (ok? '' : ' bad');
 }
 function rc410AssociationAudit(){const aliases=new Map(),counts={projects:DATA.length,duplicateKeys:0,linked:0,candidate:0,ambiguous:0,missing:0,unmatched:0,unlinked:0,duplicateLedgerIds:0};for(const r of DATA){for(const k of new Set([r.k,...(r.aliasKeys||[])].filter(Boolean)))aliases.set(k,(aliases.get(k)||0)+1);}counts.duplicateKeys=[...aliases.values()].filter(n=>n>1).length;const ids=new Set();for(const d of lgMerge('devices')){if(ids.has(String(d.id)))counts.duplicateLedgerIds++;ids.add(String(d.id));const state=liteLink(d).state;if(Object.hasOwn(counts,state))counts[state]++;}return counts;}

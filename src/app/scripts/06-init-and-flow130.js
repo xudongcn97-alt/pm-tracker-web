@@ -336,12 +336,13 @@ async function initAll(){
   if((window.__SEED_IMAGES||[]).length){try{const r=await l5ImportImages(window.__SEED_IMAGES);await verifyRCImages(window.__SEED_IMAGES);await reloadImgs();lite06ImageReady=true;localStorage.removeItem(LITE05_SEED_PENDING);rebuild();render();}catch(e){lite05ImageIssue='内置图片尚未全部恢复：'+e.message;toast(lite05ImageIssue);}}
 
   lite05ImageIssue=lite05ImageIssue||l6PendingIssue();
-  setSaveState(lsOK, lsOK? (l6ImageWarning()?'图片待恢复 · 请查备份':'已就绪 · 改动自动保存') : '本地存储不可用');
+  setSaveState(lsOK, lsOK? (l6ImageWarning()?'图片待恢复':'已就绪') : '存储不可用');
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const vt = document.getElementById('verTag');
   if(vt){
-    vt.textContent = APP_VER + ' · 独立本机库';
+    vt.textContent = APP_VER;
+    vt.title = APP_VER + ' · 独立本机库（点一下复制版本号）';
     vt.onclick = ()=>{
       const txt = APP_VER + ' ' + APP_BUILD;
       try{ navigator.clipboard.writeText(txt); toast('已复制：' + txt); }

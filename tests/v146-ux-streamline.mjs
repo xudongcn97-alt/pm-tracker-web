@@ -25,8 +25,8 @@ assert.ok(!html.includes('id="btnFix"'), '顶栏重复筛选按钮 #btnFix 应�
 assert.ok(!html.includes('id="btnQuick"'), '顶栏冗余 #btnQuick 应已移除');
 assert.ok(!html.includes('id="btnBackup"'), '顶栏独立 #btnBackup 应已并入云同步与备份');
 assert.ok(html.includes('sfCompact146'), '侧栏底部应使用紧凑单行样式 sfCompact146');
-assert.ok(js01.includes("const APP_VER = 'v146'"), '编辑端 APP_VER 应为 v146');
-assert.ok(visitor.includes("const APP_VER = 'v146'"), '访客端 APP_VER 应同步为 v146');
+assert.ok(/const APP_VER = 'v14[6-9]'/.test(js01), '编辑端 APP_VER 应 >= v146');
+assert.ok(/const APP_VER = 'v14[6-9]'/.test(visitor), '访客端 APP_VER 应 >= v146');
 assert.ok(visitor.includes('lgCompact146'), '访客端应同步紧凑台账样式 lgCompact146');
 
 // 2. 同步与备份合并入口 & 快捷键
