@@ -1,6 +1,6 @@
 (()=>{const m=matchMedia('(max-width:1090px)');for(const [id,label] of Object.entries({btnQuick:'定位',btnFix:'维修过',btnCsv:'导出'})){const e=document.getElementById(id),n=e&&Array.from(e.childNodes).find(x=>x.nodeType===3&&x.textContent.trim());if(!n)continue;const full=n.textContent;e.title=full.trim();const adapt=()=>n.textContent=m.matches?label:full;adapt();m.addEventListener('change',adapt)}const bar=document.querySelector('.toolbar'),toggle=document.createElement('button'),mq=matchMedia('(max-width:1090px)');
 toggle.id='more109';toggle.className='btn';toggle.type='button';bar.append(toggle);
-const items=['btnQuick','btnTrash','btnCsv'].map(id=>{const el=document.getElementById(id),anchor=document.createComment(id);el.before(anchor);return {el,anchor}});
+const items=['btnQuick','btnTrash','btnCsv'].map(id=>{const el=document.getElementById(id);if(!el)return null;const anchor=document.createComment(id);el.before(anchor);return {el,anchor}}).filter(Boolean);
 function show109(on){bar.classList.toggle('expanded109',on);toggle.textContent=on?'收起 −':'更多 ＋';toggle.setAttribute('aria-expanded',String(on))}
 toggle.onclick=()=>show109(!bar.classList.contains('expanded109'));
 function adapt109(){

@@ -2,63 +2,76 @@
 document.getElementById('dClose').onclick = ()=>closeDrawer();
 
 document.addEventListener('keydown', e=>{
+  if((e.ctrlKey || e.metaKey) && String(e.key||'').toLowerCase() === 'k'){
+    e.preventDefault();
+    if(ui.view === 'ledger'){
+      const lq = document.getElementById('lgQ');
+      if(lq){ lq.focus(); lq.select(); }
+      return;
+    }
+    if(ui.view === 'workbench'){ ui.view = 'list'; render(); }
+    const q = document.getElementById('q');
+    if(q){ q.focus(); q.select(); }
+    return;
+  }
   if(e.key === 'Escape'){
     if(document.getElementById('dlgModal').classList.contains('on')){ dlgDone(null); return; }
     if(document.getElementById('bkModal').classList.contains('on')){ closeBackup(); return; }
     closeLB(); closeNewModal(); closeDrawer();
   }
 });
-document.getElementById('btnCsv').onclick = csv;
-document.getElementById('btnSync').onclick = openSync;
-document.getElementById('syClose').onclick = closeSync;
-document.getElementById('syncBarX').onclick = ()=>{ syncBarClosed = true; hideSyncBar(); };
-document.getElementById('btnQuick').onclick = quickAdd;
-document.getElementById('btnBackup').onclick = openBackup;
-document.getElementById('bkClose').onclick = closeBackup;
-document.getElementById('bkExport').onclick = doExportBackup;
-document.getElementById('bkStandalone').onclick = exportStandalone;
-document.getElementById('bkFlowCsv').onclick = flowRowsCSV;
-document.getElementById('bkImport').onclick = ()=>document.getElementById('restoreFile').click();
+const on146 = (id, fn) => { const el = document.getElementById(id); if(el) el.onclick = fn; };
+on146('btnCsv', csv);
+on146('btnSync', openSync);
+on146('syClose', closeSync);
+on146('syncBarX', ()=>{ syncBarClosed = true; hideSyncBar(); });
+on146('btnQuick', quickAdd);
+on146('btnBackup', openBackup);
+on146('bkClose', closeBackup);
+on146('bkExport', doExportBackup);
+on146('bkStandalone', exportStandalone);
+on146('bkFlowCsv', flowRowsCSV);
+on146('bkImport', ()=>document.getElementById('restoreFile').click());
 document.getElementById('restoreFile').onchange = e=>{
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
   if(f){closeSync();importBackup(f);}
 };
-document.getElementById('btnNew').onclick = openNewModal;
-document.getElementById('btnNewTop').onclick = openNewModal;
-document.getElementById('dmClose').onclick = closeDelModal;
-document.getElementById('dmCancel').onclick = closeDelModal;
-document.getElementById('dmOk').onclick = doDelete;
-document.getElementById('btnTrash').onclick = openTrash;
-document.getElementById('tmClose').onclick = closeTrash;
-document.getElementById('tmClose2').onclick = closeTrash;
-document.getElementById('tmEmpty').onclick = emptyTrash;
-document.getElementById('nmClose').onclick = closeNewModal;
-document.getElementById('nmCancel').onclick = closeNewModal;
-document.getElementById('nmSave').onclick = ()=> editKey? saveEdit() : saveNew();
-document.getElementById('dlgOk').onclick = dlgSubmit;
-document.getElementById('dlgCancel').onclick = ()=>dlgDone(null);
+on146('btnNew', openNewModal);
+on146('btnNewTop', openNewModal);
+on146('dmClose', closeDelModal);
+on146('dmCancel', closeDelModal);
+on146('dmOk', doDelete);
+on146('btnTrash', openTrash);
+on146('tmClose', closeTrash);
+on146('tmClose2', closeTrash);
+on146('tmEmpty', emptyTrash);
+on146('nmClose', closeNewModal);
+on146('nmCancel', closeNewModal);
+on146('nmSave', ()=> editKey? saveEdit() : saveNew());
+on146('dlgOk', dlgSubmit);
+on146('dlgCancel', ()=>dlgDone(null));
 document.getElementById('dlgInput').addEventListener('keydown', e=>{
   if(e.key === 'Enter'){ e.preventDefault(); dlgSubmit(); }
 });
-document.getElementById('lbClose').onclick = closeLB;
-document.getElementById('lbDel').onclick = ()=>{
+on146('lbClose', closeLB);
+on146('lbDel', ()=>{
   const c = lbCtx; closeLB();
   if(!c) return;
   const r = DATA.find(x=>x.k===curKey);
   if(!r){ toast('项目不存在或已被删除'); return; }
   if(c.dyn) delDynImg(r, c.dyn);
   else if(c.file) delStaticImg(r.k, c.file);
-};
+});
 document.getElementById('lb').onclick = e=>{ if(e.target.id==='lb') closeLB(); };
-document.getElementById('btnSign').onclick = ()=>{
+on146('btnSign', ()=>{
   ui.signOnly = !ui.signOnly; if(ui.signOnly){ if(isOpenProjectScope()) ui.stages=new Set(); ui.warnOnly = false; ui.repairOnly = false; }
   render();
-};
-document.getElementById('btnFix').onclick = ()=>{
+});
+on146('btnFix', ()=>{
   ui.repairOnly = !ui.repairOnly; if(ui.repairOnly){ if(isOpenProjectScope()) ui.stages=new Set(); ui.warnOnly = false; ui.signOnly = false; }
   render();
-};
+});
 /* 新建项目表单：三个拖拽区（静态节点，只绑一次） */
 function initModalDrops(){
   document.querySelectorAll('#newModal [data-dz]').forEach(z=>{
