@@ -176,7 +176,7 @@ function flowTimeline(r){
   if(meta.note) out.push({date:'', text:'备注：' + meta.note, kind:'note'});
   /* 4) 进展节点 */
   (r.entries||[]).forEach(e=>{
-    out.push({date: e.date || '', text: e.text, kind:'log', delivery135:!!e.chain130, fix: !!e.fix, local: !!e.local, ts: e.ts, nodeTag: e.nodeTag || '', voucherSigs: e.voucherSigs});
+    out.push({date: e.date || '', text: e.text, kind:'log', delivery135:!!e.chain130, fix: !!e.fix, local: !!e.local, ts: e.ts, voucherSigs:e.voucherSigs});
   });
   out.push(...rc411EventsFor(r));
   out.push(...rc414ConfigEventsFor(r));
@@ -260,17 +260,16 @@ function flowTimelineHTML(r, limit, category135=0){
         : '<b class="nod">未标日期</b><span>'+(n>1? n+' 条':'')+'</span>';
       const draw26=x=>{
         const k = KIND[x.kind] || KIND.log;
+        /* 类型标记只给「计划/备注」：普通进展逐条挂标签只是噪声。
+           标记出现时，正文里重复的「计划」「备注：」前缀去掉，避免同一行说两遍。 */
         let txt = x.text || '';
         let badge = x.delivery135?'<i class="fevK">交付与维修</i>':'';
         if(x.kind === 'plan'){ badge = '<i class="fevK">计划</i>'; if(txt.indexOf('计划') === 0) txt = txt.slice(2); }
         else if(x.kind === 'note'){ badge = '<i class="fevK">备注</i>'; if(txt.indexOf('备注：') === 0) txt = txt.slice(3); }
         else if(x.kind === 'business'){ badge = x.configRef?'<i class="fevK" title="来自已关联台账的设备配置版本引用，只读展示">配置引用</i>':'<i class="fevK" title="来自已关联业务台账，请在原台账维护">台账引用</i>'; }
-        else if(x.nodeTag){
-          const nCls = /验收完成|维修完成/.test(x.nodeTag) ? ' done' : (/报修|维修/.test(x.nodeTag) ? ' fix' : (/安装完毕/.test(x.nodeTag) ? ' wait' : ''));
-          badge += '<i class="afNodeTag139' + nCls + '">' + esc(x.nodeTag) + '</i>';
-        }
         const fix = x.fix? '<i class="pendTag fix">维修</i>' : '';
         const pend = x.pending? '<i class="pendTag">待确认</i>' : '';
+        /* 标记内联在正文前：所有行正文都从同一位置起，窄屏也不浪费一列空白 */
         const del = (x.kind === 'log'&&!x.delivery135)
           ? '<button class="fevDel" data-delog="'+curDrawerIdx+'" data-sig="'+esc(logSig(x.date, x.text))+'" title="删除这条进展">×</button>'
           : '';
@@ -280,8 +279,7 @@ function flowTimelineHTML(r, limit, category135=0){
           txt=txt.replace(/^【设备配置引用】/,'');
           if(x.configStatus!=='verified')badge+='<i class="pendTag">'+(x.configStatus==='mismatch'?'快照不符':'仅有快照')+'</i>';
         }
-        const vStrip = (typeof window.afNodeVouchersHTML === 'function') ? window.afNodeVouchersHTML(r, x) : '';
-        return '<div class="fev '+x.kind+'"><span class="fevT">'+badge+tTag+esc(txt)+fix+pend+vStrip+'</span>'+del+'</div>';
+        return '<div class="fev '+x.kind+'"><span class="fevT">'+badge+tTag+esc(txt)+fix+pend+(window.afNodeVouchersHTML?.(r,x)||'')+'</span>'+del+'</div>';
       };
       const evs=blocks26(g.items).map(b=>{
         const body=b.items.map(draw26).join('');

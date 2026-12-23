@@ -631,7 +631,27 @@ const Screen135=(()=>{
   }
  }
  }
- return Object.assign(createSheet(),{forProject:key=>createSheet({key})})
+ function readChat141(file){
+  const run=async()=>{
+   clearTimeout(idle);
+   let timer;
+   try{
+    const job=async()=>{
+     const w=await start();
+     const bitmap=await createImageBitmap(file);
+     const c=document.createElement('canvas'),scale=Math.min(2,2600/Math.max(bitmap.width,bitmap.height));
+     c.width=Math.round(bitmap.width*scale);c.height=Math.round(bitmap.height*scale);
+     const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+     ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
+     return (await w.recognize(c)).data.text.trim();
+    };
+    return await Promise.race([job(),new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('timeout')),95000))]);
+   }catch(e){stop();throw e}
+   finally{clearTimeout(timer);idle=setTimeout(stop,90000)}
+  };
+  const next=queue.then(run,run);queue=next.catch(()=>{});return next
+ }
+ return Object.assign(createSheet(),{readChat141,forProject:key=>createSheet({key})})
 })();
 
 window.Screen135=Screen135;// Live drafts reference only this project's equipment images. No images or OCR text in configuration data.

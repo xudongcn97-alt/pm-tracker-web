@@ -2906,6 +2906,83 @@ select.f:focus{border-color:var(--accent);box-shadow:var(--ring)}
 #syncProgress105 progress::-webkit-progress-value{background:linear-gradient(90deg,#255da9,#56aafa);border-radius:8px}
 #syncProgress105:not([hidden])+br{display:none}
 .sideBrand .sbLogo{width:32px;height:32px;border-radius:8px;background:transparent;box-shadow:0 2px 5px #05162740}.sbLogo img{display:block}
+.lgVoucherSec138{
+  margin-top:8px;
+  padding:10px 12px;
+  border-radius:8px;
+  background:var(--panel-2,#f8fafc);
+  border:1px dashed var(--line,#cbd5e1);
+  transition:border-color .15s,background .15s;
+}
+.lgVoucherSec138.drag{
+  border-color:var(--accent,#205bb6);
+  background:rgba(32,91,182,.06);
+}
+.lgVoucherHead138{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.lgVoucherHead138 h5{
+  margin:0;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink,#1e293b);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.lgVoucherHead138 small{font-weight:400;color:var(--muted,#64748b)}
+.lgVoucherGrid138{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.lgVoucherCard138{
+  position:relative;
+  width:72px;
+  height:72px;
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid var(--line,#cbd5e1);
+  background:var(--panel,#fff);
+  cursor:pointer;
+  flex-shrink:0;
+}
+.lgVoucherCard138 img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.lgVoucherDel138{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:20px;
+  height:20px;
+  border-radius:4px;
+  border:none;
+  background:rgba(15,23,42,.72);
+  color:#fff;
+  font-size:13px;
+  line-height:20px;
+  text-align:center;
+  cursor:pointer;
+  padding:0;
+}
+.lgVoucherDel138:hover{background:#dc2626}
+.lgVoucherEmpty138{
+  font-size:12px;
+  color:var(--muted,#94a3b8);
+}
+
+
+
+.afNodeVouchers139{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.afNodeVCard139{width:52px;height:52px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:pointer;padding:0}.afNodeVCard139 img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 <style data-page-node-id="yrKJT6ZG5bd25jv2elgmsH" data-pnid-children="1MSsf4bEhYMMCm5xvT8xV8" id="lite-design">
 .liteMoreFields{grid-column:1/-1;border:1px solid #d6dce3;border-radius:8px;padding:10px;background:#f5f8fb}.liteMoreFields summary{cursor:pointer;color:#2e5192;font-weight:600;font-size:13px}.liteFieldGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.liteFieldGrid .span2{grid-column:1/-1}.liteDueBtn.on{background:#e3eaf5!important;color:#2e5192!important;border-color:#8da8ca!important}.liteEmpty{font-size:13px;color:#657180;padding:8px 0}.lgOps .liteEdit{font-weight:600;color:#2e5192}.liteDeviceWork .wbTd{width:100%;text-align:left}.liteDeviceWork .wbTdS{overflow-wrap:anywhere}.liteDeviceWork .wbCardH{gap:8px}.liteDeviceWork .wbCardH button{white-space:normal}.liteBranchNote{margin:8px 0;padding:8px 12px;border:1px solid #d6dce3;border-radius:8px;background:#f5f8fb;color:#657180;font-size:12px}
@@ -3988,81 +4065,6 @@ body .main .topbar :is(#btnFix,#btnSign),body .main #hist136,body.focus109 #desk
 body .main:has(#kpis:not([style*="display: none"])) .toolbar.expanded109+#hist136,body:not(.focus109) .main:has(#kpis:not([style*="display: none"])) #hist136.shown{display:flex!important;gap:8px;padding:6px 12px;flex-wrap:wrap}
 #hist136 button[aria-pressed=true]{background:#244f88;color:white}
 #hist136 button{min-height:38px}
-</style><style id="v138LedgerStyle">
-/* ===== v138 独立设备台账（免密只读端同步） ===== */
-#ledger .lgWrap{gap:12px}
-#ledger #lgKpis{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;max-width:none!important;margin-bottom:4px}
-#ledger #lgKpis button.kpi{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;height:auto!important;min-height:60px!important;padding:8px 12px!important;border-radius:8px!important;text-align:left!important}
-#ledger #lgKpis button.kpi .lab{font-size:12px!important;line-height:16px!important;justify-content:flex-start!important}
-#ledger #lgKpis button.kpi .val{font-size:18px!important;line-height:24px!important;font-weight:600!important;justify-content:flex-start!important;font-variant-numeric:tabular-nums}
-#ledger #lgKpis button.kpi .sub{display:block!important;font-size:12px!important;line-height:16px!important;color:var(--muted,#64748b)!important;font-variant-numeric:tabular-nums}
-#ledger #lgKpis button.kpi.on .sub{color:inherit!important;opacity:.85}
-#ledger select#lgMonth{height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);color:var(--ink,#1e293b);font-size:13px}
-#ledger #lgThisMonth.on{background:var(--accent,#205bb6);color:#fff;border-color:var(--accent,#205bb6)}
-#ledger .lgSummary138{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 12px;margin-bottom:8px;border-radius:8px;background:var(--panel-2,#f8fafc);border:1px solid var(--line,#e2e8f0);font-size:12px;line-height:18px;color:var(--muted,#475569);font-variant-numeric:tabular-nums}
-#ledger .lgSummary138 b{color:var(--ink,#0f172a);font-weight:600}
-#ledger .lgSumParts{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-#ledger .lgSumTag{display:inline-flex;align-items:center;gap:4px}
-#ledger .lgSumTag i{width:6px;height:6px;border-radius:50%;display:inline-block}
-.lgTag.k-in{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
-.lgTag.k-out{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
-.lgTag.k-ret{background:#fffbeb;color:#b45309;border:1px solid #fde68a}
-.lgTag.k-fix{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe}
-.lgStandaloneTag138{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:var(--panel-2,#f1f5f9);color:var(--muted,#64748b);border:1px solid var(--line,#e2e8f0);font-size:11px;font-weight:500;margin-left:6px;vertical-align:middle}
-.lgCopyBill138{margin-left:6px;height:22px;padding:0 6px;border-radius:4px;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);color:var(--muted,#475569);font-size:11px;cursor:pointer;vertical-align:middle}
-.lgCopyBill138:hover{color:var(--accent,#205bb6);border-color:var(--accent,#205bb6)}
-.lgVoucherSec138{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--panel-2,#f8fafc);border:1px dashed var(--line,#cbd5e1)}
-.lgVoucherHead138{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.lgVoucherHead138 h5{margin:0;font-size:12px;font-weight:600;color:var(--ink,#1e293b);display:flex;align-items:center;gap:6px}
-.lgVoucherHead138 small{font-weight:400;color:var(--muted,#64748b)}
-.lgVoucherGrid138{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lgVoucherCard138{position:relative;width:72px;height:72px;border-radius:6px;overflow:hidden;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);cursor:pointer;flex-shrink:0}
-.lgVoucherCard138 img{width:100%;height:100%;object-fit:cover;display:block}
-.lgVoucherEmpty138{font-size:12px;color:var(--muted,#94a3b8)}
-@media (max-width:960px){#ledger #lgKpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media (max-width:600px){#ledger #lgKpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lgVoucherCard138{width:64px;height:64px}}
-@media (prefers-color-scheme:dark){
-  .lgTag.k-in{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.35)}
-  .lgTag.k-out{background:rgba(59,130,246,.16);color:#93c5fd;border-color:rgba(59,130,246,.35)}
-  .lgTag.k-ret{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.35)}
-  .lgTag.k-fix{background:rgba(139,92,246,.16);color:#c4b5fd;border-color:rgba(139,92,246,.35)}
-  .afNodeTag139.done{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.35)}
-  .afNodeTag139.fix{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.35)}
-  .afNodeTag139.wait{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.35)}
-}
-.afNodeTag139{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-right:6px;border-radius:4px;font-style:normal;font-size:11px;font-weight:600;background:rgba(32,91,182,.1);color:var(--accent,#205bb6);border:1px solid rgba(32,91,182,.22);vertical-align:middle}
-.afNodeTag139.done{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
-.afNodeTag139.fix{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
-.afNodeTag139.wait{background:#fffbeb;color:#b45309;border-color:#fde68a}
-.afNodeVouchers139{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.afNodeVCard139{width:52px;height:52px;border-radius:6px;overflow:hidden;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);cursor:pointer;padding:0}
-.afNodeVCard139 img{width:100%;height:100%;object-fit:cover;display:block}
-/* ===== v140 移动端现场体验与 4px/8px 对齐收口（免密只读端同步） ===== */
-.topbar{align-items:center;gap:8px}
-.topbar > .btn,.topbar > .syncBtn{height:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1}
-.toolbar{align-items:center;gap:8px}
-.toolbar .search,.toolbar .search input,.toolbar select.f,.toolbar > .btn,.toolbar .chips .chip,#ledger .toolbar select#lgMonth,#ledger .toolbar > .btn{height:32px;min-height:32px;box-sizing:border-box}
-.mobTabBar140{display:none}
-.mobTopBtn140{position:fixed;right:16px;bottom:24px;z-index:118;width:40px;height:40px;border-radius:999px;border:1px solid var(--line,#cbd5e1);background:rgba(255,255,255,.94);color:var(--ink,#1e293b);box-shadow:0 6px 18px rgba(15,23,42,.14);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease}
-.mobTopBtn140.on{opacity:1;pointer-events:auto;transform:translateY(0)}
-@media (max-width:820px){
-  .main{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
-  .mobTabBar140{position:fixed;left:0;right:0;bottom:0;z-index:120;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:2px;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);border-top:1px solid var(--line,#e2e8f0);box-shadow:0 -4px 16px rgba(15,23,42,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-  .mobTabBar140 button{min-height:48px;padding:4px 2px;border:none;border-radius:8px;background:transparent;color:var(--muted,#64748b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;line-height:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .mobTabBar140 button i{font-style:normal;font-size:17px;line-height:18px}
-  .mobTabBar140 button.on{color:var(--accent,#205bb6);background:rgba(32,91,182,.09);font-weight:600}
-  .mobTopBtn140{bottom:calc(68px + env(safe-area-inset-bottom,0px));right:12px;width:44px;height:44px}
-  .topbar{padding-left:48px!important;gap:6px}
-  .topbar > .btn,.topbar > .syncBtn{height:36px;min-height:36px;padding:0 10px;font-size:12px}
-  .toolbar .search,.toolbar .search input,.toolbar select.f,.toolbar > .btn,.toolbar .chips .chip,#ledger .toolbar select#lgMonth,#ledger .toolbar > .btn{height:36px;min-height:36px}
-  input[type="text"],input[type="search"],select{font-size:16px}
-  #lb #lbClose{width:44px;height:44px;top:calc(12px + env(safe-area-inset-top,0px));right:12px;font-size:24px}
-}
-@media (prefers-color-scheme:dark){
-  .mobTabBar140{background:rgba(15,23,42,.95);border-top-color:rgba(148,163,184,.2)}
-  .mobTabBar140 button.on{color:#93c5fd;background:rgba(59,130,246,.16)}
-  .mobTopBtn140{background:rgba(30,41,59,.94);color:#e2e8f0;border-color:rgba(148,163,184,.28)}
-}
 </style></head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 
@@ -4070,7 +4072,7 @@ body .main:has(#kpis:not([style*="display: none"])) .toolbar.expanded109+#hist13
 <aside data-page-node-id="Qfjorbsn6ejH7GDtEYepHp" class="side" id="side">
   <div data-page-node-id="jOzNSVHdZ0Ww7zpYHRlCVa" class="sideBrand">
     <span data-page-node-id="BiibdYQz9q9HxmR0YS98hm" class="sbLogo" aria-hidden="true"><img alt="" width="32" height="32" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo="></span>
-    <div data-page-node-id="HCPl4wAQii0murqSvJvlac" class="sbTx"><b data-page-node-id="PEg137LRkrnga7UoekNa2A"><!--pnid:9BIcLKBrM5T4KPq92Vng0B-->项目进度跟踪</b><span data-page-node-id="oPVEBR9BLXGeo8vLnfcbr3">v140 正式版 · 自动保存</span></div>
+    <div data-page-node-id="HCPl4wAQii0murqSvJvlac" class="sbTx"><b data-page-node-id="PEg137LRkrnga7UoekNa2A"><!--pnid:9BIcLKBrM5T4KPq92Vng0B-->项目进度跟踪</b><span data-page-node-id="oPVEBR9BLXGeo8vLnfcbr3">v143-dev1 开发版 · 自动保存</span></div>
   </div>
   <nav data-page-node-id="kUdFRTv9a3bdi9g9BkZGBn" class="sideNav" id="viewSeg">
     <button data-page-node-id="6quIayqsayY27mI9M5Ldba" data-v="workbench"><i data-page-node-id="TQEkuzGvuJEywMmrLrKyXL"><!--pnid:8gF9Z6AByLMnMCNq9uEoqq-->◪</i><!--pnid:LtcjrqH6vDf4nqtVBMw0ij-->工作台</button>
@@ -4351,7 +4353,7 @@ function lock123(){return false}
    日期已由 Excel 序列号统一转 YYYY-MM-DD；原表备注行保留在 deviceNotes。 */
 const LS_KEY = 'pm_track_terminal_rc413_rc2_external_v1';
 /* 迭代编号：改版本只改这一行；资料库文件名、侧栏、备份面板都读它 */
-const APP_VER = 'v140';
+const APP_VER = 'v143-dev1';
 const APP_BUILD = '2026-12-22';
 
 /* 统一流程（v34）：
@@ -4912,8 +4914,7 @@ function buildData(){
     aliasKeys.forEach(k=>{
       /* ts（录入时间）必须一起带上：最近动态按它排序，日期可以被手写成未来 */
       extra = extra.concat((store.logs[k]||[]).map(e=>({date:e.date, text:e.text, local:true,
-        chain130:!!e.chain130, fix:!!e.fix, ts: Number(e.ts)||0,
-        nodeTag: e.nodeTag || '', voucherSigs: Array.isArray(e.voucherSigs) ? e.voucherSigs : undefined})));
+        chain130:!!e.chain130, fix:!!e.fix, ts: Number(e.ts)||0, voucherSigs:Array.isArray(e.voucherSigs)?e.voucherSigs:undefined})));
     });
     const seen = new Set(), entries = [];
     /* 删过的条目：源表改不动，靠这张墓碑表挡住；本机补录的会直接从 logs 里清掉 */
@@ -5579,7 +5580,7 @@ function plan27(x,today){
  const end=live&&rc420Day(x.pe)?x.pe:'';
  const last=(r.entries||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.ts||0)-Number(a.ts||0))[0];
  const wait=live?wait27(last?.text):'';
- const docs=x.active.map(d=>{const s=rc420State(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:d.kind==='出货',repair:s.repair}});
+ const docs=x.active.map(d=>{const s=rc420State(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:lgKindGroup(d.kind)==='out',repair:s.repair}});
  const dates=[start,end,...docs.map(a=>a.date)].filter(Boolean).sort();
  return {...x,start,end,wait,docs,dates,date:dates[0]||'',accept:live&&r.stage==='已安装待验收'};
 }
@@ -5785,8 +5786,7 @@ const LG_TABS = [
   {k:'stock',     n:'库存台账', edit:true,  hidden:true},
   {k:'logistics', n:'物流发货', edit:false, hidden:true}
 ];
-const LG_CORE_KINDS = ['进货/入库','正常出货','返修收货','维修出货'];
-const LG_KINDS = ['进货/入库','正常出货','返修收货','维修出货','借用','送样','其他'];
+const LG_KINDS = ['进货/入库','正常出货','返修收货','维修出货','返修','借用','出货','进货','送样','维修','其他'];
 function lgKindGroup(k){
   const s = String(k || '').trim();
   if(['进货/入库','进货','收货','入库'].includes(s)) return 'in';
@@ -5795,69 +5795,12 @@ function lgKindGroup(k){
   if(['维修出货','维修'].includes(s)) return 'fix';
   return 'other';
 }
-function lgParseQtyNum(raw){
-  const s = String(raw == null ? '' : raw).trim();
-  if(!s) return 0;
-  const m = s.match(/^\s*(\d+(?:\.\d+)?)/);
-  return m ? Number(m[1]) : 0;
-}
-function lgRowQtyNum(d){
-  const items = typeof rc414Items === 'function' ? rc414Items(d) : [{qty: d?.qty || ''}];
-  let sum = 0;
-  for(const it of items) sum += lgParseQtyNum(it.qty);
-  return sum;
-}
-function lgFmtNum(n){
-  const v = Math.round((Number(n) || 0) * 100) / 100;
-  return Number.isFinite(v) ? String(v) : '0';
-}
-function lgVoucherKey(id){ return 'lg:' + String(id || ''); }
-function lgVoucherList(id){
-  if(!id) return [];
-  const k = lgVoucherKey(id);
-  const rows = ((typeof IMGX !== 'undefined' && IMGX && IMGX[k] && IMGX[k].equip) || []);
-  return rows.map(x => ({ id: x.id, src: x.data, cap: x.name || '单据凭证', pkey: k }));
-}
-function lgVoucherSectionHTML(id){
-  const list = lgVoucherList(id), sid = esc(String(id || ''));
-  const cards = list.map((x, idx) =>
-    '<div class="lgVoucherCard138" data-lgv-open="' + sid + '" data-lgv-idx="' + idx + '" title="' + esc(x.cap || '查看凭证原图') + '">' +
-      '<img data-lgv-src="' + esc(x.src) + '" alt="' + esc(x.cap || '单据凭证') + '" loading="lazy" decoding="async">' +
-    '</div>'
-  ).join('');
-  return '<section class="lgVoucherSec138">' +
-    '<div class="lgVoucherHead138">' +
-      '<h5>单据凭证 <small>' + (list.length ? '已绑定 ' + list.length + ' 张（点击查看大图）' : '暂无凭证图') + '</small></h5>' +
-    '</div>' +
-    '<div class="lgVoucherGrid138">' + (cards || '<span class="lgVoucherEmpty138">此条流水暂无绑定凭证图片</span>') + '</div>' +
-  '</section>';
-}
-function lgHydrateVouchers(root){
-  if(!root) return;
-  root.querySelectorAll('img[data-lgv-src]').forEach(img => {
-    const src = img.dataset.lgvSrc;
-    if(!src) return;
-    if(typeof thumb122 === 'function'){
-      thumb122(src).then(u => { if(img.isConnected) img.src = u; }).catch(() => { if(img.isConnected) img.alt = '凭证加载失败'; });
-    }else{
-      img.src = src;
-    }
-  });
-  root.querySelectorAll('[data-lgv-open]').forEach(el => {
-    el.onclick = ev => {
-      ev.stopPropagation();
-      const list = lgVoucherList(el.dataset.lgvOpen);
-      const item = list[Number(el.dataset.lgvIdx)];
-      if(item && typeof openLB === 'function') openLB(item.src, item.cap || '单据凭证');
-    };
-  });
-}
 const LG_FIELDS = {
   devices: [
     {k:'date',    label:'日期',          type:'date'},
     {k:'kind',    label:'类型',          type:'select', opts:LG_KINDS},
-    {k:'proj',    label:'去向 / 客户 / 用途', type:'text'},
-    {k:'party',   label:'往来方',        type:'text'},
+    {k:'proj',    label:'项目',          type:'text'},
+    {k:'party',   label:'进出方',        type:'text'},
     {k:'model',   label:'型号',          type:'text'},
     {k:'qty',     label:'数量',          type:'text'},
     {k:'waybill', label:'发货 / 寄出物流单号', type:'text'},
@@ -5879,7 +5822,7 @@ const LG_FIELDS = {
     {k:'note',  label:'备注',        type:'textarea', span:2}
   ]
 };
-let lgTab = 'devices', lgQ = '', lgFilter = '', lgGroup = 1, lgEdit = null, lgMonth = '';
+let lgTab = 'devices', lgQ = '', lgFilter = '', lgGroup = 1, lgEdit = null;
 /* 完结筛选：all 全部 / open 未完结 / done 已完结 —— 与项目列表「阶段筛选」同一套思路 */
 let lgDone = 'all';
 let liteDueOnly = false;
@@ -5983,7 +5926,7 @@ function rc411BuildIndex(rows){
       const eventId=String(e.id||'');if(!eventId)continue;const sig=JSON.stringify(e);if(entries.has(eventId)&&entries.get(eventId).sig!==sig)conflicts.add(id+'|'+eventId);else if(!entries.has(eventId))entries.set(eventId,{e,sig});
     }
     if(!index.has(k))index.set(k,[]);
-    if(d.rc412Movement==='1'){const detail=[d.model,d.qty,d.waybill?'单号 '+d.waybill:''].filter(Boolean).join(' · ');index.get(k).push({date:LG_ISO.test(String(d.date||''))?d.date:'',text:'【设备往来】'+(d.kind||'记录')+(detail?' · '+detail:''),kind:'business',fix:['维修','返修'].includes(d.kind),ts:Number(d.ts)||0,sourceId:id,eventId:'movement:'+id,action:'设备往来',flowKind:d.kind});}
+    if(d.rc412Movement==='1'){const detail=[d.model,d.qty,d.waybill?'单号 '+d.waybill:''].filter(Boolean).join(' · ');index.get(k).push({date:LG_ISO.test(String(d.date||''))?d.date:'',text:'【设备往来】'+(d.kind||'记录')+(detail?' · '+detail:''),kind:'business',fix:['ret','fix'].includes(lgKindGroup(d.kind)),ts:Number(d.ts)||0,sourceId:id,eventId:'movement:'+id,action:'设备往来',flowKind:d.kind});}
     for(const [eventId,{e}] of entries){if(conflicts.has(id+'|'+eventId))continue;const date=LG_ISO.test(String(e.date||''))?String(e.date):'';
       const text='【'+e.flowKind+'】'+e.action.replace(/^节点：/,'')+(e.result?' · '+e.result:'');
       index.get(k).push({date,text,kind:'business',fix:['维修','返修'].includes(e.flowKind),ts:Number(e.ts)||0,sourceId:id,eventId,action:e.action,flowKind:e.flowKind});
@@ -6170,10 +6113,49 @@ function lgDateCell(d){
   if(d._done) tag += '<i class="lgSrc done">已完结</i>';
   return '<td class="lgDate" data-d="' + (d._d || '') + '">' + (s ? esc(s) : '<span class="lgDash">—</span>') + tag + '</td>';
 }
+function lgVoucherKey(id){ return 'lg:' + String(id || ''); }
+function lgVoucherList(id){
+  if(!id) return [];
+  const k = lgVoucherKey(id);
+  const rows = ((typeof IMGX !== 'undefined' && IMGX && IMGX[k] && IMGX[k].equip) || []);
+  return rows.map(x => ({ id: x.id, src: x.data, cap: x.name || '单据凭证', pkey: k }));
+}
+function lgVoucherSectionHTML(id){
+  const list = lgVoucherList(id), sid = esc(String(id || ''));
+  const cards = list.map((x, idx) =>
+    '<div class="lgVoucherCard138" data-lgv-open="' + sid + '" data-lgv-idx="' + idx + '" title="' + esc(x.cap || '查看凭证原图') + '">' +
+      '<img data-lgv-src="' + esc(x.src) + '" alt="' + esc(x.cap || '单据凭证') + '" loading="lazy" decoding="async">' +
+    '</div>'
+  ).join('');
+  return '<section class="lgVoucherSec138">' +
+    '<div class="lgVoucherHead138">' +
+      '<h5>单据凭证 <small>' + (list.length ? '已绑定 ' + list.length + ' 张（点击查看大图）' : '暂无凭证图') + '</small></h5>' +
+    '</div>' +
+    '<div class="lgVoucherGrid138">' + (cards || '<span class="lgVoucherEmpty138">此条流水暂无绑定凭证图片</span>') + '</div>' +
+  '</section>';
+}
+function lgHydrateVouchers(root){
+  if(!root) return;
+  root.querySelectorAll('img[data-lgv-src]').forEach(img => {
+    const src = img.dataset.lgvSrc;
+    if(!src) return;
+    if(typeof thumb122 === 'function'){
+      thumb122(src).then(u => { if(img.isConnected) img.src = u; }).catch(() => { if(img.isConnected) img.alt = '凭证加载失败'; });
+    }else{
+      img.src = src;
+    }
+  });
+  root.querySelectorAll('[data-lgv-open]').forEach(el => {
+    el.onclick = ev => {
+      ev.stopPropagation();
+      const list = lgVoucherList(el.dataset.lgvOpen);
+      const item = list[Number(el.dataset.lgvIdx)];
+      if(item && typeof openLB === 'function') openLB(item.src, item.cap || '单据凭证');
+    };
+  });
+}
 function lgTag(kind){
-  const g = lgKindGroup(kind);
-  if(g !== 'other') return '<span class="lgTag k-' + g + '">' + esc(kind || '—') + '</span>';
-  const map = {'借用':'b','送样':'s'};
+  const map = {'返修':'r','借用':'b','出货':'o','进货':'i','送样':'s','维修':'f','进货/入库':'i','正常出货':'o','返修收货':'r','维修出货':'f','收货':'i','入库':'i'};
   return '<span class="lgTag k-' + (map[kind] || 'x') + '">' + esc(kind || '—') + '</span>';
 }
 function lgHit(o, q){
@@ -6469,37 +6451,36 @@ function lgEditable(){
 
 /* ---------- 外壳 / 工具栏（与项目列表同一套 toolbar / chips / btn 组件） ---------- */
 function lgShellHTML(){
-  return '<div class="lgWrap"><div class="liteBranchNote">'+esc(APP_VER)+' · 独立设备台账（只读查看）</div><div id="liteProjectScope" class="liteProjectScope" hidden></div>' +
+  return '<div class="lgWrap"><div class="liteBranchNote">'+esc(APP_VER)+' · 本机保存 / 云同步 · 底稿 12月10日</div><div id="liteProjectScope" class="liteProjectScope" hidden></div>' +
     '<div class="kpis" id="lgKpis"></div>' +
     '<div class="toolbar">' +
       '<div class="search">' +
         '<span class="ico" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" viewBox="0 0 16 16">' +
           '<circle cx="7" cy="7" r="4.1"/><path d="M10.2 10.2 13.3 13.3"/></svg></span>' +
-        '<input id="lgQ" type="text" placeholder="搜索设备型号、快递单号、往来方、去向、备注…">' +
+        '<input id="lgQ" type="text" placeholder="搜索项目、型号、单号、备注…">' +
       '</div>' +
       '<div class="chips" id="lgKindChips"></div>' +
-      '<select class="f" id="lgMonth" title="按月份筛选"><option value="">全部月份</option></select>' +
-      '<button type="button" class="btn sm ghost" id="lgThisMonth" title="快速切换只看本月">本月</button>' +
-      '<button class="btn sm ghost liteDueBtn" id="liteDue">到期跟进</button><button class="btn sm ghost" id="liteDate">日期筛选</button>' +
+    '<button class="btn sm ghost liteDueBtn" id="liteDue">到期跟进</button><button class="btn sm ghost" id="liteDate">日期筛选</button>' +
       '<select class="f" id="lgDone" title="按完结状态筛选">' +
         '<option value="all">全部状态</option>' +
         '<option value="open">未完结</option>' +
         '<option value="done">已完结</option>' +
       '</select>' +
       '<span class="scopeNow" id="lgScope"></span>' +
-      '<button class="btn sm ghost" id="lgAdd" title="新增一条设备进出记录" style="display:none">＋ 记一笔</button>' +
-      '<button class="btn sm ghost" id="lgReset" title="还原本表的全部改动" style="display:none">还原改动</button>' +
-      '<button class="btn sm ghost" id="lgCsv" title="导出当前筛选结果为对账 CSV">导出 CSV</button>' +
+      '<button class="btn sm ghost" id="lgAdd" title="新增一条设备进出记录">＋ 记一笔</button>' +
+      '<button class="btn sm ghost" id="lgReset" title="还原本表的全部改动">还原改动</button>' +
+      '<button class="btn sm ghost" id="lgCsv" title="导出本表为 CSV">导出</button>' +
     '</div>' +
-    '<div class="lgSummary138" id="lgSummaryBar" hidden></div>' +
     '<div class="lgBody" id="lgBody"></div>' +
     '<div class="lgFoot">' +
       '<button class="lgFootBtn" id="lgFootBtn" aria-expanded="false" title="展开 / 收起数据来源与同步规则">' +
         '<i>i</i>数据来源与同步说明</button>' +
       '<div class="lgFootMore" id="lgFootMore" hidden>' +
-        '独立设备进出与维修台账（免密只读查看，实时同步云端最新数据）。<br>' +
-        '· 每条设备流水可独立记录，无需强制绑定项目；单据凭证（物流单 / 发货单 / 维修照）直接绑定到对应记录。<br>' +
-        '· 支持按月份、流水类型、关键词筛选及导出当前筛选范围为对账 CSV。' +
+        '底稿来自源表「设备 进出」工作表。<br>' +
+        '· 改动写在本机覆盖层，源表不动，随时「还原改动」。<br>' +
+        '· 本机保存；云同步按需开启，与项目数据一起进入「导出备份」和单文件；' +
+        '恢复时按「表 + 记录 id」合并，新增的追加，冲突保留本机值并登记差异。<br>' +
+        '· 记录与项目表按名称保守关联，未命中的保持原样。' +
       '</div>' +
     '</div>' +
   '</div>';
@@ -6519,6 +6500,51 @@ function lgLabel(v){
 }
 
 /* ---------- 主体渲染 ---------- */
+function afFindNodeVouchers(r, sigs){
+  if(!r || !Array.isArray(sigs) || !sigs.length || typeof IMGX === 'undefined' || !IMGX) return [];
+  const keys = [...new Set([r.k, ...(r.aliasKeys || [])])];
+  const sigSet = new Set(sigs), found = [], seen = new Set();
+  for(const k of keys){
+    const bucket = IMGX[k];
+    if(!bucket) continue;
+    for(const kind of ['sign', 'site', 'equip']){
+      for(const o of (bucket[kind] || [])){
+        const s = o.sig || ((o.orig || o.name || '') + '|' + (o.size || 0));
+        if(sigSet.has(s) && !seen.has(s)){ seen.add(s); found.push({ src: o.data, cap: o.name || '节点凭证' }); }
+      }
+    }
+  }
+  return found;
+}
+function afNodeVouchersHTML(r, x){
+  const imgs = afFindNodeVouchers(r, x && x.voucherSigs);
+  if(!imgs.length) return '';
+  return '<div class="afNodeVouchers139">' + imgs.map(im =>
+    '<button type="button" class="afNodeVCard139" data-afv-src="' + esc(im.src) + '" data-afv-cap="' + esc(im.cap) + '" title="' + esc(im.cap) + '">' +
+      '<img data-afv-img="' + esc(im.src) + '" alt="' + esc(im.cap) + '" loading="lazy" decoding="async">' +
+    '</button>'
+  ).join('') + '</div>';
+}
+function afHydrateNodeVouchers(root){
+  if(!root) return;
+  root.querySelectorAll('img[data-afv-img]').forEach(img => {
+    const src = img.dataset.afvImg;
+    if(!src || img.dataset.afvDone) return;
+    img.dataset.afvDone = '1';
+    if(typeof thumb122 === 'function') thumb122(src).then(u => { if(img.isConnected) img.src = u; }).catch(() => { if(img.isConnected) img.src = src; });
+    else img.src = src;
+  });
+  root.querySelectorAll('button[data-afv-src]').forEach(btn => {
+    if(btn.dataset.afvBound) return;
+    btn.dataset.afvBound = '1';
+    btn.onclick = ev => { ev.stopPropagation(); if(typeof openLB === 'function') openLB(btn.dataset.afvSrc, btn.dataset.afvCap || '节点凭证'); };
+  });
+}
+if(typeof MutationObserver !== 'undefined' && document.body){
+  new MutationObserver(() => { const h = document.getElementById('log135') || document.getElementById('dBody'); if(h) afHydrateNodeVouchers(h); }).observe(document.body, { childList: true, subtree: true });
+}
+/* 时间线上真正的「事件」：状态节点单独放在顶部区，不在这里重复一遍 */
+/* 详情顶部交接摘要：负责人 / 阶段 / 下一步 / 时间 / 凭证，集中一处 */
 function rc420Actions(kind){
  const g=lgKindGroup(kind);
  if(g==='out')return ['记录发货','更新物流','确认到货'];
@@ -6549,7 +6575,7 @@ function rc420State(d){
  return {label,closed,arrived,repair,conflict,follow:!closed&&!arrived&&!conflict&&rc420Day(d.nextDate)?d.nextDate:''};
 }
 function rc420Editor(d){
- const acts=rc420Actions(d.kind||'正常出货');
+ const acts=rc420Actions(d.kind||'出货');
  return '<section class="r20editor" '+(acts.length?'':'hidden')+'><label>本次进展<select data-r20-action><option value="">仅保存资料</option>'+acts.map(a=>'<option value="'+esc(a)+'" '+(d.__eventAction===a?'selected':'')+'>'+esc(a==='节点：完结'?'确认维修完结':a)+'</option>').join('')+'</select></label><label>实际日期<input type="date" data-r20-date value="'+esc(d.__eventDate||'')+'"></label><label>下次跟进<input type="date" data-r20-next value="'+esc(d.nextDate||'')+'"></label></section>';
 }
 function rc420Bind(form){
@@ -6585,9 +6611,9 @@ function liteEditRow(id,professional=false){return false;
   lgOpen.clear(); lgOpen.add(String(id)); lgEdit={tab:lgTab,id:String(id),isNew:false,rec,professional,quick:false}; lgRenderBody();
   const el=document.getElementById('lgForm'); if(el) el.scrollIntoView({block:'nearest'});
 }
-function liteWorkbenchDevices(){const rows=lgMerge('devices');return '<div class="wbCard liteDeviceWork" style="margin-top:12px"><div class="wbCardH"><h3>设备台账</h3><button class="btn sm ghost" data-lite-device="all">'+rows.length+' 笔 · 查看台账</button></div>'+rows.slice(0,5).map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.model||d.party||'设备记录')+'</span><span class="wbTdS">'+esc([d.kind,d.model,d.qty].filter(Boolean).join(' · '))+'</span><span class="wbTdD">'+esc(d.date||'')+'</span></button>').join('')+'</div>';}
+function liteWorkbenchDevices(){const rows=lgMerge('devices');return '<div class="wbCard liteDeviceWork" style="margin-top:12px"><div class="wbCardH"><h3>设备往来</h3><button class="btn sm ghost" data-lite-device="all">'+rows.length+' 笔 · 查看台账</button></div>'+rows.slice(0,5).map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.party||'设备记录')+'</span><span class="wbTdS">'+esc([d.kind,d.model,d.qty].filter(Boolean).join(' · '))+'</span><span class="wbTdD">'+esc(d.date||'')+'</span></button>').join('')+'</div>';}
 function liteOpenDevice(id){
- if(lgEdit||liteDrawerDraft()){toast('请先完成当前编辑');return;}liteViewScroll[ui.view]=liteScrollSnapshot();liteProjectFilter='';liteReturn=null;ui.view='ledger'; lgTab='devices'; lgFilter=''; lgMonth=''; lgDone='all'; lgQ=''; lgDateFrom='';lgDateTo='';liteDueOnly=false; lgEdit=null; lgOpen.clear(); render();
+ if(lgEdit||liteDrawerDraft()){toast('请先完成当前编辑');return;}liteViewScroll[ui.view]=liteScrollSnapshot();liteProjectFilter='';liteReturn=null;ui.view='ledger'; lgTab='devices'; lgFilter=''; lgDone='all'; lgQ=''; lgDone='all'; lgDateFrom='';lgDateTo='';liteDueOnly=false; lgEdit=null; lgOpen.clear(); render();
  const q=document.getElementById('lgQ');if(q)q.value=''; if(id!=='all')rc411LedgerOpen(id,false);
 }
 function rc411LedgerTitle(d,on){const l=liteLink(d),r=l.project;const name=r&&l.state==='linked'?r.proj:d.proj||d.model||d.party||'未命名记录';const hint=l.state==='candidate'?'待确认关联':l.state==='ambiguous'?'重名待核对':l.state==='missing'?'关联不可见':'';return '<td class="lgProj rc411LgTitle"><button type="button" class="rc411LgToggle" data-lgexpand="'+esc(d.id)+'" aria-expanded="'+String(on)+'"><span>'+esc(name)+'</span><i aria-hidden="true">'+(on?'⌃':'⌄')+'</i></button>'+(hint?'<small class="liteLinkHint">'+esc(hint)+'</small>':'')+'</td>';}
@@ -6661,151 +6687,63 @@ function rc414TicketItemTraceHTML(d,item,index,trace){
   const spec=rc414ConfigRefSpec(s),date=Number(ref.ts)>0?new Date(ref.ts).toLocaleString():'版本时间未记录';
   return '<details class="rc414TicketRef"><summary>配置引用 · '+esc(date)+' · 查看快照</summary><div>'+esc(spec||s.type||'设备配置')+'</div><small title="'+esc(ref.versionId)+'">版本 ID · '+esc(ref.versionId)+'</small><em class="'+(x?.chainState==='mismatch'?'warn':'')+'">'+esc(status)+'</em></details>';
 }
-function rc412TicketHTML(d,expanded){const link=liteLink(d),id=esc(d.id),hint=link.state==='ambiguous'?'重名待核对':link.state==='missing'?'关联不可见':'';const roVal=(v)=>'<span class="rc415Value">'+esc(v||'—')+'</span>';const fact=(label,v)=>'<div class="rc415Fact"><span>'+label+'</span>'+roVal(v)+'</div>';const billFact=(label,v)=>'<div class="rc415Fact"><span>'+label+'</span>'+roVal(v)+(v?'<button type="button" class="lgCopyBill138" data-lgcopy="'+esc(v)+'" title="复制单号">复制</button>':'')+'</div>';const items=rc414Items(d),trace=link.state==='linked'?rc414ConfigRefsFor(link.project):null,historical=liteHistory(d).filter(e=>e.bill&&e.bill!==d.waybill&&e.bill!==d.returnWaybill||e.qty&&e.qty!==d.qty).map(e=>[e.date,e.bill?'物流 '+e.bill:'',e.qty?'数量 '+e.qty:''].filter(Boolean).join(' · '));const scopeTag=link.state==='linked'?'':(hint?'<small>'+esc(hint)+'</small>':'<span class="lgStandaloneTag138">独立台账</span>');return '<article class="rc412Ticket rc414Ticket rc415Ticket expanded'+(expanded?' target26':'')+'" data-rc414-id="'+id+'" data-rc415-kind="'+esc(d.kind)+'"><div class="rc415Header"><div class="rc415Date">'+roVal(d.date||'日期未填')+'</div><div class="rc415Type">'+lgTag(d.kind)+'</div><div class="rc415Project">'+roVal(rc412TicketName(d))+scopeTag+(d._pin?'<span class="pinTag">置顶</span>':'')+'</div></div><div class="r20hint">'+esc([rc420State(d).label,rc420State(d).follow?'跟进 '+d.nextDate:''].filter(Boolean).join(' · '))+'</div><div class="rc415Grid"><section class="rc415Section"><h4>设备明细 <small>共 '+items.length+' 项</small></h4><div class="rc414Items">'+items.map((i,n)=>'<div class="rc414Item"><span class="rc415Device">'+esc(i.name||'设备未填写')+(i.rc412Ref?'<small class="rc415RefBadge"> · 引用配置</small>':'')+'</span><span class="rc415Qty"><small>数量</small> <b>'+esc(i.qty||'—')+'</b></span>'+rc414TicketItemTraceHTML(d,i,n,trace)+'</div>').join('')+'</div></section><section class="rc415Section"><h4>物流信息</h4>'+fact('快递公司',d.rc412Carrier)+billFact('快递单号',d.waybill)+billFact('寄回单号',d.returnWaybill)+'</section><section class="rc415Section"><h4>往来信息</h4>'+fact('往来方',d.party)+fact('收发地址',d.addr)+'</section></div>'+lgVoucherSectionHTML(d.id)+'<div class="rc412Tear" aria-hidden="true"></div><div class="rc415Bottom">'+fact('备注',d.note)+(link.state==='linked'?'<footer class="rc415Actions"><button type="button" class="btn sm ghost" data-lgopen="'+esc(link.project.idx)+'">关联项目 ↗</button></footer>':'')+'</div>'+(historical.length?'<details class="rc414Archive"><summary>历史物流及数量补充</summary>'+esc(historical.join('\n'))+'</details>':'')+'</article>';}
+function rc412TicketHTML(d,expanded,editing){const link=liteLink(d),id=esc(d.id),hint=link.state==='candidate'?'待确认关联':link.state==='ambiguous'?'重名待核对':link.state==='missing'?'关联不可见':'';if(editing)return '<article class="rc412Ticket rc414Ticket rc415Ticket expanded rc415Editing" data-rc414-id="'+id+'">'+rc414Form(Object.assign({},d,lgEdit.draft||{}),false)+'</article>';const click=(k,label,v)=>'<button type="button" class="rc415Value" data-lgedit="'+id+'" data-rc415-focus="'+k+'" aria-label="编辑'+label+'">'+esc(v||'—')+'</button>';const fact=(k,label,v)=>'<div class="rc415Fact"><span>'+label+'</span>'+click(k,label,v)+'</div>';const items=rc414Items(d),trace=link.state==='linked'?rc414ConfigRefsFor(link.project):null,historical=liteHistory(d).filter(e=>e.bill&&e.bill!==d.waybill&&e.bill!==d.returnWaybill||e.qty&&e.qty!==d.qty).map(e=>[e.date,e.bill?'物流 '+e.bill:'',e.qty?'数量 '+e.qty:''].filter(Boolean).join(' · '));return '<article class="rc412Ticket rc414Ticket rc415Ticket expanded'+(expanded?' target26':'')+'" data-rc414-id="'+id+'" data-rc415-kind="'+esc(d.kind)+'"><div class="rc415Header"><div class="rc415Date">'+click('date','日期',d.date||'日期未填')+'</div><button type="button" class="rc415Type" data-lgedit="'+id+'" data-rc415-focus="kind">'+lgTag(d.kind)+'</button><div class="rc415Project">'+click('proj','项目',rc412TicketName(d))+(hint?'<small>'+esc(hint)+'</small>':'')+(d._pin?'<span class="pinTag">置顶</span>':'')+'</div><button type="button" class="btn sm rc415EditBtn" data-lgedit="'+id+'" aria-label="编辑记录">✎ 编辑</button></div><div class="r20hint">'+esc([rc420State(d).label,rc420State(d).follow?'跟进 '+d.nextDate:''].filter(Boolean).join(' · '))+'</div><div class="rc415Grid"><section class="rc415Section"><h4>设备明细 <small>共 '+items.length+' 项</small></h4><div class="rc414Items">'+items.map((i,n)=>'<div class="rc414Item"><button type="button" class="rc415Device" data-lgedit="'+id+'" data-rc415-focus="name:'+n+'">'+esc(i.name||'设备未填写')+(i.rc412Ref?'<small class="rc415RefBadge"> · 引用配置</small>':'')+'</button><button type="button" class="rc415Qty" data-lgedit="'+id+'" data-rc415-focus="qty:'+n+'"><small>数量</small> <b>'+esc(i.qty||'—')+'</b></button>'+rc414TicketItemTraceHTML(d,i,n,trace)+'</div>').join('')+'</div></section><section class="rc415Section"><h4>物流信息</h4>'+fact('rc412Carrier','快递公司',d.rc412Carrier)+fact('waybill','快递单号',d.waybill)+fact('returnWaybill','寄回单号',d.returnWaybill)+'</section><section class="rc415Section"><h4>往来信息</h4>'+fact('party','往来方',d.party)+fact('addr','收发地址',d.addr)+'</section></div><div class="rc412Tear" aria-hidden="true"></div><div class="rc415Bottom">'+fact('note','备注',d.note)+'<footer class="rc415Actions">'+(link.state==='linked'?'<button type="button" class="btn sm ghost" data-lgopen="'+esc(link.project.idx)+'">关联项目 ↗</button>':'<button type="button" class="btn sm ghost" data-lgedit="'+id+'" data-rc415-focus="association">关联项目</button>')+'<button type="button" class="btn sm" data-rc414-repeat="'+id+'">再记一笔</button><button type="button" class="btn sm ghost" data-lgpin="'+id+'">'+(d._pin?'取消置顶':'置顶')+'</button><button type="button" class="btn sm ghost rc415Delete" data-lgdelete="'+id+'">删除</button></footer></div>'+(historical.length?'<details class="rc414Archive"><summary>历史物流及数量补充</summary>'+esc(historical.join('\n'))+'</details>':'')+(lgVoucherList(d.id).length?lgVoucherSectionHTML(d.id):'')+'</article>';}
 
-function rc411LedgerOpen(id,toggle=true){id=String(id);const already=lgOpen.has(id);lgOpen.clear();if(!toggle||!already)lgOpen.add(id);lgRenderBody();if(lgTab==='devices')requestAnimationFrame(()=>Array.from(document.querySelectorAll('[data-rc414-id]')).find(el=>el.dataset.rc414Id===id)?.scrollIntoView({block:'center'}));return true;}
-function rc411LedgerBind(root){root.querySelectorAll('[data-lgexpand]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.lgexpand;if(rc411LedgerOpen(id)){Array.from(root.querySelectorAll('.rc411LgToggle')).find(x=>x.dataset.lgexpand===id)?.focus({preventScroll:true});}});root.querySelectorAll('[data-lgrow]').forEach(row=>row.onclick=e=>{if(e.target.closest('button,a,input,select,textarea,label'))return;if(globalThis.getSelection?.()?.toString())return;rc411LedgerOpen(row.dataset.lgrow);});}
-function lgMatchKindFilter(d, f){
-  if(!f) return true;
-  if(f === '__in') return lgKindGroup(d.kind) === 'in';
-  if(f === '__out') return lgKindGroup(d.kind) === 'out';
-  if(f === '__ret') return lgKindGroup(d.kind) === 'ret';
-  if(f === '__fix') return lgKindGroup(d.kind) === 'fix';
-  if(f === '__repair') return ['ret','fix'].includes(lgKindGroup(d.kind));
-  return d.kind === f;
-}
-function lgPassDate(d){
-  if(lgMonth && String(d._d || '').slice(0, 7) !== lgMonth) return false;
-  if(!lgDateFrom && !lgDateTo) return true;
-  const s = d._d || '';
-  if(!s) return false;
-  if(lgDateFrom && s < lgDateFrom) return false;
-  if(lgDateTo && s > lgDateTo) return false;
-  return true;
-}
-function lgFilteredDevices(){
-  const q = lgQ.trim().toLowerCase();
-  const all = lgMerge('devices').filter(d => !liteProjectFilter || rc4ConfirmedKey(d) === liteProjectFilter);
-  const list = all.filter(d => (!liteDueOnly || liteIsDue(d)) && lgMatchKindFilter(d, lgFilter) && lgPassDate(d) && lgHit(d, q));
-  return { all, list };
-}
-function lgCopyText(text){
-  const s = String(text || '').trim();
-  if(!s) return;
-  const done = () => toast('已复制单号：' + s);
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(s).then(done).catch(() => {
-      const ta = document.createElement('textarea');
-      ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请手动复制'); }
-      ta.remove();
-    });
-  }else{
-    const ta = document.createElement('textarea');
-    ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，请手动复制'); }
-    ta.remove();
-  }
-}
-
+function rc411LedgerOpen(id,toggle=true){if(lgEdit){toast('请先保存或取消当前台账编辑');return false;}id=String(id);const already=lgOpen.has(id);lgOpen.clear();if(!toggle||!already)lgOpen.add(id);lgRenderBody();if(lgTab==='devices')requestAnimationFrame(()=>Array.from(document.querySelectorAll('[data-rc414-id]')).find(el=>el.dataset.rc414Id===id)?.scrollIntoView({block:'center'}));return true;}
+function rc411LedgerBind(root){root.querySelectorAll('[data-lgexpand]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.lgexpand;if(rc411LedgerOpen(id)){Array.from(root.querySelectorAll('.rc411LgToggle')).find(x=>x.dataset.lgexpand===id)?.focus({preventScroll:true});}});root.querySelectorAll('[data-lgrow]').forEach(row=>row.onclick=e=>{if(e.target.closest('button,a,input,select,textarea,label'))return;if(globalThis.getSelection?.()?.toString())return;rc411LedgerOpen(row.dataset.lgrow);});root.querySelectorAll('[data-lgdelete]').forEach(b=>b.onclick=async e=>{e.stopPropagation();if(lgEdit)return;const tab=lgTab,id=b.dataset.lgdelete;if(!await uiConfirm('确认删除此条台账记录？关联视图将同步更新。',{title:'删除台账记录',okText:'确认删除',danger:true}))return;if(lgEdit||lgTab!==tab||!lgMerge(tab).some(d=>String(d.id)===id))return;lgDeleteRow(tab,id);});}
 function lgRenderBody(){
   const E = lgExtra(), q = lgQ.trim().toLowerCase();
   if(lgTab==='devices'){lgDone='all';liteDueOnly=false;}
   for(const id of ['liteDue','lgDone']){const el=document.getElementById(id);if(el)el.style.display=lgTab==='devices'?'none':'';}
-  const projectScope=document.getElementById('liteProjectScope');if(projectScope){const p=liteByRef(liteProjectFilter);projectScope.hidden=!p;projectScope.innerHTML=p?'<b>'+esc(p.proj)+'</b><button class="btn sm ghost" id="liteReturnProject">返回项目</button><button class="btn sm ghost" id="liteClearProject">全部台账</button>':'';if(p){projectScope.querySelector('#liteReturnProject').onclick=liteReturnProject;projectScope.querySelector('#liteClearProject').onclick=()=>{liteProjectFilter='';lgRenderBody();};}}
-  const monthSel = document.getElementById('lgMonth');
-  const thisMonthBtn = document.getElementById('lgThisMonth');
-  const allScope = lgMerge(lgTab).filter(d => !liteProjectFilter || rc4ConfirmedKey(d) === liteProjectFilter);
-  const thisYM = todayStr().slice(0, 7);
-  if(monthSel){
-    monthSel.style.display = lgTab === 'devices' ? '' : 'none';
-    if(lgTab === 'devices'){
-      const ms = new Set(allScope.map(d => String(d._d || '').slice(0, 7)).filter(m => /^\d{4}-\d{2}$/.test(m)));
-      if(lgMonth && /^\d{4}-\d{2}$/.test(lgMonth)) ms.add(lgMonth);
-      const sorted = Array.from(ms).sort((a, b) => b.localeCompare(a));
-      monthSel.innerHTML = '<option value="">全部月份</option>' + sorted.map(m => '<option value="' + esc(m) + '"' + (m === lgMonth ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
-      monthSel.value = lgMonth;
-    }
-  }
-  if(thisMonthBtn){
-    thisMonthBtn.style.display = lgTab === 'devices' ? '' : 'none';
-    thisMonthBtn.classList.toggle('on', lgMonth === thisYM);
-    thisMonthBtn.setAttribute('aria-pressed', String(lgMonth === thisYM));
-  }
-
+  const projectScope=document.getElementById('liteProjectScope');if(projectScope){const p=liteByRef(liteProjectFilter);projectScope.hidden=!p;projectScope.innerHTML=p?'<b>'+esc(p.proj)+'</b><button class="btn sm ghost" id="liteReturnProject">返回项目</button><button class="btn sm ghost" id="liteClearProject">全部台账</button>':'';if(p){projectScope.querySelector('#liteReturnProject').onclick=liteReturnProject;projectScope.querySelector('#liteClearProject').onclick=()=>{if(lgEdit){toast('请先完成当前编辑');return;}liteProjectFilter='';lgRenderBody();};}}
+  const editable = lgTabEditable();
+  /* 顶部指标条：与项目列表同一个 .kpi 组件，点一下就筛 */
   const kpBox = document.getElementById('lgKpis');
   const dOk = (lgDone === 'open' || lgDone === 'done') ? lgDone : 'all';
   const dueBtn=document.getElementById('liteDue'); if(dueBtn){dueBtn.textContent='到期跟进 '+liteLedgerDue().length;dueBtn.classList.toggle('on',liteDueOnly);dueBtn.setAttribute('aria-pressed',String(liteDueOnly));}
-  const sumQty = rows => rows.reduce((acc, r) => acc + lgRowQtyNum(r), 0);
   if(kpBox){
-    const allK = allScope;
-    if(lgTab === 'devices'){
-      const kpiRows = lgMonth ? allK.filter(d => String(d._d || '').slice(0, 7) === lgMonth) : allK;
-      const inRows  = kpiRows.filter(d => lgKindGroup(d.kind) === 'in');
-      const outRows = kpiRows.filter(d => lgKindGroup(d.kind) === 'out');
-      const retRows = kpiRows.filter(d => lgKindGroup(d.kind) === 'ret');
-      const fixRows = kpiRows.filter(d => lgKindGroup(d.kind) === 'fix');
-      const on = { all: !lgFilter, in: lgFilter === '__in', out: lgFilter === '__out', ret: lgFilter === '__ret', fix: lgFilter === '__fix' };
-      const items = [
-        {id:'all', lab:'全部流水',   val:kpiRows.length + ' 笔', sub:'合计 ' + lgFmtNum(sumQty(kpiRows)) + ' 件', c:'#2a5db0'},
-        {id:'in',  lab:'进货 / 入库', val:inRows.length  + ' 笔', sub:'合计 ' + lgFmtNum(sumQty(inRows))  + ' 件', c:'#059669'},
-        {id:'out', lab:'正常出货',   val:outRows.length + ' 笔', sub:'合计 ' + lgFmtNum(sumQty(outRows)) + ' 件', c:'#2563eb'},
-        {id:'ret', lab:'返修收货',   val:retRows.length + ' 笔', sub:'合计 ' + lgFmtNum(sumQty(retRows)) + ' 件', c:'#d97706'},
-        {id:'fix', lab:'维修出货',   val:fixRows.length + ' 笔', sub:'合计 ' + lgFmtNum(sumQty(fixRows)) + ' 件', c:'#7c3aed'}
-      ];
-      kpBox.innerHTML = items.map(function(i){
-        return '<button class="kpi' + (on[i.id] ? ' on' : '') + '" data-lgkpi="' + i.id + '"' +
-          ' title="' + i.lab + ' ' + i.val + ' · ' + i.sub + '">' +
-          '<div class="lab"><span class="dot" style="background:' + i.c + '"></span>' + i.lab + '</div>' +
-          '<div class="val">' + i.val + '</div>' +
-          '<div class="sub">' + i.sub + '</div></button>';
-      }).join('');
-      kpBox.querySelectorAll('[data-lgkpi]').forEach(function(b){
-        b.onclick = function(){
-          const k = b.dataset.lgkpi; liteDueOnly = false;
-          const v = {all:'', in:'__in', out:'__out', ret:'__ret', fix:'__fix'}[k] || '';
-          lgFilter = (lgFilter === v) ? '' : v;
-          lgRenderBody();
-        };
-      });
-    }else{
-      const openK = allK.filter(function(d){ return !d._done; }).length;
-      const fixK=allK.filter(d=>['ret','fix'].includes(lgKindGroup(d.kind))&&!d._done).length;
-      const borK=allK.filter(d=>lgKindGroup(d.kind)==='out'&&!d._done).length;
-      const on = { open: dOk === 'open' && !lgFilter, done: dOk === 'done' && !lgFilter, fix: lgFilter === '__repair' && dOk === 'open', borrow: lgFilter === '__out' && dOk === 'open' };
-      const items = [
-        {id:'open',   lab:'未完结', val:openK, sub:'全部 ' + allK.length + ' 条', c:'#2a5db0'},
-        {id:'done',   lab:'已完结', val:allK.length - openK, sub:'只读', c:'#1a7040'},
-        {id:'fix',    lab:'维修 / 返修', val:fixK, sub:'未完结', c:'#7048e8'},
-        {id:'borrow', lab:'出货', val:borK, sub:'未完结', c:'#2e5192'}
-      ];
-      kpBox.innerHTML = items.map(function(i){
-        return '<button class="kpi' + (on[i.id] ? ' on' : '') + '" data-lgkpi="' + i.id + '"' +
-          ' title="' + i.lab + ' ' + i.val + ' · ' + i.sub + '">' +
-          '<div class="lab"><span class="dot" style="background:' + i.c + '"></span>' + i.lab + '</div>' +
-          '<div class="val">' + i.val + '</div>' +
-          '<div class="sub">' + i.sub + '</div></button>';
-      }).join('');
-      kpBox.querySelectorAll('[data-lgkpi]').forEach(function(b){
-        b.onclick = function(){
-          const k = b.dataset.lgkpi; liteDueOnly = false;
-          if(k === 'open'){ lgFilter = ''; lgDone = (lgDone === 'open') ? 'all' : 'open'; }
-          else if(k === 'done'){ lgFilter = ''; lgDone = (lgDone === 'done') ? 'all' : 'done'; }
-          else {
-            const kind = (k === 'fix') ? '__repair' : '__out';
-            if(lgFilter === kind && lgDone === 'open'){ lgFilter = ''; lgDone = 'all'; }
-            else { lgFilter = kind; lgDone = 'open'; }
-          }
-          lgRenderBody();
-        };
-      });
-    }
+    const allK = lgMerge(lgTab).filter(d=>!liteProjectFilter||rc4ConfirmedKey(d)===liteProjectFilter);
+    const openK = allK.filter(function(d){ return !d._done; }).length;
+    const fixK=allK.filter(d=>['ret','fix'].includes(lgKindGroup(d.kind))&&!d._done).length;
+    const borK=allK.filter(d=>lgKindGroup(d.kind)==='out'&&!d._done).length;
+    const on = {
+      open:   dOk === 'open' && !lgFilter,
+      done:   dOk === 'done' && !lgFilter,
+      fix: lgFilter==='__repair'&&dOk==='open',
+      borrow: lgFilter==='出货'&&dOk==='open'
+    };
+    const items = lgTab==='devices'?[{id:'all',lab:'往来流水',val:allK.length,sub:'累计记录',c:'#2a5db0'},{id:'out',lab:'出货',val:allK.filter(d=>lgKindGroup(d.kind)==='out').length,sub:'记录笔数',c:'#2e5192'},{id:'in',lab:'进货 / 收货',val:allK.filter(d=>lgKindGroup(d.kind)==='in').length,sub:'记录笔数',c:'#1a7040'},{id:'repair',lab:'维修 / 返修',val:allK.filter(d=>['ret','fix'].includes(lgKindGroup(d.kind))).length,sub:'记录笔数',c:'#7048e8'}]:[
+      {id:'open',   lab:'未完结', val:openK, sub:'全部 ' + allK.length + ' 条', c:'#2a5db0'},
+      {id:'done',   lab:'已完结', val:allK.length - openK, sub:'可随时取消', c:'#1a7040'},
+      {id:'fix',    lab:'维修 / 返修', val:fixK, sub:'未完结', c:'#7048e8'},
+      {id:'borrow', lab:'出货', val:borK, sub:'未完结', c:'#2e5192'}
+    ];
+    kpBox.innerHTML = items.map(function(i){
+      return '<button class="kpi' + (on[i.id] ? ' on' : '') + '" data-lgkpi="' + i.id + '"' +
+        ' title="' + i.lab + ' ' + i.val + ' · ' + i.sub + '">' +
+        '<div class="lab"><span class="dot" style="background:' + i.c + '"></span>' + i.lab + '</div>' +
+        '<div class="val">' + i.val + '</div>' +
+        '<div class="sub">' + i.sub + '</div></button>';
+    }).join('');
+    kpBox.querySelectorAll('[data-lgkpi]').forEach(function(b){
+      b.onclick = function(){
+        const k = b.dataset.lgkpi; liteDueOnly=false;
+        if(lgTab==='devices'){if(lgEdit)return;const v={all:'',out:'出货',in:'__in',repair:'__repair'}[k]||'';lgFilter=lgFilter===v?'':v;lgRenderBody();return;}
+        if(k === 'open'){ lgFilter = ''; lgDone = (lgDone === 'open') ? 'all' : 'open'; }
+        else if(k === 'done'){ lgFilter = ''; lgDone = (lgDone === 'done') ? 'all' : 'done'; }
+        else {
+          const kind = (k === 'fix') ? '__repair' : '出货';
+          if(lgFilter === kind && lgDone === 'open'){ lgFilter = ''; lgDone = 'all'; }
+          else { lgFilter = kind; lgDone = 'open'; }
+        }
+        lgRenderBody();
+      };
+    });
   }
+  /* 类型筛选条：和项目列表的阶段 chips 同一套组件（全部 / 各类别 + 条数） */
   const chipsBox = document.getElementById('lgKindChips');
   if(chipsBox){
-    const allRows = allScope;
+    const allRows = lgMerge(lgTab).filter(d=>!liteProjectFilter||rc4ConfirmedKey(d)===liteProjectFilter);
     const kinds = Array.from(new Set(allRows.map(function(d){ return d.kind; }).filter(Boolean)));
     const cntKind = function(k){ return allRows.filter(function(d){ return d.kind === k; }).length; };
     chipsBox.innerHTML =
@@ -6815,9 +6753,10 @@ function lgRenderBody(){
           esc(k) + '<span class="n">' + cntKind(k) + '</span></button>';
       }).join('');
     chipsBox.querySelectorAll('[data-lgk]').forEach(function(b){
-      b.onclick = function(){ lgFilter = b.dataset.lgk || ''; lgRenderBody(); };
+      b.onclick = function(){ if(lgEdit)return toast('请先保存或取消当前编辑');lgFilter = b.dataset.lgk || ''; lgRenderBody(); };
     });
   }
+  /* 完结筛选：换页签/切状态后把下拉切回当前值，避免显示与数据不一致 */
   const selD = document.getElementById('lgDone');
   const doneOk = (lgDone === 'open' || lgDone === 'done') ? lgDone : 'all';
   if(selD) selD.value = doneOk;
@@ -6826,49 +6765,42 @@ function lgRenderBody(){
     if(doneOk === 'done') return !!d._done;
     return true;
   };
+  /* 日期区间筛选：按归一化后的 YYYY-MM-DD 比较，缺日期的在设了区间时排除 */
+  const passDate = function(d){
+    if(!lgDateFrom && !lgDateTo) return true;
+    const s = d._d || '';
+    if(!s) return false;
+    if(lgDateFrom && s < lgDateFrom) return false;
+    if(lgDateTo && s > lgDateTo) return false;
+    return true;
+  };
 
   let head = '', body = '', total = 0, shown = 0, addr = '', countPrefix = '', cols = null, openN = 0;
   const tr = function(cells, attrs){ return '<tr' + (attrs || '') + '>' + cells + '</tr>'; };
-  const sumBar = document.getElementById('lgSummaryBar');
+  const adding = lgEdit && lgEdit.tab === lgTab && lgEdit.isNew;
 
   if(lgTab === 'devices'){
-    const res = lgFilteredDevices();
-    const all = res.all, list = res.list;
-    total = all.length;
+    const all = lgMerge('devices').filter(d=>!liteProjectFilter||rc4ConfirmedKey(d)===liteProjectFilter||lgEdit&&String(d.id)===String(lgEdit.id)); total = all.length;
     openN = all.filter(function(d){ return !d._done; }).length;
+    const list = all.filter(function(d){ return (lgEdit&&!lgEdit.isNew&&String(d.id)===String(lgEdit.id))||((!liteDueOnly || liteIsDue(d)) && (!lgFilter || d.kind === lgFilter || (lgFilter==='出货'&&lgKindGroup(d.kind)==='out') || (lgFilter==='__repair'&&['ret','fix'].includes(lgKindGroup(d.kind))) || (lgFilter==='__in'&&lgKindGroup(d.kind)==='in')) && passDone(d) && passDate(d) && lgHit(d, q)); });
     shown = list.length;
-    if(sumBar){
-      sumBar.hidden = false;
-      const inQ  = sumQty(list.filter(d => lgKindGroup(d.kind) === 'in'));
-      const outQ = sumQty(list.filter(d => lgKindGroup(d.kind) === 'out'));
-      const retQ = sumQty(list.filter(d => lgKindGroup(d.kind) === 'ret'));
-      const fixQ = sumQty(list.filter(d => lgKindGroup(d.kind) === 'fix'));
-      const vCnt = list.reduce((acc, d) => acc + lgVoucherList(d.id).length, 0);
-      sumBar.innerHTML =
-        '<div>当前展示 <b>' + shown + '</b> 笔（总 <b>' + total + '</b> 笔） · 数量合计 <b>' + lgFmtNum(sumQty(list)) + '</b> 件 · 凭证 <b>' + vCnt + '</b> 张' + (lgMonth ? ' · 月份 <b>' + esc(lgMonth) + '</b>' : '') + '</div>' +
-        '<div class="lgSumParts">' +
-          '<span class="lgSumTag"><i style="background:#059669"></i>进货 <b>' + lgFmtNum(inQ) + '</b></span>' +
-          '<span class="lgSumTag"><i style="background:#2563eb"></i>出货 <b>' + lgFmtNum(outQ) + '</b></span>' +
-          '<span class="lgSumTag"><i style="background:#d97706"></i>返修收 <b>' + lgFmtNum(retQ) + '</b></span>' +
-          '<span class="lgSumTag"><i style="background:#7c3aed"></i>维修出 <b>' + lgFmtNum(fixQ) + '</b></span>' +
-        '</div>';
-    }
     cols = [null,null,null,null,null];
-    const dtOn = !!(lgDateSort || lgDateFrom || lgDateTo || lgMonth);
+    const dtOn = !!(lgDateSort || lgDateFrom || lgDateTo);
     head = '<tr><th class="thDt' + (dtOn ? ' on' : '') + '">' +
         '<button class="thSort" data-dtopen="1" title="按日期排序 / 筛选">日期' +
         '<i class="thCaret">' + (lgDateSort === 'desc' ? '↓' : lgDateSort === 'asc' ? '↑' : '▾') + '</i></button></th>' +
-      '<th colspan="4" class="rc412TicketHeadLabel">独立设备流水 · 型号 / 物流 / 往来方 / 单据凭证（只读）</th></tr>';
-    body = list.map(function(d){
+      '<th colspan="4" class="rc412TicketHeadLabel">设备往来 · 全部核心信息直显</th></tr>';
+    body = list.map(function(d, i){
       const on = lgOpen.has(String(d.id));
-      return tr('<td colspan="5" class="rc412TicketCell">'+rc412TicketHTML(d,on)+'</td>', ' class="rc412TicketRow"');
+      const editing = lgEdit && lgEdit.tab === lgTab && !lgEdit.isNew && String(lgEdit.id) === String(d.id);
+      return tr('<td colspan="5" class="rc412TicketCell">'+rc412TicketHTML(d,on,editing)+'</td>', ' class="rc412TicketRow"');
     }).join('');
-    if(E.deviceNotes && E.deviceNotes.length && !q && !lgFilter && !lgMonth && doneOk === 'all'){
+    if(adding) body = tr('<td colspan="5" class="lgEditCell">' + lgFormHTML(lgTab, Object.assign({},lgEdit.rec||{date:todayStr()},lgEdit.draft||{}), true) + '</td>', ' class="lgEditRow lgAddRow"') + body;
+    if(E.deviceNotes && E.deviceNotes.length && !q && !lgFilter && doneOk === 'all'){
       body += tr('<td colspan="5" class="lgNotes"><b>原表盘库 / 备注行</b>' +
         E.deviceNotes.map(function(n){ return esc(n.text); }).join(' ／ ') + '</td>', '');
     }
   }else if(lgTab === 'stock'){
-    if(sumBar) sumBar.hidden = true;
     const all = lgMerge('stock'); total = all.length;
     openN = all.filter(function(d){ return !d._done; }).length;
     const list = all.filter(function(d){ return (!lgFilter || d.place === lgFilter) && passDone(d) && lgHit(d, q); });
@@ -6876,13 +6808,16 @@ function lgRenderBody(){
     cols = [100,104,180,84,180,88,null,132];
     head = '<tr><th>日期</th><th>位置</th><th>项目</th><th>公司</th><th>品牌 / 型号</th><th>数量</th><th>备注</th><th>操作</th></tr>';
     body = list.map(function(d){
-      return tr(
+      const editing = lgEdit && lgEdit.tab === lgTab && !lgEdit.isNew && String(lgEdit.id) === String(d.id);
+      const main = tr(
         lgDateCell(d) + lgCell(d.place, '') + lgProjCell(d.proj) + lgCell(d.co, '') +
-        lgCell(d.brand, 'lgModel') + lgCell(d.qty, 'lgQty') + lgCell(d.note, 'lgRes') + '<td>—</td>',
-        ' class="lgRow' + (d._pin ? ' pinned' : '') + (d._done ? ' done' : '') + '"');
+        lgCell(d.brand, 'lgModel') + lgCell(d.qty, 'lgQty') + lgCell(d.note, 'lgRes') + lgOpsCell(d),
+        ' class="lgRow' + (editing ? ' editing' : '') + (d._pin ? ' pinned' : '') + (d._done ? ' done' : '') + '"');
+      const editRow = editing ? tr('<td colspan="8" class="lgEditCell">' + lgFormHTML(lgTab, Object.assign({},d,lgEdit.draft||{}), false) + '</td>', ' class="lgEditRow"') : '';
+      return main + editRow;
     }).join('');
+    if(adding) body = tr('<td colspan="8" class="lgEditCell">' + lgFormHTML(lgTab, Object.assign({},lgEdit.rec||{date:todayStr()},lgEdit.draft||{}), true) + '</td>', ' class="lgEditRow lgAddRow"') + body;
   }else{
-    if(sumBar) sumBar.hidden = true;
     const groups = E.logistics || [];
     const gi = Math.min(groups.length - 1, Math.max(0, (lgGroup || 1) - 1));
     const g = groups[gi] || {addr:'', items:[]};
@@ -6901,22 +6836,23 @@ function lgRenderBody(){
 
   const box = document.getElementById('lgBody');
   if(box){
+    /* 固定列宽：否则跨 8 列的编辑表单会把 auto 布局的列宽挤变形，点编辑时整张表会跳 */
     const colHtml = cols ? '<colgroup>' + cols.map(function(w){
       return w ? '<col style="width:' + w + 'px">' : '<col>';
     }).join('') + '</colgroup>' : '';
     box.innerHTML = (addr ? '<div class="lgAddr"><b>收货地址</b>' + esc(addr) + '</div>' : '') +
       '<div class="lgScroll"><table class="lgTbl'+(lgTab==='devices'?' rc411LgTable':'')+'">' + colHtml + '<thead>' + head + '</thead><tbody>' +
-      (body || '<tr><td class="lgEmpty" colspan="8">' + ((q || lgFilter || lgMonth || lgDateFrom || lgDateTo || doneOk !== 'all') ? '没有匹配的记录' : '还没有记录') + '</td></tr>') +
+      (body || '<tr><td class="lgEmpty" colspan="8">' + ((q || lgFilter || doneOk !== 'all') ? '没有匹配的记录' : '还没有记录') + '</td></tr>') +
       '</tbody></table></div>';
   }
 
+  const mod = lgModCount(lgTab);
+  /* 与项目列表同一个位置、同一套文案：筛选条件 + 命中条数 */
   const scope = document.getElementById('lgScope');
   if(scope){
     const parts = [];
-    const fLabels = {'__in':'进货 / 入库','__out':'正常出货','__ret':'返修收货','__fix':'维修出货','__repair':'维修 / 返修'};
     if(liteDueOnly) parts.push('到期跟进');
-    if(lgFilter) parts.push(fLabels[lgFilter] || lgFilter);
-    if(lgMonth) parts.push(lgMonth);
+    if(lgFilter) parts.push(lgFilter==='__repair'?'维修 / 返修':lgFilter==='__in'?'进货 / 收货':lgFilter);
     if(doneOk === 'open') parts.push('未完结');
     if(doneOk === 'done') parts.push('已完结');
     if(lgDateSort) parts.push('日期' + (lgDateSort === 'desc' ? '↓' : '↑'));
@@ -6925,49 +6861,73 @@ function lgRenderBody(){
       (parts.length||lgTab==='devices' ? '' : ' · 未完结 ' + openN);
   }
   const addB = document.getElementById('lgAdd');
-  if(addB) addB.style.display = 'none';
+  if(addB) addB.style.display = editable ? '' : 'none';
   const resetB = document.getElementById('lgReset');
-  if(resetB) resetB.style.display = 'none';
+  if(resetB){
+    resetB.style.display = editable ? '' : 'none';
+    resetB.textContent = mod ? ('还原改动 ' + mod) : '还原改动';
+    resetB.disabled = !mod;
+    resetB.classList.toggle('off', !mod);
+  }
   const csvB = document.getElementById('lgCsv');
   if(csvB) csvB.style.display = (lgTab === 'logistics') ? 'none' : '';
 
+  /* 本视图内的交互（每次重渲染都要重绑） */
   const rootEl = document.getElementById('ledger');
   if(rootEl){
-    rc411LedgerBind(rootEl);
-    lgHydrateVouchers(rootEl);
-    rootEl.querySelectorAll('[data-lgcopy]').forEach(b => {
-      b.onclick = ev => { ev.stopPropagation(); lgCopyText(b.dataset.lgcopy); };
-    });
+    rc411LedgerBind(rootEl);lgHydrateVouchers(rootEl);
+    rootEl.querySelectorAll('[data-rc414-repeat]').forEach(b=>b.onclick=()=>{if(lgEdit)return;const d=lgMerge('devices').find(x=>String(x.id)===b.dataset.rc414Repeat);if(!d)return;const l=liteLink(d);lgStartAdd({kind:d.kind,proj:l.state==='linked'?l.project.proj:d.proj,projectKey:l.state==='linked'?liteRef(l.project):'',projectUnlinked:d.projectUnlinked||'',party:d.party||''});});
     rootEl.querySelectorAll('[data-dtopen]').forEach(function(b){
-      b.onclick = function(ev){ ev.stopPropagation(); openDatePop(b); };
+      b.onclick = function(ev){ ev.stopPropagation(); if(lgEdit)return toast('请先保存或取消当前编辑');openDatePop(b); };
+    });
+    rootEl.querySelectorAll('[data-lgedit]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(lgEdit){toast('请先完成当前编辑');return;}const focus=b.dataset.rc415Focus;liteEditRow(b.dataset.lgedit);if(!focus)return;const form=document.getElementById('lgForm');if(!form)return;let target;if(focus==='association')target=form.querySelector('#liteProjectSelect');else if(/^(name|qty):\d+$/.test(focus)){const [key,n]=focus.split(':');target=form.querySelectorAll('[data-rc414-'+key+']')[Number(n)];}else target=Array.from(form.querySelectorAll('[data-f]')).find(el=>el.dataset.f===focus);target?.focus({preventScroll:true});});
+    rootEl.querySelectorAll('[data-rc4-view]').forEach(b=>b.onclick=()=>{if(lgEdit)return;const id=b.dataset.rc4View;if(lgOpen.has(id))lgOpen.delete(id);else lgOpen.add(id);lgRenderBody();});
+    rootEl.querySelectorAll('[data-rc4-flow]').forEach(b=>b.onclick=()=>liteEditRow(b.dataset.rc4Flow,true));
+    rootEl.querySelectorAll('[data-lgmenu]').forEach(function(b){
+      b.onclick = function(ev){ ev.stopPropagation(); lgRowMenu(b); };
+    });
+    rootEl.querySelectorAll('[data-lgpin]').forEach(function(b){
+      b.onclick = function(ev){ ev.stopPropagation(); if(lgEdit)return toast('请先保存或取消当前编辑');lgTogglePin(lgTab, b.dataset.lgpin); };
+    });
+    rootEl.querySelectorAll('[data-lgdone]').forEach(function(b){
+      b.onclick = function(ev){ ev.stopPropagation(); lgToggleDone(lgTab, b.dataset.lgdone); };
+    });
+    rootEl.querySelectorAll('[data-lgnew]').forEach(function(b){
+      b.onclick = function(ev){ ev.stopPropagation(); lgStartAdd(); };
     });
     rootEl.querySelectorAll('[data-lgopen]').forEach(function(b){
       b.onclick = function(ev){
         ev.stopPropagation();
         const r = DATA.filter(function(x){ return String(x.idx) === String(b.dataset.lgopen); })[0];
-        if(r) rc45Navigate(r.idx,false,'records'); else toast('未找到对应项目');
+        if(lgEdit){toast('请先完成当前编辑');return;}if(r) rc45Navigate(r.idx,false,'records'); else toast('未找到对应项目');
       };
     });
+    const form=rootEl.querySelector('#lgForm');if(form){
+      liteEventBind(form);rc420Bind(form);rc414Bind(form);
+      const remember=()=>{if(lgEdit)lgEdit.draft=lgReadForm();};form.addEventListener('input',remember);form.addEventListener('change',remember);
+      const select=form.querySelector('#liteProjectSelect');const update=()=>{const p=liteByRef(select.value);if(p&&(lgEdit?.isNew||!form.querySelector('[data-f=proj]').value.trim()))form.querySelector('[data-f=proj]').value=p.proj;remember();};if(select){const refresh=()=>{update();rc410ProjectContext(form);remember();};select.addEventListener('change',refresh);rc410ProjectContext(form);}
+      const confirm=form.querySelector('#liteConfirmCandidate');if(confirm)confirm.onclick=()=>{select.value=confirm.dataset.ref;update();rc410ProjectContext(form);remember();confirm.remove();};
+    }
+    const search=rootEl.querySelector('#lgQ');if(search)search.disabled=!!lgEdit;const done=rootEl.querySelector('#lgDone');if(done)done.disabled=!!lgEdit;
+    const sv = rootEl.querySelector('[data-lgsave]');
+    if(sv) sv.onclick = lgSaveForm;
+    const cc = rootEl.querySelector('[data-lgcancel]');
+    if(cc) cc.onclick = function(){ lgEdit = null; lgRenderBody(); };
+    const dn = rootEl.querySelector('[data-lgdelnow]');
+    if(dn) dn.onclick = function(){ if(lgEdit) lgDeleteRow(lgEdit.tab, lgEdit.id); };
   }
 }
 
-/* ---------- 导出本表（按当前筛选范围导出干净对账 CSV） ---------- */
+/* ---------- 导出本表 ---------- */
 function lgExportCsv(tab){
-  const rows = tab === 'devices' ? lgFilteredDevices().list : lgMerge(tab);
+  const rows = lgMerge(tab);
   let head, line;
   if(tab === 'devices'){
-    head = ['日期','流水类型','设备明细','数量汇总','快递公司','快递单号','寄回单号','往来方','去向/客户','关联项目(选填)','收发地址','凭证数','备注'];
+    head = ['日期','类型','项目','进出方','型号','数量','物流单号','地址','原因','结果','备注','下一步','下次跟进（历史）','状态（历史）','来源','寄回物流单号','处理履历(JSON)','快递公司','设备明细(JSON)'];
     line = function(d){
-      const items = rc414Items(d).map(i => [i.name, i.qty].filter(Boolean).join(' × ')).filter(Boolean).join('；');
-      const qtySum = lgRowQtyNum(d);
-      const link = liteLink(d);
-      const projName = link.state === 'linked' && link.project ? link.project.proj : '';
-      return [
-        d.date || '', d.kind || '', items || d.model || '', qtySum ? lgFmtNum(qtySum) : (d.qty || ''),
-        d.rc412Carrier || '', d.waybill || '', d.returnWaybill || '',
-        d.party || '', d.proj || '', projName, d.addr || '',
-        String(lgVoucherList(d.id).length), d.note || ''
-      ];
+      return [d.date, d.kind, d.proj, d.party, d.model, d.qty, d.waybill, d.addr, d.reason, d.result, d.note,d.nextAction,d.nextDate,
+        d.rc412Movement==='1'?'':d._done ? '已完结' : '未完结',
+        d._new ? '新增' : (d._edited ? '已改' : '源表'),d.returnWaybill,d.liteHistory,d.rc412Carrier,d.rc412Items];
     };
   }else{
     head = ['日期','位置','项目','公司','品牌/型号','数量','备注','状态','来源'];
@@ -6981,12 +6941,12 @@ function lgExportCsv(tab){
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (tab === 'devices' ? '设备台账_' + (lgMonth || todayStr()) : '库存台账_' + todayStr()) + '.csv';
+  a.download = '台账_' + (tab === 'devices' ? '设备进出' : '库存台账') + '_' + todayStr() + '.csv';
   a.click();
-  toast('已导出 ' + rows.length + ' 条对账记录');
+  toast('已导出 ' + rows.length + ' 行');
 }
 
-/* 日期列表头弹层：排序方向 + 起止日期 */
+/* 日期列表头弹层：排序方向 + 起止日期，跟表格类工具的用法一致 */
 function openDatePop(btn){
   document.querySelectorAll('.dtPop, .rowMenu').forEach(function(x){ x.remove(); });
   const m = document.createElement('div');
@@ -7012,12 +6972,11 @@ function openDatePop(btn){
     b.onclick = function(){ lgDateSort = b.dataset.sort; m.remove(); lgRenderBody(); };
   });
   m.querySelector('[data-dtact="reset"]').onclick = function(){
-    lgDateSort = ''; lgDateFrom = ''; lgDateTo = ''; lgMonth = ''; m.remove(); lgRenderBody();
+    lgDateSort = ''; lgDateFrom = ''; lgDateTo = ''; m.remove(); lgRenderBody();
   };
   m.querySelector('[data-dtact="ok"]').onclick = function(){
     lgDateFrom = m.querySelector('[data-dt="from"]').value || '';
     lgDateTo   = m.querySelector('[data-dt="to"]').value || '';
-    if(lgDateFrom || lgDateTo) lgMonth = '';
     m.remove(); lgRenderBody();
   };
   setTimeout(function(){
@@ -7026,35 +6985,34 @@ function openDatePop(btn){
   }, 0);
 }
 
-/* 访客模式禁止新增 */
-function lgStartAdd(){ return false; }
+/* 新增一条记录：工具栏的「＋ 新增记录」和每行操作列的「＋」都走这里 */
+function lgStartAdd(prefill={}){return false;
+  if(!lgTabEditable()||lgEdit){toast('请先完成当前编辑');return;}
+  const linked=liteByRef(liteProjectFilter);if(linked)prefill=Object.assign({proj:linked.proj,projectKey:liteRef(linked)},prefill);
+  liteDueOnly=false; lgDone='all'; lgFilter=''; lgQ=''; lgDateFrom=''; lgDateTo=''; const q=document.getElementById('lgQ');if(q)q.value='';
+  let newId;try{newId=lgNewRecordId(lgTab);}catch(e){toast(e.message);return;}
+  lgEdit = {tab: lgTab, id:newId,
+            isNew: true, rec: Object.assign({date:todayStr(),kind:'出货'},prefill)};
+  lgOpen.clear();
+  lgRenderBody();
+  const first = document.querySelector('#lgForm [data-f]');
+  if(first) first.focus();
+}
 
 /* ---------- 绑定（外壳只建一次） ---------- */
 function lgBind(){
   const rootEl = document.getElementById('ledger');
+  rootEl.addEventListener('click',e=>{if(lgEdit&&!e.target.closest('#lgForm')&&e.target.closest('button,select,input')){e.preventDefault();e.stopImmediatePropagation();toast('请先保存或取消当前台账编辑');}},true);
   rootEl.querySelectorAll('#lgTabs button').forEach(function(b){
     b.onclick = function(){
-      lgTab = b.dataset.lgtab; lgFilter = ''; lgMonth = ''; lgQ = ''; lgGroup = 1; lgDone = 'all';
+      lgTab = b.dataset.lgtab; lgFilter = ''; lgQ = ''; lgGroup = 1; lgDone = 'all';
       lgOpen.clear(); lgEdit = null;
       rootEl.querySelectorAll('#lgTabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
       const qi = document.getElementById('lgQ'); if(qi) qi.value = '';
       lgRenderBody();
     };
   });
-  const monthSel = document.getElementById('lgMonth');
-  if(monthSel) monthSel.onchange = function(e){
-    lgMonth = e.target.value || '';
-    if(lgMonth){ lgDateFrom = ''; lgDateTo = ''; }
-    lgRenderBody();
-  };
-  const thisMonthBtn = document.getElementById('lgThisMonth');
-  if(thisMonthBtn) thisMonthBtn.onclick = function(){
-    const ym = todayStr().slice(0, 7);
-    lgMonth = (lgMonth === ym) ? '' : ym;
-    if(lgMonth){ lgDateFrom = ''; lgDateTo = ''; }
-    lgRenderBody();
-  };
-  const dueBtn=document.getElementById('liteDue'); if(dueBtn)dueBtn.onclick=()=>{liteDueOnly=!liteDueOnly;if(liteDueOnly){lgDone='open';lgFilter='';lgMonth='';lgDateFrom='';lgDateTo='';}lgRenderBody();};
+  const dueBtn=document.getElementById('liteDue'); if(dueBtn)dueBtn.onclick=()=>{liteDueOnly=!liteDueOnly;if(liteDueOnly){lgDone='open';lgFilter='';lgDateFrom='';lgDateTo='';}lgRenderBody();};
   const dateBtn=document.getElementById('liteDate');if(dateBtn)dateBtn.onclick=()=>openDatePop(dateBtn);
   const qi = document.getElementById('lgQ');
   if(qi) qi.oninput = function(e){ lgQ = e.target.value; lgRenderBody(); };
@@ -7065,6 +7023,8 @@ function lgBind(){
     else lgFilter = v;
     lgRenderBody();
   };
+  const addB = document.getElementById('lgAdd');
+  if(addB) addB.onclick = function(){ lgStartAdd(); };
   const dsel = document.getElementById('lgDone');
   if(dsel) dsel.onchange = function(e){ liteDueOnly=false; lgDone = e.target.value || 'all'; lgRenderBody(); };
   const fb = document.getElementById('lgFootBtn');
@@ -7075,8 +7035,16 @@ function lgBind(){
     if(open) box.removeAttribute('hidden'); else box.setAttribute('hidden', '');
     fb.setAttribute('aria-expanded', open ? 'true' : 'false');
   };
+  const resetB = document.getElementById('lgReset');
+  if(resetB) resetB.onclick = function(){ lgResetTab(lgTab); };
   const csvB = document.getElementById('lgCsv');
   if(csvB) csvB.onclick = function(){ lgExportCsv(lgTab); };
+  /* Esc 取消编辑；Ctrl/⌘+Enter 保存 */
+  rootEl.addEventListener('keydown', function(e){
+    if(!lgEdit) return;
+    if(e.key === 'Escape'){ e.preventDefault(); lgEdit = null; lgRenderBody(); return; }
+    if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); lgSaveForm(); }
+  });
 }
 
 function renderLedger(){
@@ -11045,7 +11013,7 @@ function flowTimeline(r){
   if(meta.note) out.push({date:'', text:'备注：' + meta.note, kind:'note'});
   /* 4) 进展节点 */
   (r.entries||[]).forEach(e=>{
-    out.push({date: e.date || '', text: e.text, kind:'log', delivery135:!!e.chain130, fix: !!e.fix, local: !!e.local, ts: e.ts, nodeTag: e.nodeTag || '', voucherSigs: e.voucherSigs});
+    out.push({date: e.date || '', text: e.text, kind:'log', delivery135:!!e.chain130, fix: !!e.fix, local: !!e.local, ts: e.ts, voucherSigs:e.voucherSigs});
   });
   out.push(...rc411EventsFor(r));
   out.push(...rc414ConfigEventsFor(r));
@@ -11061,49 +11029,6 @@ function flowTimeline(r){
     seen.add(sig); dedup.push(x);
   });
   return dedup;
-}
-function afFindNodeVouchers(r, sigs){
-  if(!r || !Array.isArray(sigs) || !sigs.length || typeof IMGX === 'undefined' || !IMGX) return [];
-  const keys = [...new Set([r.k, ...(r.aliasKeys || [])])];
-  const sigSet = new Set(sigs), found = [], seen = new Set();
-  for(const k of keys){
-    const bucket = IMGX[k];
-    if(!bucket) continue;
-    for(const kind of ['sign', 'site', 'equip']){
-      for(const o of (bucket[kind] || [])){
-        const s = o.sig || ((o.orig || o.name || '') + '|' + (o.size || 0));
-        if(sigSet.has(s) && !seen.has(s)){ seen.add(s); found.push({ src: o.data, cap: o.name || '节点凭证' }); }
-      }
-    }
-  }
-  return found;
-}
-function afNodeVouchersHTML(r, x){
-  const imgs = afFindNodeVouchers(r, x && x.voucherSigs);
-  if(!imgs.length) return '';
-  return '<div class="afNodeVouchers139">' + imgs.map(im =>
-    '<button type="button" class="afNodeVCard139" data-afv-src="' + esc(im.src) + '" data-afv-cap="' + esc(im.cap) + '" title="' + esc(im.cap) + '">' +
-      '<img data-afv-img="' + esc(im.src) + '" alt="' + esc(im.cap) + '" loading="lazy" decoding="async">' +
-    '</button>'
-  ).join('') + '</div>';
-}
-function afHydrateNodeVouchers(root){
-  if(!root) return;
-  root.querySelectorAll('img[data-afv-img]').forEach(img => {
-    const src = img.dataset.afvImg;
-    if(!src || img.dataset.afvDone) return;
-    img.dataset.afvDone = '1';
-    if(typeof thumb122 === 'function') thumb122(src).then(u => { if(img.isConnected) img.src = u; }).catch(() => { if(img.isConnected) img.src = src; });
-    else img.src = src;
-  });
-  root.querySelectorAll('button[data-afv-src]').forEach(btn => {
-    if(btn.dataset.afvBound) return;
-    btn.dataset.afvBound = '1';
-    btn.onclick = ev => { ev.stopPropagation(); if(typeof openLB === 'function') openLB(btn.dataset.afvSrc, btn.dataset.afvCap || '节点凭证'); };
-  });
-}
-if(typeof MutationObserver !== 'undefined' && document.body){
-  new MutationObserver(() => { const h = document.getElementById('log135') || document.getElementById('dBody'); if(h) afHydrateNodeVouchers(h); }).observe(document.body, { childList: true, subtree: true });
 }
 /* 时间线上真正的「事件」：状态节点单独放在顶部区，不在这里重复一遍 */
 /* 详情顶部交接摘要：负责人 / 阶段 / 下一步 / 时间 / 凭证，集中一处 */
@@ -11138,9 +11063,11 @@ function flowTimelineHTML(r, limit, category135=0){
   const list = flowEntries(r).filter(x=>!category135||kind135(x)===category135);
   if(!list.length) return '<div class="ftEmpty">还没有进展记录。上面填一条，阶段会跟着自动识别。</div>';
   const KIND = {plan:{lab:'计划'}, note:{lab:'备注'}, log:{lab:'进展'}};
+  /* 最新在上：有日期的按日期倒序（同一天内保持原录入顺序），无日期的垫底 */
   const dated = list.filter(x=>x.date).sort((a,b)=> String(b.date).localeCompare(String(a.date)));
   const undated = list.filter(x=>!x.date);
   const ordered = dated.concat(undated);
+  /* 截断按「天」对齐：从最新的一天开始凑够条数，不把同一天切成两半 */
   let show = ordered, hidden = 0;
   if(limit && ordered.length > limit){
     let i = 0, n = 0;
@@ -11154,6 +11081,7 @@ function flowTimelineHTML(r, limit, category135=0){
     show = ordered.slice(0, i);
     hidden = ordered.length - show.length;
   }
+  /* 按日期分组：同一天只标一次日期，下面的条目都归它 */
   const groups = [];
   show.forEach(x=>{
     const d = x.date || '';
@@ -11169,25 +11097,26 @@ function flowTimelineHTML(r, limit, category135=0){
         : '<b class="nod">未标日期</b><span>'+(n>1? n+' 条':'')+'</span>';
       const draw26=x=>{
         const k = KIND[x.kind] || KIND.log;
+        /* 类型标记只给「计划/备注」：普通进展逐条挂标签只是噪声。
+           标记出现时，正文里重复的「计划」「备注：」前缀去掉，避免同一行说两遍。 */
         let txt = x.text || '';
         let badge = x.delivery135?'<i class="fevK">交付与维修</i>':'';
         if(x.kind === 'plan'){ badge = '<i class="fevK">计划</i>'; if(txt.indexOf('计划') === 0) txt = txt.slice(2); }
         else if(x.kind === 'note'){ badge = '<i class="fevK">备注</i>'; if(txt.indexOf('备注：') === 0) txt = txt.slice(3); }
         else if(x.kind === 'business'){ badge = x.configRef?'<i class="fevK" title="来自已关联台账的设备配置版本引用，只读展示">配置引用</i>':'<i class="fevK" title="来自已关联业务台账，请在原台账维护">台账引用</i>'; }
-        else if(x.nodeTag){
-          const nCls = /验收完成|维修完成/.test(x.nodeTag) ? ' done' : (/报修|维修/.test(x.nodeTag) ? ' fix' : (/安装完毕/.test(x.nodeTag) ? ' wait' : ''));
-          badge += '<i class="afNodeTag139' + nCls + '">' + esc(x.nodeTag) + '</i>';
-        }
         const fix = x.fix? '<i class="pendTag fix">维修</i>' : '';
         const pend = x.pending? '<i class="pendTag">待确认</i>' : '';
+        /* 标记内联在正文前：所有行正文都从同一位置起，窄屏也不浪费一列空白 */
+        const del = (x.kind === 'log'&&!x.delivery135)
+          ? '<button class="fevDel" data-delog="'+curDrawerIdx+'" data-sig="'+esc(logSig(x.date, x.text))+'" title="删除这条进展">×</button>'
+          : '';
         const tm = (x.kind === 'log'||x.kind==='business')? hhmm(x.ts) : '';
         const tTag = tm? '<i class="fevTm">'+tm+'</i>' : '';
         if(x.configRef){
           txt=txt.replace(/^【设备配置引用】/,'');
           if(x.configStatus!=='verified')badge+='<i class="pendTag">'+(x.configStatus==='mismatch'?'快照不符':'仅有快照')+'</i>';
         }
-        const vStrip = afNodeVouchersHTML(r, x);
-        return '<div class="fev '+x.kind+'"><span class="fevT">'+badge+tTag+esc(txt)+fix+pend+vStrip+'</span></div>';
+        return '<div class="fev '+x.kind+'"><span class="fevT">'+badge+tTag+esc(txt)+fix+pend+afNodeVouchersHTML(r,x)+'</span>'+del+'</div>';
       };
       const evs=blocks26(g.items).map(b=>{
         const body=b.items.map(draw26).join('');
@@ -11533,34 +11462,5 @@ write('fInfo',rest.join('；'));
 msg.textContent='已填 '+count+' 项'+(rest.length?' · 请核对备注':'')+(skip?' · '+skip+' 项未替换，请核对原文':'')+(!$('fProj').value?' · 请补项目名称':'');
 }
 raw.addEventListener('paste',()=>setTimeout(()=>{if(raw.value.trim())fill()},0));raw.addEventListener('input',e=>{if(e.inputType==='insertFromPaste')fill()});btn.onclick=fill;
-})();
-(()=>{
-  const ITEMS=[{v:'workbench',icon:'◪',label:'工作台'},{v:'list',icon:'☰',label:'项目'},{v:'board',icon:'▤',label:'看板'},{v:'ledger',icon:'▦',label:'台账'}];
-  function syncActive(){
-    const nav=document.getElementById('mobTabBar140');
-    if(!nav||typeof ui==='undefined')return;
-    nav.querySelectorAll('[data-mobv]').forEach(b=>{const a=b.dataset.mobv===ui.view;b.classList.toggle('on',a);b.setAttribute('aria-current',a?'page':'false');});
-  }
-  function mount(){
-    if(document.getElementById('mobTabBar140'))return;
-    const nav=document.createElement('nav');nav.id='mobTabBar140';nav.className='mobTabBar140';nav.setAttribute('aria-label','移动端快捷导航');
-    nav.innerHTML=ITEMS.map(it=>'<button type="button" data-mobv="'+it.v+'"><i aria-hidden="true">'+it.icon+'</i><span>'+it.label+'</span></button>').join('');
-    document.body.appendChild(nav);
-    nav.addEventListener('click',e=>{
-      const btn=e.target.closest('[data-mobv]');if(!btn)return;
-      const seg=document.querySelector('#viewSeg button[data-v="'+btn.dataset.mobv+'"]');
-      if(seg)seg.click();
-      window.scrollTo({top:0,behavior:'smooth'});syncActive();
-    });
-    const topBtn=document.createElement('button');topBtn.type='button';topBtn.id='mobTopBtn140';topBtn.className='mobTopBtn140';topBtn.setAttribute('aria-label','回到顶部');topBtn.title='回到顶部';topBtn.textContent='↑';
-    topBtn.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-    document.body.appendChild(topBtn);
-    let tk=false;
-    window.addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{tk=false;topBtn.classList.toggle('on',window.scrollY>420);});}},{passive:true});
-    const vs=document.getElementById('viewSeg');
-    if(vs&&typeof MutationObserver!=='undefined')new MutationObserver(syncActive).observe(vs,{attributes:true,subtree:true,attributeFilter:['class']});
-    syncActive();
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
 })()</script></body></html>
