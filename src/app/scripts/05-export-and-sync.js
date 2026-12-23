@@ -373,9 +373,10 @@ async function reuse102(remote,local){
  const p=remote.data,v=proof102;
  if(scMode!=='cloud'||!v||!p||v.stamp!==stamp102(p)||Date.now()<v.at||Date.now()-v.at>600000||
     p.counts.images!==local.images.length||p.rc47ImageHash!==await scHash(local.ih))return false;
+ if(v.token&&remote.token&&v.token===remote.token&&Date.now()-v.at<45000)return v===proof102;
  const c=await cloudInit();
- for(let i=0;i<v.rows.length;i+=24){
-  const group=v.rows.slice(i,i+24),q=c.database.from('pm_files').select('name,ts');
+ for(let i=0;i<v.rows.length;i+=60){
+  const group=v.rows.slice(i,i+60),q=c.database.from('pm_files').select('name,ts');
   if(typeof q.in!=='function')return false;
   const result=await q.in('name',group.map(x=>x.name));
   if(result.error||!Array.isArray(result.data)||result.data.length!==group.length||
@@ -383,6 +384,7 @@ async function reuse102(remote,local){
    proof102=null;return false;
   }
  }
+ v.at=Date.now();if(remote.token)v.token=remote.token;
  return v===proof102;
 }
 var wake104=false;
@@ -436,7 +438,7 @@ async function deltaImages(remote,local,parts=null){
  }
  if(await scHash((await scImageHashes(all)).sort())!==p.rc47ImageHash)throw Error('图片总校验失败，已暂停同步');
  if(parts)parts.push(...m.map(x=>({...x})));
- proof102={at:Date.now(),stamp:stamp102(p),rows:stamps};
+ proof102={at:Date.now(),token:remote.token||null,stamp:stamp102(p),rows:stamps};
  return all
 }
 async function scRemoteImages(remote,verifiedParts=null){
@@ -449,7 +451,7 @@ async function scRemoteImages(remote,verifiedParts=null){
  if(missing.length&&(!Number.isInteger(p.counts?.images)||p.counts.images!==all.length))throw Error('缺少云端图片分片：'+missing[0]);}else if(!Array.isArray(manifest)||Number(p.counts?.images||0)>0){const row=await scReadRow(SYNC_IMGS);if(row)all=l5ValidateImages(row.payload.images);else if(Number(p.counts?.images||0)>0)throw Error('缺少云端图片文件');}if(Number.isInteger(p.counts?.images)&&p.counts.images!==all.length)throw Error('云端图片总数不符，停止同步');progress105('校验图片完整性');if(p.rc47ImageHash&&p.rc47ImageHash!==await scHash((await scImageHashes(all)).sort()))throw Error('云端图片校验失败');
  if(scMode==='cloud'&&p.rc47ImageHash&&p.counts?.images===all.length&&Array.isArray(manifest)&&
    stamps.length===manifest.length&&(stamps.length||!all.length)&&stamps.every(x=>x.ts!=null)){
-  proof102={at:Date.now(),stamp:stamp102(p),rows:stamps};
+  proof102={at:Date.now(),token:remote.token||null,stamp:stamp102(p),rows:stamps};
  }
  return all;}
 function scId(){return Date.now().toString(36)+'_'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
@@ -465,7 +467,7 @@ async function part103(name,image,rev,ts,i,total){
    return saved||await scPart(name);
   }catch(e){
    if(!transient103(e))throw e;
-   if(attempt>=2||navigator.onLine===false)throw Error('网络中断，已核验 '+i+' / '+total+' 张，重试时将核对已上传图片');
+   if(attempt>=3||navigator.onLine===false)throw Error('网络中断，已核验 '+i+' / '+total+' 张，重试时将核对已上传图片');
    progress105('网络波动，正在重试',i,total);scStatus='网络波动，正在重试第 '+(i+1)+' / '+total+' 张';
    renderSync();
    await new Promise(resolve=>setTimeout(resolve,500*2**attempt));
@@ -573,7 +575,7 @@ if(automatic&&current.data){
  const have=new Set(local.ih);
  await guard136(current,local,images);
 }
-if(!automatic&&!initial){const msg=current.data?'将本机版本写入原云端。旧云端主记录将另存，旧图片分片不会删除。请确认已核对云端最新数据。':'云端暂无数据。确认将本机完整业务记录和图片首次写入？';if(!await uiConfirm(msg,{title:'推送本机到云端',okText:'确认推送',danger:!!current.data}))return;scStill(local);if((await scRemoteRead()).token!==current.token)throw Error('确认期间云端变化，已停止推送');if(current.data){const parts=[],oldImages=await scRemoteImages(current,parts);prior={parts,images:oldImages};await scBackup(current.data.store,oldImages,'同步前云端备份');}}const ts=Math.max(Date.now(),Number(current.row?.rowts||0)+1,Number(current.data?.ts||0)+1),rev='RC414_'+scId();const img=textOnly?{manifest:current.data.imgManifest,ih:current.data.rc47ImageHash}:await scWriteImages(local,current,rev,ts,prior);scStill(local);if((await scRemoteRead()).token!==current.token)throw Error('上传图片期间云端发生变化，已停止发布主记录');if(current.data)await sc101Backup(rc415AttachConfigManifest(current.data,true),ts);scStill(local);const payload={app:'pm_track_terminal',kind:'data',v:1,rev,ts,device:APP_VER,counts:{projects:local.data.projects.length,images:local.images.length},imgManifest:img.manifest,rc47ImageHash:img.ih,store:local.data,rc415ConfigManifest:rc415ConfigManifest(local.data)};if(!textOnly)await deltaImages({data:payload},local);await sc22Check(current,local);progress105('提交项目记录');await scCAS(current.row,payload);progress105('回读云端版本');const verified=await scRemoteRead();await rc410VerifyRemote(payload,verified,local,textOnly);scStill(local);if((await scRemoteRead()).token!==verified.token)throw Error('云端回读期间版本变化，已停止对齐');scStill(local);scRemote=verified;syncState.base=verified.token;syncState.local=local.signature;syncState.aligned=true;syncState.auto=automatic;synced102();scStatus='已推送并核验变更';scSave();}
+if(!automatic&&!initial){const msg=current.data?'将本机版本写入原云端。旧云端主记录将另存，旧图片分片不会删除。请确认已核对云端最新数据。':'云端暂无数据。确认将本机完整业务记录和图片首次写入？';if(!await uiConfirm(msg,{title:'推送本机到云端',okText:'确认推送',danger:!!current.data}))return;scStill(local);if((await scRemoteRead()).token!==current.token)throw Error('确认期间云端变化，已停止推送');if(current.data){const parts=[],oldImages=await scRemoteImages(current,parts);prior={parts,images:oldImages};await scBackup(current.data.store,oldImages,'同步前云端备份');}}const ts=Math.max(Date.now(),Number(current.row?.rowts||0)+1,Number(current.data?.ts||0)+1),rev='RC414_'+scId();const img=textOnly?{manifest:current.data.imgManifest,ih:current.data.rc47ImageHash}:await scWriteImages(local,current,rev,ts,prior);scStill(local);if((await scRemoteRead()).token!==current.token)throw Error('上传图片期间云端发生变化，已停止发布主记录');if(current.data)await sc101Backup(rc415AttachConfigManifest(current.data,true),ts);scStill(local);const payload={app:'pm_track_terminal',kind:'data',v:1,rev,ts,device:APP_VER,counts:{projects:local.data.projects.length,images:local.images.length},imgManifest:img.manifest,rc47ImageHash:img.ih,store:local.data,rc415ConfigManifest:rc415ConfigManifest(local.data)};if(!textOnly)await deltaImages({data:payload},local);await sc22Check(current,local);progress105('提交项目记录');await scCAS(current.row,payload);progress105('回读云端版本');const verified=await scRemoteRead();await rc410VerifyRemote(payload,verified,local,textOnly);scStill(local);if((await scRemoteRead()).token!==verified.token)throw Error('云端回读期间版本变化，已停止对齐');scStill(local);if(proof102&&verified.data&&proof102.stamp===stamp102(verified.data)){proof102.token=verified.token;proof102.at=Date.now();}scRemote=verified;syncState.base=verified.token;syncState.local=local.signature;syncState.aligned=true;syncState.auto=automatic;synced102();scStatus='已推送并核验变更';scSave();}
 let quickNext=0,quickFailures=0,quickSeen=-1,quickPing=false,quickFull=0;
 function bodyCloseDetails(){document.querySelectorAll('#syBody details[open]').forEach(d=>d.open=false)}
 function quickStart(){
@@ -939,34 +941,184 @@ async function davRun(fn,quiet=false){if(syncBusy||davBusy||dirPending)return;da
 function davCapture(){const get=id=>document.getElementById(id)?.value||'';const next={user:get('d48User').trim(),pass:get('d48Pass'),folder:get('d48Folder').trim()||'项目进度跟踪'};if(['user','pass','folder'].some(k=>next[k]!==davCfg[k])){davChecked=false;davCfg.auto=false;davCfg.last=0;davCfg.sig='';davCfg.file='';davStatus='设置变化，请重新检查';}Object.assign(davCfg,next);davPersist();}
 function davPanel(){const body=document.getElementById('syBody'),foot=document.getElementById('syFoot');const disabled=davBusy||syncBusy||dirPending||!davOK()?' disabled':'',inputLock=davBusy||syncBusy||dirPending?' disabled':'',mergeDisabled=(!davChecked||davBusy||syncBusy||dirPending||!davOK())?' disabled':'';body.innerHTML='<div class="syncBig">坚果云 WebDAV · 独立文字备份</div><div class="syncBox">'+esc(davStatus)+'</div>'+(!davOK()?'<div class="syncWarn">需要原 WorkBuddy 发布域及可用 /api/dav 同源中转。当前环境不发送凭证。</div>':'')+(davErr?'<div class="syncWarn">'+esc(davErr)+'</div>':'')+'<div class="syncRow"><input class="syInp" id="d48User" placeholder="坚果云账号" autocomplete="username" value="'+esc(davCfg.user)+'"'+inputLock+'><input class="syInp" id="d48Pass" type="password" placeholder="应用密码" autocomplete="off"'+inputLock+'></div><div class="syncRow"><input class="syInp" id="d48Folder" placeholder="备份目录" value="'+esc(davCfg.folder)+'"'+inputLock+'></div><div class="syncRow"><button class="btn" id="d48Probe"'+disabled+'>只读检查连接</button><button class="btn" id="d48Create"'+disabled+'>创建目录</button><button class="btn primary" id="d48Now"'+(davChecked?disabled:' disabled')+'>立即备份</button></div><label class="autoRow"><input type="checkbox" id="d48Auto" '+(davCfg.auto?'checked':'')+(davChecked?disabled:' disabled')+'>本次会话自动文字备份（有变化且至少20分钟）</label><div class="syncRow"><input class="syInp" id="d48Name" placeholder="备份文件名" value="'+esc(davCfg.file||'pm_data.json')+'"'+inputLock+'><button class="btn" id="d48Export"'+disabled+'>读取并导出文字备份</button><button class="btn" id="d48Merge"'+mergeDisabled+'>合并到本机</button></div><div class="syncTip">应用密码仅驻留当前页面内存。WebDAV 文件为独立备份，不覆盖原文件；文字备份不含图片。合并前会下载本机完整备份，合并后暂停自动同步。</div>';document.getElementById('d48Pass').value=davCfg.pass;foot.innerHTML='<button class="btn" id="scClose">关闭</button>';document.getElementById('scClose').onclick=closeSync;for(const id of ['d48User','d48Pass','d48Folder'])document.getElementById(id).oninput=()=>{davCapture();document.getElementById('d48Now').disabled=!davChecked||!davOK();document.getElementById('d48Auto').disabled=!davChecked||!davOK();document.getElementById('d48Auto').checked=davCfg.auto;document.getElementById('d48Merge').disabled=!davChecked||!davOK();};document.getElementById('d48Probe').onclick=()=>{davCapture();davRun(davProbe);};document.getElementById('d48Create').onclick=()=>{davCapture();davRun(async()=>{if(await uiConfirm('在坚果云创建指定备份目录？',{title:'创建目录',okText:'确认创建'}))await davCreateFolder();});};document.getElementById('d48Now').onclick=()=>{davCapture();davRun(()=>davWrite(false));};document.getElementById('d48Auto').onchange=e=>{davCapture();davCfg.auto=davChecked&&e.target.checked;davPersist();};document.getElementById('d48Export').onclick=()=>{const name=document.getElementById('d48Name').value.trim();davCapture();davRun(async()=>{const p=await davRead(name);if(!p)throw Error('该备份不存在');l5Download('坚果云_文字应急备份_'+todayStr()+'.json',{app:'pm_track_terminal',version:2,ts:new Date(p.ts||Date.now()).toISOString(),store:p.store,images:[],incomplete:true,rc48TextOnly:true});toast('已发起文字备份下载（不含图片）');});};document.getElementById('d48Merge').onclick=()=>{const name=document.getElementById('d48Name').value.trim();davCapture();davRun(()=>davMergeSelected(name));};}
 let waiting103=false, conflict103=false, advanced103=false;
-let review105=null,known105='';
+let review105=null,known105='',memAnchor105=null;
 const canonical105=x=>JSON.stringify(scCanon(x));
 const equal105=(a,b)=>canonical105(a)===canonical105(b);
-function remember105(){
- if(scMode!=='cloud'||!syncState.aligned||!scRemote?.data||syncState.base!==scRemote.token||known105===syncState.base)return;
+const SYNC_META_DB144=LS_KEY+'__syncMeta144';
+function syncMetaOpen144(){
+ return new Promise((resolve,reject)=>{
+  if(typeof indexedDB==='undefined')return reject(Error('no_idb'));
+  let rq;try{rq=indexedDB.open(SYNC_META_DB144,1);}catch(e){return reject(e);}
+  rq.onupgradeneeded=()=>{if(!rq.result.objectStoreNames.contains('kv'))rq.result.createObjectStore('kv');};
+  rq.onerror=()=>reject(rq.error||Error('idb_open_failed'));
+  rq.onsuccess=()=>resolve(rq.result);
+ });
+}
+async function syncMetaGet144(key){
+ let db;
  try{
-  localStorage.setItem(SYNC_KEY+'.anchor105',JSON.stringify({token:syncState.base,data:scRemote.data.store}));
-  known105=syncState.base
+  db=await syncMetaOpen144();
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('kv','readonly'),r=tx.objectStore('kv').get(key);
+   tx.oncomplete=()=>resolve(r.result);
+   tx.onerror=tx.onabort=()=>reject(tx.error||r.error);
+  });
+ }catch{return undefined;}finally{try{db?.close();}catch{}}
+}
+async function syncMetaPut144(key,val){
+ let db;
+ try{
+  db=await syncMetaOpen144();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('kv','readwrite');
+   tx.objectStore('kv').put(val,key);
+   tx.oncomplete=()=>resolve(true);
+   tx.onerror=tx.onabort=()=>reject(tx.error);
+  });
+  return true;
+ }catch{return false;}finally{try{db?.close();}catch{}}
+}
+async function syncMetaPrune144(prefix,keep=5){
+ let db;
+ try{
+  db=await syncMetaOpen144();
+  const entries=await new Promise((resolve,reject)=>{
+   const out=[],tx=db.transaction('kv','readonly'),cur=tx.objectStore('kv').openCursor();
+   cur.onsuccess=()=>{const c=cur.result;if(c){if(String(c.key).startsWith(prefix))out.push({k:String(c.key),at:Number(c.value?.at)||0});c.continue();}};
+   tx.oncomplete=()=>resolve(out);
+   tx.onerror=tx.onabort=()=>reject(tx.error);
+  });
+  if(entries.length<=keep)return;
+  entries.sort((a,b)=>b.at-a.at);
+  const doomed=entries.slice(keep).map(x=>x.k);
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('kv','readwrite'),st=tx.objectStore('kv');
+   for(const k of doomed)st.delete(k);
+   tx.oncomplete=()=>resolve(true);
+   tx.onerror=tx.onabort=()=>reject(tx.error);
+  });
+ }catch{}finally{try{db?.close();}catch{}}
+}
+function purgeLegacySyncCheckpoints144(keepLatest=0){
+ try{
+  const prefix=SYNC_KEY+'.before105.',found=[];
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k&&k.startsWith(prefix)){
+    let at=0;try{at=Number(JSON.parse(localStorage.getItem(k)||'{}')?.at)||0;}catch{}
+    found.push({k,at});
+   }
+  }
+  found.sort((a,b)=>b.at-a.at);
+  for(const x of found.slice(keepLatest))localStorage.removeItem(x.k);
  }catch{}
 }
+async function migrateSyncMeta144(){
+ try{
+  const rawAnchor=localStorage.getItem(SYNC_KEY+'.anchor105');
+  if(rawAnchor){
+   const parsed=JSON.parse(rawAnchor);
+   if(parsed?.token&&parsed?.data){
+    if(!memAnchor105)memAnchor105=parsed;
+    if(await syncMetaPut144('anchor105',parsed))localStorage.removeItem(SYNC_KEY+'.anchor105');
+   }
+  }
+ }catch{}
+ try{
+  const prefix=SYNC_KEY+'.before105.',legacy=[];
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k&&k.startsWith(prefix)){
+    try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v)legacy.push({shortKey:k.slice(SYNC_KEY.length+1),fullKey:k,v});}
+    catch{legacy.push({shortKey:'',fullKey:k,v:null});}
+   }
+  }
+  legacy.sort((a,b)=>(Number(b.v?.at)||0)-(Number(a.v?.at)||0));
+  let moved=true;
+  for(const item of legacy.slice(0,3)){
+   if(item.v&&item.shortKey){if(!await syncMetaPut144(item.shortKey,item.v))moved=false;}
+  }
+  if(moved){for(const item of legacy)localStorage.removeItem(item.fullKey);await syncMetaPrune144('before105.',5);}
+  else purgeLegacySyncCheckpoints144(1);
+ }catch{}
+}
+setTimeout(()=>{migrateSyncMeta144().catch(()=>{});},60);
+
+function normalizeSeedStore105(seed){
+ if(!seed?.store)return null;
+ try{
+  const st=Object.assign(STORE_BASE(),l5Clone(l5Validate(seed.store)));
+  for(const k of Object.keys(st.stage||{})){
+   const v=st.stage[k];
+   if(['跟进中','施工中','前期对接'].includes(v)){
+    st.stage[k]='跟进施工';
+    st.meta[k]=Object.assign({},st.meta[k]||{},{sub:(typeof subFromOld==='function'?subFromOld(v):'')||(st.meta[k]||{}).sub||'跟进'});
+   }else if(['维修完成','已维修','已验收'].includes(v))st.stage[k]='已完成';
+  }
+  if(Array.isArray(st.deleted)&&st.deleted.length){
+   for(const k of st.deleted){
+    if(!st.trash.some(t=>t.k===k)){
+     const parts=String(k).split('|');
+     st.trash.push({id:'legacy:'+k,k,isNew:false,no:parts[0]||'',proj:parts[1]||k,stage:'',dtime:'',logs:[],stageOverride:null,imgCount:0});
+    }
+   }
+   st.deleted=[];
+  }
+  return st;
+ }catch{return null;}
+}
+async function isUnmodifiedSeed105(local){
+ if(syncState.local)return false;
+ if(local.signature==='ef736d8a3504b9e5f8a21e8c688b1a34c67af16bfd0c8259dee1fc9e6364fd75')return true;
+ const seed=l5ReadSeed(),norm=normalizeSeedStore105(seed);
+ if(!norm||!equal105(local.data,norm))return false;
+ const seedImgs=Array.isArray(seed?.images)?seed.images:[];
+ const seedHashes=(await scImageHashes(seedImgs)).sort();
+ return await scHash(seedHashes)===await scHash(local.ih);
+}
+
+function remember105(){
+ if(scMode!=='cloud'||!syncState.aligned||!scRemote?.data||syncState.base!==scRemote.token||known105===syncState.base)return;
+ const snap={token:syncState.base,localSig:syncState.local||'',at:Date.now(),data:l5Clone(scRemote.data.store)};
+ memAnchor105=snap;known105=syncState.base;
+ syncMetaPut144('anchor105',snap).then(ok=>{
+  if(ok){try{localStorage.removeItem(SYNC_KEY+'.anchor105');}catch{}}
+  else{purgeLegacySyncCheckpoints144(0);try{localStorage.setItem(SYNC_KEY+'.anchor105',JSON.stringify(snap));}catch{}}
+ });
+}
 async function anchor105(local,remote){
- let saved;
- try{saved=JSON.parse(localStorage.getItem(SYNC_KEY+'.anchor105'))}catch{}
- const choices=[];
- if(saved?.token&&saved.token===syncState.base)choices.push(saved.data);
- const seed=l5ReadSeed();
- if(seed?.store)choices.push(seed.store);
- const known=syncState.local;
- if(!known)return null;
- const lists=[local.ih];
- const m=remote.data.imgManifest;
- if(Array.isArray(m)&&m.every(x=>x.n===1&&/^pm_img_v102_[0-9a-f]{64}(_[0-9]+)?\.json$/.test(x.f)))lists.push(m.map(x=>x.f.slice(12,76)).sort());
- if(known==='ef736d8a3504b9e5f8a21e8c688b1a34c67af16bfd0c8259dee1fc9e6364fd75'&&seed?.store)return Object.assign(STORE_BASE(),l5Clone(seed.store));
- for(const data of choices)for(const hashes of lists){
-  const normalized=Object.assign(STORE_BASE(),l5Clone(data));
-  if(await scHash([normalized,hashes])===known)return normalized
+ let saved=memAnchor105;
+ if(!saved||saved.token!==syncState.base){
+  const idbSaved=await syncMetaGet144('anchor105');
+  if(idbSaved?.data)saved=idbSaved;
  }
- return null
+ if(!saved||saved.token!==syncState.base){
+  try{const lsSaved=JSON.parse(localStorage.getItem(SYNC_KEY+'.anchor105')||'null');if(lsSaved?.data)saved=lsSaved;}catch{}
+ }
+ if(saved?.data&&saved.token&&syncState.base&&saved.token===syncState.base){
+  memAnchor105=saved;
+  return Object.assign(STORE_BASE(),l5Clone(saved.data));
+ }
+ const seed=l5ReadSeed(),normSeed=normalizeSeedStore105(seed);
+ const choices=[];
+ if(saved?.data)choices.push(saved.data);
+ if(normSeed)choices.push(normSeed);
+ const known=syncState.local;
+ if(known){
+  if(known==='ef736d8a3504b9e5f8a21e8c688b1a34c67af16bfd0c8259dee1fc9e6364fd75'&&normSeed)return normSeed;
+  const lists=[local.ih];
+  const m=remote.data?.imgManifest;
+  if(Array.isArray(m)&&m.every(x=>x.n===1&&/^pm_img_v102_[0-9a-f]{64}(_[0-9]+)?\.json$/.test(x.f)))lists.push(m.map(x=>x.f.slice(12,76)).sort());
+  if(Array.isArray(seed?.images)){try{lists.push((await scImageHashes(seed.images)).sort());}catch{}}
+  for(const data of choices)for(const hashes of lists){
+   const normalized=Object.assign(STORE_BASE(),l5Clone(data));
+   if(await scHash([normalized,hashes])===known)return normalized;
+  }
+ }else if(normSeed){
+  const seedTs=Date.parse(seed?.ts||'')||0,remoteTs=Number(remote.data?.ts)||0;
+  if(!seedTs||remoteTs>=seedTs)return normSeed;
+ }
+ return null;
 }
 function reconcile105(base,left,right,answers){
  const issues=[],trusted=!!base;
@@ -1031,13 +1183,20 @@ async function recover105(remote,local,answer=null){
  if(!remote.data||!String(remote.data.rev||'').startsWith('RC414_'))throw Error('云端版本异常，已保留本机记录。');
  const cloud=Object.assign(STORE_BASE(),l5Clone(l5Validate(remote.data.store)));
  const id=local.signature+'|'+remote.token;
- const answers=review105?.id===id?review105.answers:new Map();
+ const answers=review105?.id===id?new Map(review105.answers):new Map();
  if(answer&&answer.id!==id){review105=null;throw Error('内容刚刚变化，已取消上次选择，请重新检查。')}
- if(answer)answers.set(answer.k,answer.side);
+ if(answer?.answersMap instanceof Map){
+  for(const [ak,av] of answer.answersMap)answers.set(ak,av);
+ }else if(answer?.k){
+  answers.set(answer.k,answer.side);
+ }
  const base=await anchor105(local,remote);
+ const allCount=reconcile105(base,local.data,cloud,new Map()).issues.length;
  const {data,issues}=reconcile105(base,local.data,cloud,answers);
  if(issues.length){
-  review105={id,answers,issues};conflict103=true;
+  const history=review105?.id===id&&Array.isArray(review105.history)?review105.history.slice():[];
+  review105={id,base,left:l5Clone(local.data),right:cloud,remoteTs:Number(remote.data.ts)||0,total:Math.max(allCount,issues.length+answers.size),answers,history,issues};
+  conflict103=true;
   throw Error('有 '+issues.length+' 处内容需要选择。其他可合并的改动会一起保存。')
  }
  review105=null;
@@ -1045,10 +1204,18 @@ async function recover105(remote,local,answer=null){
  rc414Protect(local.data,data);rc414Protect(cloud,data);
  const parts=[],images=await deltaImages(remote,local,parts);
  await sc22Check(remote,local);
- const old=JSON.stringify({at:Date.now(),data:local.data,cloud,token:remote.token});
- const checkpoint=SYNC_KEY+'.before105.'+await scHash([local.signature,remote.token]);
- try{localStorage.setItem(checkpoint,old);if(localStorage.getItem(checkpoint)!==old)throw Error()}
- catch{throw Error('本机空间不足，未能留存恢复副本。未覆盖任何记录。')}
+ const oldSnap={at:Date.now(),data:local.data,cloud,token:remote.token};
+ const cpShort='before105.'+await scHash([local.signature,remote.token]);
+ const idbSaved=await syncMetaPut144(cpShort,oldSnap);
+ if(idbSaved){
+  syncMetaPrune144('before105.',5).catch(()=>{});
+  purgeLegacySyncCheckpoints144(0);
+ }else{
+  purgeLegacySyncCheckpoints144(0);
+  const old=JSON.stringify(oldSnap),checkpoint=SYNC_KEY+'.'+cpShort;
+  try{localStorage.setItem(checkpoint,old);if(localStorage.getItem(checkpoint)!==old)throw Error()}
+  catch{throw Error('本机空间不足，未能留存恢复副本。未覆盖任何记录。')}
+ }
  scStill(local);
  if(remote.data.rc47ImageHash!==await scHash(local.ih)){
   await l5ImportImages(images);await reloadImgs()
@@ -1069,26 +1236,195 @@ async function recover105(remote,local,answer=null){
  }
  conflict103=false;syncState.classicAuto=true;wake104=false;quickSeen=after.g;quickFull=Date.now();quickOn()
 }
+const SYNC_FIELD_LABELS144={
+ stage:'当前阶段',sub:'施工子状态',subManual:'手动锁定子状态',logs:'进展记录',
+ projects:'新建项目',contact:'联系人',date:'日期',fields:'项目资料',meta:'排期与负责人',
+ city:'城市',info:'说明备注',prog:'进展摘要',fault:'故障描述',spare:'备件信息',
+ biz:'业务类型',ptype:'产品类型',brand:'品牌',proj:'项目名称',no:'项目编号',
+ owner:'负责人',planStart:'计划进场',planEnd:'计划完成',
+ ledger:'业务台账',devices:'设备往来',stock:'库存台账',add:'新增记录',patch:'修改内容',
+ done:'完结状态',doneEvents:'完结状态记录',del:'删除状态',pin:'置顶状态',
+ kind:'流水类型',model:'设备型号',qty:'数量',party:'往来方',waybill:'物流单号',
+ returnWaybill:'寄回单号',rc412Carrier:'快递公司',addr:'收发地址',note:'备注',
+ nextAction:'下一步跟进',nextDate:'跟进日期',projectKey:'关联项目',projectUnlinked:'独立台账标记',
+ rc412Items:'设备明细',trash:'回收站记录',purged:'彻底删除记录',deleted:'旧删除记录',
+ logDel:'已删进展记录',hideImgs:'隐藏图片记录',mark:'列表标记',color:'颜色标记',
+ repair:'维修过标记',rename:'项目重命名'
+};
+function resolveProjName144(keyOrId,ctx){
+ const s=String(keyOrId??'');
+ const hit=typeof DATA!=='undefined'&&Array.isArray(DATA)?DATA.find(r=>r.k===s||String(r._id)===s||(Array.isArray(r.aliasKeys)&&r.aliasKeys.includes(s))):null;
+ if(hit?.proj)return '「'+hit.proj+(hit.no?' ('+hit.no+')':'')+'」';
+ for(const src of [ctx?.left,ctx?.right,store]){
+  const p=(src?.projects||[]).find(x=>String(x._id)===s||('L'+x._id)===s||x.k===s);
+  if(p?.proj)return '「'+p.proj+(p.no?' ('+p.no+')':'')+'」';
+ }
+ if(s.includes('|')){const [no,nm]=s.split('|');if(nm)return '「'+nm+(no?' ('+no+')':'')+'」';}
+ return s;
+}
+function resolveLedgerName144(tab,id,ctx){
+ const sid=String(id??'');
+ let row=null;
+ try{if(typeof lgMerge==='function')row=lgMerge(tab).find(d=>String(d.id)===sid)||null;}catch{}
+ if(!row){
+  for(const src of [ctx?.left,ctx?.right,store]){
+   const b=src?.ledger?.[tab];
+   row=(b?.add||[]).find(d=>String(d.id)===sid)||b?.patch?.[sid]||null;
+   if(row&&(row.kind||row.proj||row.model||row.party))break;
+  }
+ }
+ const bits=[row?.kind,row?.proj||row?.party,row?.model||row?.waybill].filter(Boolean);
+ return bits.length?'「'+bits.join(' · ')+'」':'#'+sid;
+}
+function describeIssuePath144(path,ctx){
+ if(!Array.isArray(path)||!path.length)return '同步记录';
+ const top=path[0];
+ if(['logs','stage','meta','fields','mark','repair','rename','brand'].includes(top)&&path.length>=2){
+  const head='项目'+resolveProjName144(path[1],ctx)+' · '+(SYNC_FIELD_LABELS144[top]||top);
+  const rest=path.slice(2).map(x=>SYNC_FIELD_LABELS144[x]||x);
+  return [head,...rest].join(' · ');
+ }
+ if(top==='projects'&&path.length>=2){
+  const head='新建项目'+resolveProjName144(path[1],ctx);
+  const rest=path.slice(2).map(x=>SYNC_FIELD_LABELS144[x]||x);
+  return [head,...rest].join(' · ');
+ }
+ if(top==='ledger'&&path.length>=2){
+  const tab=path[1],tabName=SYNC_FIELD_LABELS144[tab]||tab;
+  if(path.length>=4&&['add','patch','done','doneEvents','del','pin'].includes(path[2])){
+   const recName=resolveLedgerName144(tab,path[3],ctx);
+   const action=path[2]==='patch'?'':SYNC_FIELD_LABELS144[path[2]]||'';
+   const rest=path.slice(4).map(x=>SYNC_FIELD_LABELS144[x]||x);
+   return [tabName+recName,action,...rest].filter(Boolean).join(' · ');
+  }
+ }
+ return path.map(x=>SYNC_FIELD_LABELS144[x]||x).join(' · ');
+}
+function fmtIssueValue144(v,path){
+ if(v===undefined)return '（未填写）';
+ if(v===null)return '（无）';
+ if(typeof v==='boolean')return v?'是':'否';
+ if(typeof v==='number')return String(v);
+ if(typeof v==='string'){
+  if(path?.at(-1)==='rc412Items'){
+   try{const arr=JSON.parse(v);if(Array.isArray(arr))return arr.map(i=>[i.name,i.qty].filter(Boolean).join(' × ')).join('\n')||'（无明细）';}catch{}
+  }
+  return v||'（空白）';
+ }
+ if(Array.isArray(v)){
+  if(!v.length)return '（空列表）';
+  if(path?.length===1&&path[0]==='trash')return '共 '+v.length+' 项：'+v.map(t=>t?.proj||t?.k||t?.id||'记录').join('、');
+  return v.map(x=>typeof x==='string'?x:l5Obj(x)?(x.date?x.date+' '+(x.text||''):JSON.stringify(x)):String(x)).join('\n');
+ }
+ if(l5Obj(v)){
+  const entries=Object.entries(v);
+  if(!entries.length)return '（空）';
+  return entries.map(([ek,ev])=>(SYNC_FIELD_LABELS144[ek]||ek)+'：'+(typeof ev==='string'?(ev||'（空白）'):typeof ev==='boolean'?(ev?'是':'否'):JSON.stringify(ev))).join('\n');
+ }
+ return JSON.stringify(v);
+}
+function formatIssuePair144(path,l,r){
+ if(path?.[0]==='logs'&&(Array.isArray(l)||Array.isArray(r))){
+  const a=Array.isArray(l)?l:[],c=Array.isArray(r)?r:[];
+  const onlyL=a.filter(x=>!c.some(y=>equal105(x,y)));
+  const onlyR=c.filter(x=>!a.some(y=>equal105(x,y)));
+  const common=Math.max(0,a.length-onlyL.length);
+  const fmtLog=x=>[x?.date||'无日期',x?.text||''].filter(Boolean).join(' ');
+  const leftTxt='共 '+a.length+' 条（两端相同 '+common+' 条）\n'+(onlyL.length?'【本机独有/修改 '+onlyL.length+' 条】\n'+onlyL.map(fmtLog).join('\n'):'（本机无额外记录）');
+  const rightTxt='共 '+c.length+' 条（两端相同 '+common+' 条）\n'+(onlyR.length?'【云端独有/修改 '+onlyR.length+' 条】\n'+onlyR.map(fmtLog).join('\n'):'（云端无额外记录）');
+  return [leftTxt,rightTxt];
+ }
+ return [fmtIssueValue144(l,path),fmtIssueValue144(r,path)];
+}
+function commitReviewAnswers144(expectedId,answersMap){
+ return scRun(async()=>{
+  const local=await scLocal(),remote=scRemote=await scRemoteRead();
+  await recover105(remote,local,{id:expectedId,answersMap});
+ },true);
+}
 function choices105(body){
  if(!review105||syncBusy||!scErr)return;
- const {id,issues}=review105,{k,l,r,path}=issues[0];
+ const {id,issues,answers,history,total}=review105;
+ if(!issues?.length)return;
+ const {k,l,r,path}=issues[0];
+ const totalCount=Math.max(Number(total)||0,issues.length+(answers?.size||0));
+ const stepIdx=(answers?.size||0)+1;
  const card=document.createElement('div');card.className='pc103';
- const label={stage:'阶段',logs:'跟进记录',projects:'项目',contact:'联系人',date:'日期',fields:'项目信息',meta:'项目详情',city:'城市',info:'说明',ledger:'台账',trash:'回收站',logDel:'跟进删除记录',mark:'标记'};
- const heading=document.createElement('b');
- heading.textContent=path.map((x,i)=>i===1&&path[0]==='projects'?store.projects.find(p=>String(p._id)===x)?.proj||x:label[x]||x).join(' · ');
- card.append(heading);
- for(const [title,v,side] of [['保留本机填写的',l,'here'],['保留云端填写的',r,'cloud']]){
-  const val=document.createElement('p');
-  val.style.cssText='max-height:145px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap';
-  val.textContent=v===undefined?'（未填写）':typeof v==='string'?v||'（空白）':Array.isArray(v)&&path[0]==='logs'?v.map(x=>x.date+' '+x.text).join('\n'):JSON.stringify(v);
-  const pick=document.createElement('button');pick.className='btn';pick.textContent=title;
-  pick.onclick=()=>scRun(async()=>{
-   const local=await scLocal(),remote=scRemote=await scRemoteRead();
-   await recover105(remote,local,{id,k,side})
-  },true);
-  card.append(val,pick)
+ const headRow=document.createElement('div');headRow.className='pc144Head';
+ const badge=document.createElement('span');badge.className='pc144Step';
+ badge.textContent='待核对 · 第 '+stepIdx+' / '+totalCount+' 处';
+ headRow.append(badge);
+ if(Array.isArray(history)&&history.length>0&&review105.left&&review105.right){
+  const undo=document.createElement('button');undo.type='button';undo.className='btn sm ghost pc144Undo';
+  undo.textContent='← 重选上一项';
+  undo.onclick=()=>{
+   if(syncBusy||!review105?.history?.length)return;
+   const lastKey=review105.history.pop();
+   review105.answers.delete(lastKey);
+   const recomputed=reconcile105(review105.base,review105.left,review105.right,review105.answers);
+   review105.issues=recomputed.issues;
+   scErr='还有 '+recomputed.issues.length+' 处内容需要选择。其他可合并的改动会一起保存。';
+   paintSyncDot();renderSync();
+  };
+  headRow.append(undo);
  }
- const retry=body.querySelector('#retry103');retry.hidden=true;retry.after(card)
+ card.append(headRow);
+ const heading=document.createElement('b');
+ heading.textContent=describeIssuePath144(path,review105);
+ card.append(heading);
+ const [leftText,rightText]=formatIssuePair144(path,l,r);
+ const stepPick=side=>{
+  if(syncBusy||!review105)return;
+  if(review105.left&&review105.right){
+   review105.answers.set(k,side);
+   if(!Array.isArray(review105.history))review105.history=[];
+   review105.history.push(k);
+   const recomputed=reconcile105(review105.base,review105.left,review105.right,review105.answers);
+   if(recomputed.issues.length>0){
+    review105.issues=recomputed.issues;
+    scErr='还有 '+recomputed.issues.length+' 处内容需要选择（已选 '+review105.answers.size+' / '+totalCount+' 处）。其他可合并的改动会一起保存。';
+    paintSyncDot();renderSync();
+    return;
+   }
+   commitReviewAnswers144(id,new Map(review105.answers));
+   return;
+  }
+  const single=new Map(review105.answers);single.set(k,side);
+  commitReviewAnswers144(id,single);
+ };
+ for(const [title,txt,side] of [['此项保留本机',leftText,'here'],['此项采用云端',rightText,'cloud']]){
+  const val=document.createElement('p');
+  val.className='pc144Val';
+  val.style.cssText='max-height:145px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap';
+  val.textContent=txt;
+  const pick=document.createElement('button');pick.type='button';pick.className='btn';pick.textContent=title;
+  pick.onclick=()=>stepPick(side);
+  card.append(val,pick);
+ }
+ if(issues.length>1){
+  const batchBox=document.createElement('div');batchBox.className='pc144Batch';
+  const batchTip=document.createElement('small');
+  batchTip.textContent='快捷批量处理（两端不冲突的新增记录与图片仍会自动合并保留，提交前自动留存恢复副本）：';
+  const batchRow=document.createElement('div');batchRow.className='pc144BatchRow';
+  for(const [bLabel,side] of [['其余 '+issues.length+' 处全用云端','cloud'],['其余 '+issues.length+' 处全留本机','here']]){
+   const bb=document.createElement('button');bb.type='button';bb.className='btn sm';
+   bb.textContent=bLabel;
+   bb.onclick=async()=>{
+    if(syncBusy||!review105||review105.id!==id)return;
+    const rem=review105.issues.length;
+    const sideName=side==='cloud'?'云端':'本机';
+    if(!await uiConfirm('确认将剩余 '+rem+' 处待核对差异全部采用【'+sideName+'】版本？\n\n· 你前面已逐条选好的 '+(review105.answers?.size||0)+' 处保持不变\n· 两端各自新增的不冲突项目、进展、台账与图片会自动合并保留\n· 写入前自动在本机与云端留存恢复备份',{title:'批量完成核对',okText:'确认采用'+sideName}))return;
+    if(syncBusy||!review105||review105.id!==id)return;
+    const mergedAnswers=new Map(review105.answers);
+    for(const iss of review105.issues)mergedAnswers.set(iss.k,side);
+    await commitReviewAnswers144(id,mergedAnswers);
+   };
+   batchRow.append(bb);
+  }
+  batchBox.append(batchTip,batchRow);
+  card.append(batchBox);
+ }
+ const retry=body.querySelector('#retry103');retry.hidden=true;retry.after(card);
 }
 
 let boot103=true,bootBlocked103=false;
@@ -1144,7 +1480,7 @@ async function start103(){
   if(same){
    await deltaImages(remote,local);await sc22Check(remote,local);
    syncState.local=local.signature;syncState.base=remote.token;
-  }else if(local.signature===syncState.local||(!syncState.local&&local.signature==='ef736d8a3504b9e5f8a21e8c688b1a34c67af16bfd0c8259dee1fc9e6364fd75')){
+  }else if(local.signature===syncState.local||await isUnmodifiedSeed105(local)){
    quickProtect(local.data,data);
    await scApply(remote,local,'replace',true);
    if(!syncState.aligned)throw Error('两端仍有差异，请先检查。');
@@ -1166,10 +1502,10 @@ function renderSync(){
  const time=syncState.last102?new Date(syncState.last102).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'尚未完成';
  const icon=d=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="'+d+'"/></svg>';
  const saved=title==='已保存';
- body.innerHTML='<section class="save106"><div class="head106"><b style="color:'+color+'">'+icon(saved?'M5 12l4 4L19 6':'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0')+esc(title)+'</b><span>'+(directory?'网盘目录':'自动保存')+'</span></div><p>'+esc(saved?'上次核对　'+time:hint)+'</p><div id="syncProgress105" hidden><div><span></span><strong></strong></div><progress></progress></div></section><button class="btn primary" id="retry103">重试</button><div class="actions106"><button id="download106">'+icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+'下载备份</button><button id="restore106">'+icon('M4 5v6h6M4 11a8 8 0 1 1 1 6M12 8v5l3 2')+'恢复备份</button></div><p class="note106">备份包含本机记录和图片。恢复前会先请你确认。</p>';
+ body.innerHTML='<section class="save106"><div class="head106"><b style="color:'+color+'">'+icon(saved?'M5 12l4 4L19 6':'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0')+esc(title)+'</b><span>'+(directory?'网盘目录':'自动保存')+'</span></div><p>'+esc(saved?'上次核对　'+time:hint)+'</p><div id="syncProgress105" hidden><div><span></span><strong></strong></div><progress></progress></div></section><button class="btn primary" id="retry103">'+(bootBlocked103?'确认保存本机修改到云端':'重试')+'</button><div class="actions106"><button id="download106">'+icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+'下载备份</button><button id="restore106">'+icon('M4 5v6h6M4 11a8 8 0 1 1 1 6M12 8v5l3 2')+'恢复备份</button></div><p class="note106">备份包含本机记录和图片。恢复前会先请你确认。</p>';
  const retry=body.querySelector('#retry103');
  retry.hidden=!(scErr||bootBlocked103)||!!review105||navigator.onLine===false;
- retry.disabled=busy;retry.onclick=()=>bootBlocked103?confirmPush103():start103;
+ retry.disabled=busy;retry.onclick=()=>bootBlocked103?confirmPush103():start103();
  if(directory){
   retry.hidden=false;retry.textContent='启用个人云端';
   retry.onclick=async()=>{if(await uiConfirm('保留网盘文件，改用个人云端自动保存。',{title:'启用个人云端',okText:'启用'})){scSelect('cloud');await start103()}};
@@ -1209,7 +1545,7 @@ window.addEventListener('offline',()=>{if(syncState.auto&&scMode==='cloud'){wake
 window.addEventListener('online',resume104);
 window.addEventListener('pageshow',e=>{if(e.persisted)resume104()});
 document.addEventListener('visibilitychange',resume104);
-window.addEventListener('focus',()=>{if(syncState.auto)scPoll();});
+window.addEventListener('focus',()=>{if(syncState.auto){if(Date.now()-quickFull>8000)resume104();else scPoll();}});
 
 function backup(){ openBackup(); }
 
