@@ -188,5 +188,11 @@ body.sheetOpen146{overflow:hidden}
   .wbActionDeck148{grid-template-columns:1fr}
 }
 
+/* ===== v149: 台账一键带入配置/地址与在途交付看板 ===== */
+.rc414Quick149{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+.boardDoneToggle149{width:100%;margin-top:8px;padding:7px 10px;border:1px dashed #c5d4e6;border-radius:8px;background:#f7faff;color:#2b5384;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+.boardDoneToggle149:hover{background:#eaf2fd;border-color:#8fb0d9}
+
+
 
 

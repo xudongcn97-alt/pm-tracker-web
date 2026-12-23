@@ -140,7 +140,12 @@ async function uploadToProject(r, kind, files, zone, auto){
   if(dup.length) msg += '，跳过 '+dup.length+' 张重复';
   if(errs.length) msg += '，'+errs.length+' 个不合格';
   if(fail) msg += '，'+fail+' 张处理失败';
-  toast(msg);
+  const latestR = DATA.find(x=>x.k===r.k) || r;
+  if(kind==='sign' && n>0 && !isClosed(latestR)){
+    toast(msg + ' · 是否标记项目为已完成？', { label:'标记已完成', fn:()=> setStage(r.k, '已完成') });
+  }else{
+    toast(msg);
+  }
   } finally{
     zone.classList.remove('busy');
   }

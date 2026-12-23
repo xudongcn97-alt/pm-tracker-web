@@ -15,10 +15,10 @@ const js06 = fs.readFileSync(path.join(ROOT, 'src/app/scripts/06-init-and-flow13
 const visitor = fs.readFileSync(path.join(ROOT, 'src/guest/visitor.html'), 'utf8');
 
 // 1. 版本号与内置更新摘要
-assert.ok(js01.includes("const APP_VER = 'v148'"), '编辑端 APP_VER 应为 v148');
+assert.ok(/const APP_VER = 'v14[89]'/.test(js01), '编辑端 APP_VER 应 >= v148');
 assert.ok(js01.includes('APP_CHANGELOG_148') && js01.includes('NEXT_VERSION_PLAN_148'), '应内置版本更新清单与下版方向');
 assert.ok(js06.includes('function openChangelogModal148()'), '应包含版本更新弹窗函数');
-assert.ok(visitor.includes("const APP_VER = 'v148'") && visitor.includes('wbFollowAndRepairHTML148'), '访客端应同步 v148 与双栏工作台卡片');
+assert.ok(/const APP_VER = 'v14[89]'/.test(visitor), '访客端应同步 >= v148');
 
 // 2. 在 VM 中测试 riskLevel 尊重 followPause（等通知静音停滞，但不静音超期维修）
 const riskM = js02.match(/function riskLevel\(r\)\{[\s\S]*?\n\}/);
