@@ -17,10 +17,11 @@
 - **核心业务双主线（松耦合）**：
   1. **项目进度主线**：跟踪工程项目全流程节点，**凭证（物流单/施工照/验收单/维修照）与具体节点强绑定**。
   2. **设备台账主线**：独立记录设备的**进货/入库、正常出货、返修收货、维修出货**流水，**不与项目强挂钩**（「关联项目」为纯选填项）。
-- **双域名访问与同步要求（网络容灾）**：
-  - 主域名 1（GitHub Pages）：`https://xudongcn97-alt.github.io/pm-tracker-web/go/`
-  - 主域名 2（WorkBuddy 托管与后端）：`https://pm-tracker-09297.app.workbuddy.host`
-  - **硬性要求**：GitHub 与 WorkBuddy 必须保持前端版本一致（GitHub 更新验证后，将同一份成品同步更新至 WorkBuddy），且前端代码必须**同时放行上述两个域名**进行云端同步与资源读取（`cloudHostOK` 与域名校验均需兼容双域）。
+- **双域名与双通道发布要求（测试/正式隔离 + 网络容灾）**：
+  - **正式链接（GitHub Pages）**：`https://xudongcn97-alt.github.io/pm-tracker-web/go/`（对应产物 `go/index.html`）
+  - **测试链接（GitHub Pages）**：`https://xudongcn97-alt.github.io/pm-tracker-web/test/`（对应产物 `test/index.html`）
+  - **正式链接（WorkBuddy 托管与后端）**：`https://pm-tracker-09297.app.workbuddy.host`
+  - **硬性发版流程**：每次新版本必须先构建发布到 `test/index.html`（测试链接）供用户在线实测；**只有用户明确验收确认“上线正式版”后**，才将同一份成品晋升覆盖至 `go/index.html`（正式链接）并同步更新至 WorkBuddy。前端代码必须**同时放行 GitHub Pages 与 WorkBuddy 双域**进行云端同步与资源读取。
 
 ---
 
@@ -51,19 +52,18 @@
 详见 `src/README.md`：
 
 ```bash
-# 1. 构建预览产物到 dist/index.html（需未入库的 PM-121.key）
-node scripts/build.mjs --key /path/to/PM-121.key
+# 1. 构建测试版线上产物 test/index.html（先发测试链接验收，不动正式版 go/index.html）
+node scripts/build.mjs --key /path/to/PM-121.key --out test/index.html
+node scripts/verify.mjs --target test/index.html --key /path/to/PM-121.key
 
-# 2. 构建正式线上产物 go/index.html（GitHub Pages 与 WorkBuddy 双域通用）
+# 2. 用户验收通过后，构建/晋升正式线上产物 go/index.html（GitHub Pages 与 WorkBuddy 双域通用）
 node scripts/build.mjs --key /path/to/PM-121.key --out go/index.html
+node scripts/verify.mjs --target go/index.html --key /path/to/PM-121.key
 
-# 3. 完整校验（含 AES-GCM 回读解密、双域 cloudHostOK 检查、公开文件零泄露扫描）
-node scripts/verify.mjs --key /path/to/PM-121.key
+# 3. 无密钥基础校验（无密钥环境必跑：模块语法、双域校验、访客端与外壳一致性）
+node scripts/verify.mjs --target test/index.html
 
-# 4. 无密钥基础校验（无密钥环境必跑：模块语法、双域校验、访客端与外壳一致性）
-node scripts/verify.mjs
-
-# 5. 无密钥空底数本地预览（仅用于本地浏览器 UI/交互调试，绝不替代正式封包）
+# 4. 无密钥空底数本地预览（仅用于本地浏览器 UI/交互调试，绝不替代正式封包）
 node scripts/build.mjs --preview-empty dist/preview.html
 ```
 
