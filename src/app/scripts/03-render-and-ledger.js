@@ -1509,7 +1509,7 @@ function render(){window.adapt109?.();
     if(kpiBox) kpiBox.style.display = 'none';
     const wasHidden = wbBox.hidden;
     wbBox.hidden = false;
-    wbBox.innerHTML = board130()+wbWorkbenchHTML();
+    wbBox.innerHTML = wbWorkbenchHTML();
     if(wasHidden){ wbBox.classList.remove('wb-in'); void wbBox.offsetWidth; wbBox.classList.add('wb-in'); }
     wbBind();
   }else{

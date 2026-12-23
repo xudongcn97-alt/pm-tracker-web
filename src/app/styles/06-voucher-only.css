@@ -86,7 +86,8 @@
 /* ===== v146: 界面瘦身、就地抽屉、高密度台账与一键复制 ===== */
 .sideFoot.sfCompact146{padding:8px 12px}
 .sideFoot.sfCompact146 .sfLine{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sideFoot.sfCompact146 .verTag{font-variant-numeric:tabular-nums;opacity:.85}
+.sideFoot.sfCompact146 .sfLine b{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;max-width:none!important;flex:0 0 auto!important}
+.sideFoot.sfCompact146 .verTag{font-variant-numeric:tabular-nums;opacity:.9}
 #syncModal .more146Bk{margin:10px 0 8px;border:1px solid #d9e3f0;border-radius:8px;padding:8px 10px;background:#f8fbff}
 #syncModal .more146Bk summary{cursor:pointer;font-size:12px;font-weight:600;color:#35567c;list-style:none}
 #syncModal .more146Bk summary::-webkit-details-marker{display:none}
