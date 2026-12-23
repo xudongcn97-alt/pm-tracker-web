@@ -2,6 +2,11 @@
 
 > 每个正式版本的详细变更、数据兼容性说明与 GitHub → WorkBuddy 同步步骤，均记录在 `docs/releases/` 对应文档中。
 
+## [v145] - 2026-12-23（分支 `feat/v145-sync-image-speed` · 图片删改同步提速优化）
+- 详见：[docs/releases/v145.md](docs/releases/v145.md)
+- 优化删除/新增图片云同步耗时：砍掉提交前后 2 遍冗余的全量图片目录核对，45 秒同令牌窗口内删图/加图实现 0 次冗余图片目录查询；已知人为删图不再从云端重新下载刚删除的原图，超 45 秒分片元数据查询改为并发分批（最多 4 并发）。
+- 补齐设备台账删除凭证（`lgDeleteVoucher`）的 `removed136` 登记，与项目画廊删图保持一致；未知图片缺失仍由 `guard136` 严格拦截核对，零数据结构与协议改动。
+
 ## [v144] - 2026-12-23（分支 `feat/v144-cloud-sync` · 云同步专项减负优化）
 - 详见：[docs/releases/v144.md](docs/releases/v144.md)
 - 修复 `#retry103`（「重试」）按钮漏调 `start103()` 无响应缺陷；将同步对齐基线 `anchor105` 与合并恢复快照 `before105.*` 迁入独立 `IndexedDB`（自动清理历史 `localStorage` 快照），彻底解除浏览器 `5MB` 容量上限。
