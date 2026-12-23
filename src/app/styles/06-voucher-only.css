@@ -193,6 +193,65 @@ body.sheetOpen146{overflow:hidden}
 .boardDoneToggle149{width:100%;margin-top:8px;padding:7px 10px;border:1px dashed #c5d4e6;border-radius:8px;background:#f7faff;color:#2b5384;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
 .boardDoneToggle149:hover{background:#eaf2fd;border-color:#8fb0d9}
 
+/* ===== v149: 返修逐行余额与分批回件 ===== */
+.rp149Box{margin:8px 0 4px;padding:8px 10px;border-radius:8px;border:1px solid #d5e2f2;background:#f7faff}
+.rp149Box.warn{border-color:#f5c26b;background:#fffaf0}
+.rp149Box.ok{border-color:#93d6b0;background:#f2fbf6}
+.rp149Box.done{border-color:#dbe4ee;background:#f8fafc}
+.rp149Bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rp149Info{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1 1 200px}
+.rp149St{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.rp149St.open{background:#e7f0fd;color:#1d4e89}
+.rp149St.warn{background:#fef3c7;color:#92400e}
+.rp149St.ok{background:#dcfce7;color:#166534}
+.rp149St.done{background:#e2e8f0;color:#475569}
+.rp149Dir{font-size:11.5px;color:#50657d;background:#fff;border:1px solid #d8e2ee;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.rp149Sum{font-size:12.5px;font-weight:600;color:#18304c;word-break:break-word}
+.rp149Acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rp149Anoms{display:flex;flex-direction:column;gap:3px;margin-top:6px;padding-top:6px;border-top:1px dashed #e6cfa3}
+.rp149Anom{font-size:12px;color:#9a3412;line-height:1.45;word-break:break-word}
+.rp149Panel{margin-top:8px;padding:10px;border-radius:8px;border:1px solid #b8cde8;background:#fff}
+.rp149PanelH{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rp149PanelH b{font-size:13px;color:#153152}
+.rp149PanelGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.rp149PanelGrid .lgFld{min-width:0}
+.rp149PanelGrid input,.rp149PanelGrid select{width:100%;box-sizing:border-box;min-height:34px}
+.rp149RetLines{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.rp149RetLine{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,1fr);align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:#f6f9fd;border:1px solid #e1ebf6}
+.rp149RetName{display:flex;flex-direction:column;min-width:0}
+.rp149RetName b{font-size:12.5px;color:#18304c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp149RetName small{font-size:11.5px;color:#5a6e85}
+.rp149RetQty{display:flex;align-items:center;gap:4px}
+.rp149RetQty input{width:76px;min-height:34px;padding:4px 6px;border:1px solid #c3d3e6;border-radius:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.rp149RetQty span{font-size:12px;color:#5a6e85;white-space:nowrap}
+.rp149RetPrev{font-size:11.5px;color:#1e5631;text-align:right;word-break:break-word}
+.rp149RetPrev.warn{color:#b45309;font-weight:600}
+.rp149DoneLines{margin-top:4px;font-size:12px;color:#5a6e85}
+.rp149DoneLines summary{cursor:pointer;padding:4px 0}
+.rp149PanelAct{display:flex;justify-content:flex-end;gap:8px}
+.rp149Timeline{margin-top:6px;padding-top:6px;border-top:1px solid #e3ecf5;font-size:12px}
+.rp149Timeline summary{cursor:pointer;color:#35567c;font-weight:600;padding:2px 0}
+.rp149EvList{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.rp149Ev{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 7px;border-radius:6px;background:#fff;border:1px solid #e4ecf4}
+.rp149Ev.reversed{opacity:.62;background:#f8fafc}
+.rp149Ev.reversed .rp149EvMain{text-decoration:line-through}
+.rp149EvTag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.rp149EvTag.qualified,.rp149EvTag.waived{background:#dcfce7;color:#166534}
+.rp149EvTag.in_transit,.rp149EvTag.received_pending{background:#e0f2fe;color:#075985}
+.rp149EvTag.defective{background:#fee2e2;color:#991b1b}
+.rp149EvMain{flex:1 1 160px;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#223854;word-break:break-word}
+.rp149EvMain time{font-size:11.5px;color:#64748b;font-variant-numeric:tabular-nums}
+.rp149EvMain em{font-style:normal;color:#5a6e85}
+.rp149EvWb{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#334155}
+.rp149EvRevTag{font-size:11px;color:#64748b;padding:2px 6px;border-radius:4px;background:#e2e8f0}
+.rp149Empty{font-size:12px;color:#64748b;padding:4px 0}
+@media(max-width:640px){
+  .rp149RetLine{grid-template-columns:1fr;gap:4px}
+  .rp149RetPrev{text-align:left}
+  .rp149Acts .btn,.rp149PanelAct .btn,.rp149UndoBtn{min-height:40px;padding:0 12px}
+  .rp149PanelGrid{grid-template-columns:1fr}
+}
+
 
 
 

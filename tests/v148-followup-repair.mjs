@@ -35,15 +35,15 @@ assert.equal(rCtx.riskLevel({ stage: '跟进施工', silent: 60, meta: { followP
 assert.equal(rCtx.riskLevel({ stage: '跟进施工', silent: 200, meta: { followPause: true } }), '', '设为等通知的沉睡项目应静音');
 assert.equal(rCtx.riskLevel({ stage: '维修', silent: 5, meta: { followPause: true } }), 'p0', '超期维修仍应强制报警 p0');
 
-// 3. 在 VM 中测试 unclosedRepairs148 判定与自动消警
-const repM = js02.match(/function unclosedRepairs148\(rows\)\{[\s\S]*?\n\}/);
-assert.ok(repM, '未找到 unclosedRepairs148');
+// 3. 在 VM 中测试 unclosedRepairs148（v149 已修复：填寄回单号与同店其他维修出货不再静默误消警）
+const engM = js02.match(/\/\* ===== v149 返修单据逐行余额[\s\S]*?function unclosedRepairs148\(rows\)\{[\s\S]*?\n\}/);
+assert.ok(engM, '未找到 v149 返修余额引擎与 unclosedRepairs148');
 const repCtx = vm.createContext({
   todayStr: () => '2026-12-23',
   daysBetween: (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000),
   lgKindGroup: (k) => k === '返修收货' ? 'ret' : k === '维修出货' ? 'fix' : 'out'
 });
-vm.runInContext(repM[0], repCtx);
+vm.runInContext(engM[0], repCtx);
 const sampleRows = [
   { id: 'R1', date: '2026-12-18', kind: '返修收货', proj: '项目A', model: '电源', qty: '2台', _done: false, returnWaybill: '' },
   { id: 'R2', date: '2026-12-19', kind: '返修收货', proj: '项目B', model: '模组', qty: '1块', _done: false, returnWaybill: 'SF99999999' },
@@ -52,9 +52,9 @@ const sampleRows = [
   { id: 'R5', date: '2026-12-21', kind: '正常出货', proj: '项目D', model: '排线', qty: '5根', note: '现场缺件待补发', _done: false }
 ];
 const unclosed = repCtx.unclosedRepairs148(sampleRows);
-assert.deepEqual(Array.from(unclosed, x => x.d.id), ['R1', 'R5'], 'R2(已填寄回单号)和R3(已有后续维修出货)应自动消警，仅留 R1 和缺件 R5');
-assert.equal(unclosed[0].days, 5);
-assert.equal(unclosed[1].hasLack, true);
+assert.deepEqual(Array.from(unclosed, x => x.d.id), ['R3', 'R1', 'R2', 'R5'], 'v149 修复后 R2(仅填寄回单号)和R3(仅同项目维修出货)不应静默消警');
+assert.equal(unclosed.find(x => x.d.id === 'R1').days, 5);
+assert.equal(unclosed.find(x => x.d.id === 'R5').hasLack, true);
 
 // 4. 在 VM 中测试 followBarHTML148 渲染
 const fbM = js04.match(/function followBarHTML148\(r\)\{[\s\S]*?\n\}/);
