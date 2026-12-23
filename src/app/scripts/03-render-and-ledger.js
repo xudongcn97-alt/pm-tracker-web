@@ -418,7 +418,17 @@ async function lgUploadVouchers(id, files){
 async function lgDeleteVoucher(recId, imgId){
   if(!await uiConfirm('确认移除这张单据凭证？', {title:'移除凭证', okText:'确认移除', danger:true})) return;
   try{
+    let rec = null;
+    try{
+      const all = await idbAll();
+      rec = all.find(o => o.id === Number(imgId)) || null;
+    }catch(e){}
+    let key136 = '';
+    if(rec && typeof imageHash122 === 'function' && typeof removed136 !== 'undefined' && typeof syncState !== 'undefined'){
+      try{ key136 = JSON.stringify([syncState.base, await imageHash122(rec)]); }catch(e){}
+    }
     await idbDel(Number(imgId));
+    if(key136) removed136.set(key136, (removed136.get(key136) || 0) + 1);
     await reloadImgs();
     setSaveState(true);
     try{ markSyncDirty(); }catch(e){}
