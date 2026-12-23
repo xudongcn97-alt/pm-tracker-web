@@ -74,3 +74,12 @@
 
 
 .afNodeVouchers139{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.afNodeVCard139{width:52px;height:52px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:pointer;padding:0}.afNodeVCard139 img{width:100%;height:100%;object-fit:cover;display:block}
+#syncModal .pc144Head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #cdd9ea}
+#syncModal .pc144Step{display:inline-flex;align-items:center;height:28px;box-sizing:border-box;white-space:nowrap;font:600 12px/1 system-ui;color:#24528a;background:#e7f0fd;padding:0 10px;border-radius:6px}
+#syncModal .pc103 .pc144Undo{width:auto!important;display:inline-flex;align-items:center;height:28px;box-sizing:border-box;white-space:nowrap;flex-shrink:0;padding:0 10px;font-size:12px}
+#syncModal .pc144Val{background:#fff;border:1px solid #d9e3f0;border-radius:8px;padding:8px 10px;margin:8px 0 6px;font:13px/1.5 system-ui;color:#1b3350}
+#syncModal .pc144Batch{margin-top:12px;padding-top:10px;border-top:1px dashed #cdd9ea}
+#syncModal .pc144Batch>small{display:block;font-size:12px;line-height:1.45;color:#526882;margin-bottom:8px}
+#syncModal .pc144BatchRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#syncModal .pc144BatchRow button{min-height:36px;font-size:12px;font-weight:600}
+
