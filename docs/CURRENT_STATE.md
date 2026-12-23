@@ -9,9 +9,9 @@
 
 | 环境 / 分支 | 当前版本 | 最新状态 | 说明 |
 |---|---|---|---|
-| **开发分支 `feat/v146-ux-streamline`** | **`v146`** | 已完成构建、7/7 校验、4 套回归测试与桌面/移动 Chrome E2E 实测，待合并上线 | 界面瘦身与入口合并、非列表视图就地滑出抽屉、台账高密度压缩与单号/派单信息一键复制 |
-| **GitHub `main`（当前线上）** | `v145` | `4746277`（`v145` 已上线 GitHub Pages） | 合入 `v146` PR 后自动部署 GitHub Pages |
-| **WorkBuddy 静态入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html` | 合并验证 `v146` 后，将同一份 `go/index.html` 一次性覆盖至 WorkBuddy 即可追平全部升级 |
+| **测试链接 `test/index.html`** | **`v146`** | 已上线 `https://xudongcn97-alt.github.io/pm-tracker-web/test/`（待用户验收） | 界面瘦身与入口合并、非列表视图就地滑出抽屉、台账高密度压缩与单号/派单信息一键复制 |
+| **正式链接 `go/index.html`** | **`v145`** | 稳定线上 `https://xudongcn97-alt.github.io/pm-tracker-web/go/`（SHA256 `42a6425a…`） | 待 `v146` 在测试链接验收通过后，再晋升覆盖为正式版 |
+| **WorkBuddy 静态入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html` | 待正式版升级确认后，将同一份 `go/index.html` 同步覆盖至 WorkBuddy |
 | **历史基线仓 `pm-tracker`** | `v102-dev.9` | `b30cc5b` | 仅作历史归档参考，统一以 `pm-tracker-web` 为准 |
 
 ---
