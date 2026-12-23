@@ -1,0 +1,76 @@
+.lgVoucherSec138{
+  margin-top:8px;
+  padding:10px 12px;
+  border-radius:8px;
+  background:var(--panel-2,#f8fafc);
+  border:1px dashed var(--line,#cbd5e1);
+  transition:border-color .15s,background .15s;
+}
+.lgVoucherSec138.drag{
+  border-color:var(--accent,#205bb6);
+  background:rgba(32,91,182,.06);
+}
+.lgVoucherHead138{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.lgVoucherHead138 h5{
+  margin:0;
+  font-size:12px;
+  font-weight:600;
+  color:var(--ink,#1e293b);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.lgVoucherHead138 small{font-weight:400;color:var(--muted,#64748b)}
+.lgVoucherGrid138{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+}
+.lgVoucherCard138{
+  position:relative;
+  width:72px;
+  height:72px;
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid var(--line,#cbd5e1);
+  background:var(--panel,#fff);
+  cursor:pointer;
+  flex-shrink:0;
+}
+.lgVoucherCard138 img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.lgVoucherDel138{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:20px;
+  height:20px;
+  border-radius:4px;
+  border:none;
+  background:rgba(15,23,42,.72);
+  color:#fff;
+  font-size:13px;
+  line-height:20px;
+  text-align:center;
+  cursor:pointer;
+  padding:0;
+}
+.lgVoucherDel138:hover{background:#dc2626}
+.lgVoucherEmpty138{
+  font-size:12px;
+  color:var(--muted,#94a3b8);
+}
+
+
+.afNodeVouchers139{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.afNodeVCard139{width:52px;height:52px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:pointer;padding:0}.afNodeVCard139 img{width:100%;height:100%;object-fit:cover;display:block}

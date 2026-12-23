@@ -1,6 +1,12 @@
 # 更新日志（CHANGELOG）
 
 > 每个正式版本的详细变更、数据兼容性说明与 GitHub → WorkBuddy 同步步骤，均记录在 `docs/releases/` 对应文档中。
+## [v143](docs/releases/v143.md) · 2026-12-23 正式发布构建
+恢复 v136 界面，识别融入原表单，保留台账核心功能。
+
+## [v143-dev1](docs/releases/v143-dev1.md) · 2026-12-23 开发版
+继承 v136 界面，识别融入原表单，保留后续台账业务功能。
+
 
 ## [v140] - 2026-12-22（分支 `feat/v140-mobile-polish` · 路线二 M3 收口）
 - 详见：[docs/releases/v140.md](docs/releases/v140.md)
