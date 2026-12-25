@@ -1493,25 +1493,50 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
   #drawer.rc44Embedded .stpNext{margin-top:0!important;padding:3px 8px!important;font-size:11.5px!important}
   #drawer.rc44Embedded .rc45Status .ghint{margin-top:2px!important;font-size:11px!important;line-height:1.35!important}
 
-  /* 项目概览改为左右双栏驾驶舱：左「项目与施工总览」+ 右「设备配置 & 交付与维修」 */
+  /* 项目概览改为左右双栏驾驶舱：顶边与底边严格 0px 齐平 */
   #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left{
     display:grid!important;
     grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;
     gap:10px 12px!important;
-    align-items:start!important;
+    align-items:stretch!important;
   }
   /* 进入编辑表单时自动恢复单栏宽幅，避免输入框挤压 */
   #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left:has(.ieForm, .rc412Form){
     grid-template-columns:minmax(0,1fr)!important;
+    align-items:start!important;
   }
 
-  /* 左栏：项目与施工总览紧凑比例（总包电话加宽，其余三项紧凑同行） */
-  #drawer #dBody .pm136Overview{border-radius:10px!important;order:1!important}
+  /* 左栏：项目与施工总览紧凑比例 + 高度拉满齐平右栏 */
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview{
+    border:1px solid #D8E4F1!important;
+    border-radius:10px!important;
+    box-shadow:0 1px 2px rgba(15,23,42,.03)!important;
+    background:#FFFFFF!important;
+    order:1!important;
+    height:100%!important;
+    margin:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    box-sizing:border-box!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec{
+    flex:1 1 auto!important;
+    display:flex!important;
+    flex-direction:column!important;
+  }
   #drawer #dBody .pm136Overview .ov150Card > .secHead{
-    min-height:34px!important;padding:5px 12px!important
+    min-height:36px!important;padding:5px 12px!important
   }
   #drawer #dBody .pm136Overview .ov150Card > .secHead h4{font-size:13.5px!important}
-  #drawer #dBody .pm136Overview .ov150Body{padding:8px 12px 10px!important;gap:7px!important}
+  #drawer #dBody .pm136Overview .ov150CopyMain,
+  #drawer #dBody .pm136Overview .ov150CopyDrop,
+  #drawer #dBody .pm136Overview .secHead #fxEdit{
+    height:30px!important;min-height:30px!important;box-sizing:border-box!important;
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  }
+  #drawer #dBody .pm136Overview .ov150Body{
+    flex:1 1 auto!important;padding:8px 12px 10px!important;gap:7px!important
+  }
   #drawer #dBody .pm136Overview .ov150Core{gap:6px!important}
   #drawer #dBody .pm136Overview .ov150AddrRow{padding:5px 10px!important}
   #drawer #dBody .pm136Overview .ov150AddrVal{font-size:13px!important;line-height:1.35!important}
@@ -1519,66 +1544,90 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
     grid-template-columns:minmax(190px,1.65fr) minmax(68px,.8fr) minmax(78px,.88fr) minmax(78px,.88fr)!important;
     gap:6px 10px!important;padding-bottom:6px!important
   }
-  #drawer #dBody .pm136Overview .ov150Grid .pm136Field dt{font-size:11px!important;margin-bottom:1px!important}
-  #drawer #dBody .pm136Overview .ov150Grid .pm136Field dd{font-size:12.5px!important;line-height:1.38!important}
+  #drawer #dBody .pm136Overview .ov150Grid .pm136Field dt{font-size:11px!important;margin-bottom:2px!important}
+  #drawer #dBody .pm136Overview .ov150Grid .pm136Field dd{font-size:12.5px!important;line-height:1.45!important}
+  #drawer #dBody .pm136Overview .ov150Grid .telLink,
+  #drawer #dBody .pm136Overview .ov150Grid .ov150MiniCopy{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    height:24px!important;min-height:24px!important;padding:0 8px!important;
+    font-size:11.5px!important;line-height:1!important;border-radius:5px!important;
+    vertical-align:middle!important;box-sizing:border-box!important;margin-left:5px!important;
+  }
   #drawer #dBody .pm136Overview .ov150Meta{gap:4px 12px!important}
   #drawer #dBody .pm136Overview .ov150Meta .pm136Field dt{font-size:11.5px!important}
   #drawer #dBody .pm136Overview .ov150Meta .pm136Field dd{font-size:12.5px!important;line-height:1.4!important}
-  #drawer #dBody .pm136Overview .ov151MediaStrip{padding:5px 10px!important;margin-top:2px!important}
+  #drawer #dBody .pm136Overview .ov151MediaStrip{padding:5px 10px!important;margin-top:auto!important}
 
-  /* 右栏：设备配置卡片 + 交付与维修卡片对齐左栏高度 */
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip{
+  /* 右栏：覆盖 03-ledger-config.css 的 3-ID margin-top:14px，与左栏顶底严格 0px 齐平 */
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip,
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip.isEmpty149{
     order:2!important;
-    margin:0!important;padding:0!important;border:0!important;
+    margin:0!important;margin-top:0!important;padding:0!important;padding-top:0!important;border:0!important;
+    height:100%!important;
     display:flex!important;flex-direction:column!important;gap:8px!important;
-    min-width:0!important;
+    min-width:0!important;box-sizing:border-box!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149:not(.isEmpty149){
-    background:#FFFFFF;border:1px solid #D8E4F1;border-radius:10px;
-    padding:8px 11px;box-shadow:0 1px 2px rgba(15,23,42,.03);
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Top149:not(.isEmpty149){
+    background:#FFFFFF!important;border:1px solid #D8E4F1!important;border-radius:10px!important;
+    padding:8px 11px!important;box-shadow:0 1px 2px rgba(15,23,42,.03)!important;
+    margin:0!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149 > h4{
-    margin:0 0 5px!important;font-size:13px!important;color:#0F172A;font-weight:600
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Top149.isEmpty149{
+    margin:0!important;border-color:#D8E4F1!important;border-radius:10px!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149.isEmpty149 > h4{
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Top149 > h4{
+    margin:0 0 6px!important;font-size:13.5px!important;color:#0F172A!important;font-weight:600!important;line-height:1.4!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Top149.isEmpty149 > h4{
     margin:0!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149 > .ghint{
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Top149 > .ghint{
     display:none!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card{
-    padding:7px 9px!important;margin:0 0 6px!important;border-radius:8px!important;
-    border:1px solid #E2E8F0;background:#F8FAFC;
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card{
+    padding:8px 10px!important;margin:0 0 6px!important;border-radius:8px!important;
+    border:1px solid #E2E8F0!important;background:#F8FAFC!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card > b{
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card > b{
     font-size:12.5px!important;line-height:1.35!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card > .ghint{
-    margin:2px 0 5px!important;font-size:11.5px!important;line-height:1.35!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card > .ghint{
+    margin:2px 0 6px!important;font-size:11.5px!important;line-height:1.35!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card .btn.sm{
-    min-height:26px!important;padding:2px 8px!important;font-size:11.5px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card .btn.sm{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    height:26px!important;min-height:26px!important;padding:0 9px!important;font-size:11.5px!important;
+    line-height:1!important;vertical-align:middle!important;box-sizing:border-box!important;
+    border:1px solid #CBD5E1!important;background:#FFFFFF!important;border-radius:6px!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card details{
-    margin-top:4px!important;font-size:11.5px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card details{
+    margin-top:5px!important;font-size:11.5px!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip #rc412Add{
-    min-height:28px!important;padding:3px 9px!important;font-size:12px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip #rc412Add{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    height:28px!important;min-height:28px!important;padding:0 10px!important;font-size:12px!important;
+    box-sizing:border-box!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130{
-    margin:0!important;padding:9px 11px!important;border-radius:10px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip > .flow130{
+    flex:1 1 auto!important;
+    margin:0!important;padding:9px 11px!important;
+    background:#FFFFFF!important;border:1px solid #D8E4F1!important;border-radius:10px!important;
+    box-shadow:0 1px 2px rgba(15,23,42,.03)!important;
+    box-sizing:border-box!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 header strong{
-    font-size:13.5px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip > .flow130 header strong{
+    font-size:13.5px!important;color:#0F172A!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 .tools130{
-    margin-top:6px!important;gap:6px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip > .flow130 .tools130{
+    margin-top:7px!important;gap:6px!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 .tools130 button{
-    min-height:30px!important;padding:4px 10px!important;font-size:12.5px!important;border-radius:7px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip > .flow130 .tools130 button{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    height:30px!important;min-height:30px!important;padding:0 11px!important;font-size:12.5px!important;
+    border-radius:7px!important;box-sizing:border-box!important;
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 > p{
-    margin:5px 0 0!important;font-size:11.5px!important
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip > .flow130 > p{
+    margin:6px 0 0!important;font-size:11.5px!important
   }
 }
 
@@ -1632,12 +1681,18 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
 }
 
 @media (prefers-color-scheme: dark){
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149:not(.isEmpty149){
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview,
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Top149:not(.isEmpty149),
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip > .flow130{
     background:#1C2735!important;border-color:#314155!important
   }
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149 > h4{color:#F8FAFC!important}
-  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card{
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Top149 > h4,
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip > .flow130 header strong{color:#F8FAFC!important}
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card{
     background:#16202E!important;border-color:#314155!important;color:#E2E8F0!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card .btn.sm{
+    background:#1C2735!important;border-color:#475569!important;color:#E2E8F0!important
   }
 }
 
