@@ -2347,3 +2347,106 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
 @media(forced-colors:active) {
   #rc43Panel .pm149DetailTabs::before{border:2px solid Highlight}
 }
+
+/* Independent project cards: compact spacing and a low resting elevation. */
+@media screen {
+  body .main #listWrap #rows#rows {
+    --pm-float-gap:1px;
+    --pm-float-card:#fcfdff;
+    --pm-float-pinned:#f5f8fd;
+    --pm-float-hover:#f3f7fe;
+    --pm-float-open:#edf3fb;
+    --pm-float-panel:#f8fafd;
+    --pm-float-edge:#dae4f0;
+    --pm-float-open-edge:#c9d8ec;
+    --pm-float-highlight:rgba(255,255,255,.75);
+    --pm-float-shadow:0 1px 2px rgba(37,60,91,.055),0 2px 5px rgba(37,60,91,.075);
+    --pm-float-over:0 1px 2px rgba(37,60,91,.07),0 3px 7px rgba(37,60,91,.10);
+    --pm-float-panel-rail:#94b3d8;
+    gap:var(--pm-float-gap)!important;
+    background:transparent!important;
+    border:none!important;border-radius:0!important;
+    padding:1px 0 4px!important;
+    box-shadow:none!important;overflow:visible!important;
+  }
+  body .main #listWrap #rows > .row.row[data-open] {
+    border:1px solid var(--pm-float-edge)!important;
+    border-radius:9px!important;
+    padding-inline:12px!important;
+    background:var(--pm-float-card)!important;
+    box-shadow:inset 0 1px 0 var(--pm-float-highlight),var(--pm-float-shadow)!important;
+    transition:background-color 145ms ease,box-shadow 145ms ease!important;
+  }
+  body .main #listWrap #rows > .row.row[data-open].pinned {
+    background:var(--pm-float-pinned)!important;
+  }
+  body .main #listWrap #rows > .row.row[data-open].rc43Selected,
+  body .main #listWrap #rows > .row.row[data-open]:has(+ #rc43Panel) {
+    border-color:var(--pm-float-open-edge)!important;
+    border-radius:9px 9px 0 0!important;
+    background:var(--pm-float-open)!important;
+    box-shadow:inset 0 1px 0 var(--pm-float-highlight)!important;
+  }
+  body .main #listWrap #rows > #rc43Panel {
+    margin-block-start:calc(-1 * var(--pm-float-gap))!important;
+    border:1px solid var(--pm-float-open-edge)!important;
+    border-block-start:0!important;border-radius:0 0 9px 9px!important;
+    background:var(--pm-float-panel)!important;
+    box-shadow:inset 3px 0 0 var(--pm-float-panel-rail),var(--pm-float-shadow)!important;
+  }
+  body .main #listWrap #rows > #rc43Panel:last-child {
+    border-bottom:1px solid var(--pm-float-open-edge)!important
+  }
+}
+@media screen and (max-width:760px) {
+  body .main #listWrap #rows > .row.row[data-open]{padding-inline:10px!important}
+}
+@media screen and (hover:hover) and (pointer:fine) {
+  body .main #listWrap #rows > .row.row[data-open]:hover:not(.rc43Selected) {
+    background:var(--pm-float-hover)!important;
+    box-shadow:inset 0 1px 0 var(--pm-float-highlight),var(--pm-float-over)!important
+  }
+}
+@media screen and (prefers-color-scheme:dark) {
+  body .main #listWrap #rows#rows {
+    --pm-float-card:#1e2b3a;
+    --pm-float-pinned:#202e3e;
+    --pm-float-hover:#243448;
+    --pm-float-open:#223247;
+    --pm-float-panel:#16202e;
+    --pm-float-edge:#324356;
+    --pm-float-open-edge:#3a536f;
+    --pm-float-highlight:rgba(207,224,248,.07);
+    --pm-float-shadow:0 1px 2px rgba(1,7,15,.28),0 2px 5px rgba(1,7,15,.23);
+    --pm-float-over:0 1px 2px rgba(1,7,15,.30),0 3px 7px rgba(1,7,15,.30);
+    --pm-float-panel-rail:#475569;
+  }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  body .main #listWrap #rows > .row.row[data-open]{transition:none!important}
+}
+
+/* A single-pixel gutter on phone and desktop, with no stacked horizontal keylines. */
+@media screen {
+  body .main #listWrap #rows#rows {
+    --pm-float-shadow:0 1px 2px rgba(37,60,91,.065);
+    --pm-float-over:0 1px 3px rgba(37,60,91,.11);
+  }
+  body .main #listWrap #rows > .row.row[data-open]:not(.rc43Selected):not(:has(+ #rc43Panel)) {
+    border-block-color:transparent!important;
+    border-radius:5px!important;
+  }
+  body .main #listWrap #rows > .row.row[data-open].rc43Selected,
+  body .main #listWrap #rows > .row.row[data-open]:has(+ #rc43Panel) {
+    border-radius:5px 5px 0 0!important;
+  }
+  body .main #listWrap #rows > #rc43Panel {
+    border-radius:0 0 5px 5px!important;
+  }
+}
+@media screen and (prefers-color-scheme:dark) {
+  body .main #listWrap #rows#rows {
+    --pm-float-shadow:0 1px 2px rgba(1,7,15,.22);
+    --pm-float-over:0 1px 3px rgba(1,7,15,.34);
+  }
+}
