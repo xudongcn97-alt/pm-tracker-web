@@ -1738,9 +1738,123 @@ const rc43Tabs=[['overview','项目概览'],['progress','项目进展'],['photos
 function rc43Files(r){return ['sign','equip','site'].flatMap(kind=>imgList(r,kind).map(x=>({...x,kind})));}
 function rc45FormActive(){return !!(infoEditKey||flowEditKey||rc412Draft);}
 function rc44Park(){const d=document.getElementById('drawer');if(!d||!d.classList.contains('rc44Embedded'))return false;document.getElementById('rc45Parking').appendChild(d);d.classList.remove('rc44Embedded');return true;}
-function rc44SetTab(tab){if(rc45FormActive()&&tab!==rc43Tab){toast('请先保存或取消当前编辑');return;}if(tab==='contacts')tab='overview';if(!rc43Tabs.some(x=>x[0]===tab))tab='overview';rc43Tab=tab;const d=document.getElementById('drawer');if(d)d.dataset.rc44Tab=tab;document.querySelectorAll('#rc43Panel [data-rc43-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.rc43Tab===tab)));if(tab==='photos'||tab==='overview')autosizeIe();}
-function rc43PanelHTML(r){return '<section class="rc43Panel" id="rc43Panel" aria-label="'+esc(r.proj)+' 项目详情"><div class="rc43Tabs" role="tablist" aria-label="项目详情">'+rc43Tabs.map(([k,label])=>'<button type="button" class="rc43Tab" role="tab" aria-selected="'+(rc43Tab===k)+'" data-rc43-tab="'+k+'">'+label+(k==='photos'?'（'+rc43Files(r).length+'）':'')+'</button>').join('')+'<button type="button" class="btn sm ghost rc43Full" data-rc44-close>收起 ∧</button></div>'+(rc45Temporary===r.k?'<div class="rc45Temp">临时定位：此项目不在当前筛选范围内，收起后恢复原列表。</div>':'')+'<div class="rc44Mount" id="rc44Mount"></div></section>';}
-function rc44Attach(){const d=document.getElementById('drawer'),m=document.getElementById('rc44Mount');if(!d||!m)return false;m.appendChild(d);d.classList.add('rc44Embedded','on');rc44SetTab(rc43Tab);return true;}
+function rc44SetTab(tab,fromSwipe=false){
+  if(rc45FormActive()&&tab!==rc43Tab){toast('请先保存或取消当前编辑');return;}
+  if(tab==='contacts')tab='overview';
+  let index=rc43Tabs.findIndex(x=>x[0]===tab);
+  if(index<0){index=0;tab='overview';}
+  const d=document.getElementById('drawer');
+  const oldIndex=rc43Tabs.findIndex(x=>x[0]===d?.dataset.rc44Tab);
+  rc43Tab=tab;
+  if(d)d.dataset.rc44Tab=tab;
+  const nav=document.querySelector('#rc43Panel .pm149DetailTabs');
+  if(nav){
+    if(!fromSwipe)nav.style.removeProperty('--pt-duration');
+    nav.style.setProperty('--pt-index',index);
+    nav.querySelectorAll('[data-rc43-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.rc43Tab===tab)));
+  }
+  if(tab==='photos'||tab==='overview')autosizeIe();
+  if(nav&&d?.classList.contains('rc44Embedded')&&oldIndex>=0&&oldIndex!==index
+      &&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const body=d.querySelector('#dBody');
+    if(body?.animate){
+      body._pm149TabMotion?.cancel();
+      body._pm149TabMotion=body.animate([
+        {opacity:.92,transform:'translateX('+(index>oldIndex?5:-5)+'px)'},
+        {opacity:1,transform:'translateX(0)'}
+      ],{duration:185,easing:'cubic-bezier(.22,.78,.25,1)'});
+    }
+  }
+}
+function pm149BindDetailSwipe(panel){
+  if(!panel||panel.dataset.ptSwipe)return;
+  const nav=panel.querySelector('.pm149DetailTabs');
+  if(!nav)return;
+  panel.dataset.ptSwipe='1';
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let gesture=null,frame=0;
+  const interactive='button,a,input,select,textarea,label,[contenteditable],[role="button"],[role="tab"],[role="dialog"],img,svg,figure,table,.gal,.dz,.lgBody,.lgTbl,.rc415Ticket';
+  const busy=()=>rc45FormActive()||(typeof lgEdit!=='undefined'&&!!lgEdit)||
+    (typeof liteDrawerDraft==='function'&&!!liteDrawerDraft());
+  function finish(next){
+    const g=gesture;
+    gesture=null;
+    if(frame){cancelAnimationFrame(frame);frame=0;}
+    if(g?.dragging){
+      const delta=(next===undefined?0:g.slot*(next-g.index))-g.painted;
+      nav.style.setProperty('--pt-duration',Math.round(Math.min(270,Math.max(130,115+Math.abs(delta)*1.55)))+'ms');
+      nav.style.removeProperty('--pt-drag');
+      delete nav.dataset.ptDragging;
+    }
+    if(next!==undefined&&rc43Tabs[next])rc44SetTab(rc43Tabs[next][0],true);
+  }
+  panel.addEventListener('touchstart',event=>{
+    if(gesture)finish();
+    const node=event.target,t=event.touches[0];
+    if(event.touches.length!==1||!t||!node.closest||!node.closest('#drawer.rc44Embedded #dBody')||
+      node.closest(interactive)||busy()||!matchMedia('(pointer:coarse)').matches||
+      t.clientX<24||t.clientX>innerWidth-24||!window.getSelection()?.isCollapsed)return;
+    for(let cur=node;cur&&cur!==panel;cur=cur.parentElement){
+      if(cur.scrollWidth>cur.clientWidth+3&&/^(auto|scroll)$/.test(getComputedStyle(cur).overflowX))return;
+    }
+    const a=nav.querySelector('[data-rc43-tab="overview"]');
+    const b=nav.querySelector('[data-rc43-tab="progress"]');
+    if(!a||!b)return;
+    const slot=b.getBoundingClientRect().left-a.getBoundingClientRect().left;
+    const index=rc43Tabs.findIndex(x=>x[0]===rc43Tab);
+    if(slot<=0||index<0)return;
+    const at=performance.now();
+    gesture={id:t.identifier,x:t.clientX,y:t.clientY,at,tab:rc43Tab,index,slot,
+      locked:false,dragging:false,dragStart:0,painted:0,dx:0,samples:[{x:t.clientX,at}]};
+  },{passive:true});
+  panel.addEventListener('touchmove',event=>{
+    const g=gesture,t=event.touches[0];
+    if(!g)return;
+    if(event.touches.length!==1||t.identifier!==g.id||g.tab!==rc43Tab||busy()){finish();return;}
+    const dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(!g.locked){
+      if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*.82){finish();return;}
+      if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.42)return;
+      g.locked=true;
+      if(!reduce.matches){
+        const x=getComputedStyle(nav,'::before').transform;
+        g.dragStart=(x==='none'?g.slot*g.index:new DOMMatrixReadOnly(x).m41)-g.slot*g.index;
+        g.painted=g.dragStart;g.dragging=true;
+      }
+    }
+    const at=performance.now();
+    g.samples.push({x:t.clientX,at});
+    g.samples=g.samples.filter((v,i,all)=>at-v.at<=110||i===all.length-1);
+    g.dx=dx;
+    if(!g.dragging||frame)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(gesture!==g)return;
+      const low=g.index===0?0:-g.slot,high=g.index===rc43Tabs.length-1?0:g.slot;
+      const offset=Math.min(high,Math.max(low,g.dragStart-g.dx*.92));
+      g.painted=offset;
+      nav.dataset.ptDragging='1';
+      nav.style.setProperty('--pt-drag',offset+'px');
+    });
+  },{passive:true});
+  panel.addEventListener('touchcancel',()=>finish(),{passive:true});
+  panel.addEventListener('touchend',event=>{
+    const g=gesture;
+    if(!g)return;
+    const t=Array.from(event.changedTouches).find(item=>item.identifier===g.id);
+    if(!t||!g.locked||event.touches.length||busy()||g.tab!==rc43Tab||!window.getSelection()?.isCollapsed){finish();return;}
+    const at=performance.now(),dx=t.clientX-g.x,dy=t.clientY-g.y;
+    const sample=g.samples.find(v=>at-v.at>=24&&at-v.at<=130);
+    const velocity=sample?(t.clientX-sample.x)/(at-sample.at):0;
+    const quick=Math.abs(dx)>=34&&Math.sign(velocity)===Math.sign(dx)&&Math.abs(velocity)>=.52;
+    const far=Math.abs(dx)>=Math.min(60,Math.max(44,g.slot*.67));
+    if((!far&&!quick)||Math.abs(dx)<Math.abs(dy)*1.48){finish();return;}
+    const index=g.index+(dx<0?1:-1);
+    finish(rc43Tabs[index]?index:undefined);
+  },{passive:true});
+}
+function rc43PanelHTML(r){const photos=rc43Files(r).length;return '<section class="rc43Panel" id="rc43Panel" aria-label="'+esc(r.proj)+' 项目详情"><div class="rc43Tabs"><div class="pm149DetailTabs" role="tablist" aria-label="项目详情" style="--pt-index:'+Math.max(0,rc43Tabs.findIndex(x=>x[0]===rc43Tab))+'">'+rc43Tabs.map(([k,label])=>'<button type="button" class="rc43Tab" role="tab" aria-selected="'+(rc43Tab===k)+'" data-rc43-tab="'+k+'"'+(k==='photos'?' aria-label="项目资料，'+photos+' 张"':'')+'>'+label+(k==='photos'?'<span class="pm149TabCount" aria-hidden="true" title="'+photos+' 张照片"> '+(photos>99?'99+':photos)+'</span>':'')+'</button>').join('')+'</div><button type="button" class="btn sm ghost rc43Full" data-rc44-close aria-label="收起项目详情" title="收起项目详情"><span class="pm149CloseLabel">收起</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 10 4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+(rc45Temporary===r.k?'<div class="rc45Temp">临时定位：此项目不在当前筛选范围内，收起后恢复原列表。</div>':'')+'<div class="rc44Mount" id="rc44Mount"></div></section>';}
+function rc44Attach(){const d=document.getElementById('drawer'),m=document.getElementById('rc44Mount');if(!d||!m)return false;m.appendChild(d);d.classList.add('rc44Embedded','on');pm149BindDetailSwipe(m.closest('.rc43Panel'));rc44SetTab(rc43Tab);return true;}
 function rc43Apply(){const root=document.getElementById('rows');if(!root)return;rc44Park();root.querySelector('#rc43Panel')?.remove();let matched=false;root.querySelectorAll('.row[data-open]').forEach(el=>{const r=DATA.find(x=>String(x.idx)===el.dataset.open);const on=!!(r&&r.k===rc43Key);el.classList.toggle('rc43Selected',on);el.querySelector('.rc43Toggle')?.setAttribute('aria-expanded',String(on));if(on){matched=true;el.insertAdjacentHTML('afterend',rc43PanelHTML(r));}});const d=document.getElementById('drawer');if(matched&&d.classList.contains('on')&&curKey===rc43Key)rc44Attach();else if(!matched){if(rc43Key){liteRememberDraft();rc45Excluded=rc43Key;}rc43Key=null;rc43Tab='overview';rc45Temporary=null;d.classList.remove('on');curKey=null;}}
 function rc44Mount(r,focus){const root=document.getElementById('rows');const row=ui.view==='list'&&root?.querySelector('.row[data-open="'+r.idx+'"]');if(!row)return false;if(rc43Key!==r.k){rc43Key=r.k;rc43Tab='overview';rc43Apply();}else if(!document.getElementById('rc44Mount'))rc43Apply();if(focus)rc43Tab='progress';return rc44Attach();}
 function rc45Reveal(r,focus){const row=document.querySelector('#rows .row[data-open="'+r.idx+'"]');if(row){const top=row.getBoundingClientRect().top;const head=document.querySelector('.topbar')?.getBoundingClientRect().bottom||0;if(top<head||top>innerHeight-100)row.scrollIntoView({block:'start'});}if(focus){const field=document.getElementById('nText');field?.focus();field?.scrollIntoView({block:'nearest'});}}
