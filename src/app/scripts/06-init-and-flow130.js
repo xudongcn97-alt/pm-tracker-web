@@ -328,6 +328,13 @@ async function initAll(){
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
     {
+      ver: 'v149', date: '2026-12-25', title: '设备配置空态收紧 · 移动端现场施工专项精调',
+      items: [
+        '「设备配置 · 技术资料」尚未录入配置时自动折叠为一行紧凑提示条（点击「＋ 新增设备配置」即时展开表单），让下方「交付与维修」顺势上提，整张项目卡在一屏内更利落（编辑端与访客端同步）。',
+        '移动端现场施工专项精调：查地址、一键拨号、复制电话、拍现场图/验收单、粘贴返修/出货单据全面放大触控热区（≥40–44px），表单输入统一 16px 防 iOS 聚焦放大，390px/320px 窄屏零换行错位与零横向溢出。'
+      ]
+    },
+    {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
       items: [
         '修复进入「工作台」时因未定义 devRows 变量触发脚本报错、导致工作台整页空白不显示项目的问题（编辑版与访客版同步修复）',

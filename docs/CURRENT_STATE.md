@@ -9,9 +9,9 @@
 
 | 环境 / 分支 | 当前版本 | 最新状态 | 说明 |
 |---|---|---|---|
-| **正式链接 `go/index.html`** | **`v148`**（`2026-12-25`） | 线上基线 `https://xudongcn97-alt.github.io/pm-tracker-web/go/`（SHA-256 `8c1e886b…`） | 经用户确认作为唯一主线基线；零改动保留原文件 |
-| **仓库源码 `src/`（编辑端 + 访客端）** | **`v148`**（`2026-12-25`） | 已从正式版 `go/index.html`（`9906794`）完整反拆回填并对齐 | 含瑞士物流联单台账（`lgSlip150`）、深色适配、项目概览增强（`ov150*`）、版本日志（`openVersionLog146`）与返修逐行余额引擎（`computeRepairBalances149`） |
-| **测试链接 `test/index.html`** | **`v148`**（`2026-12-25`） | 已从统一后的 `src/` 重新构建并校验（`https://xudongcn97-alt.github.io/pm-tracker-web/test/`） | 与正式版 `go/index.html` 同源同基线，供后续迭代起步 |
+| **测试链接 `test/index.html`** | **`v149`**（`2026-12-25`） | 已上线 `https://xudongcn97-alt.github.io/pm-tracker-web/test/`（待用户验收） | 设备配置空态自动收紧（42px 一行条）+ 移动端现场施工专项精调（查地址/拨号/拍图/粘贴单据热区与防放大） |
+| **正式链接 `go/index.html`** | **`v148`**（`2026-12-25`） | 线上基线 `https://xudongcn97-alt.github.io/pm-tracker-web/go/`（SHA-256 `8c1e886b…`） | 零改动保留，待测试验收确认后再晋升 |
+| **仓库源码 `src/`（编辑端 + 访客端）** | **`v149`**（`2026-12-25`） | 基于统一后的 `v148` 正式版增量迭代，双端已同步 | 含瑞士物流联单台账（`lgSlip150`）、深色适配、`ov150*` 概览、返修余额引擎、空态设备配置收紧与移动端专项精调 |
 | **WorkBuddy 国内入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html`（容器内 403 不可达） | 需在可访问环境将 `go/index.html` 同步覆盖 |
 
 ---
