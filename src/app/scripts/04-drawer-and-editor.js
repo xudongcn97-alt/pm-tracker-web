@@ -1217,9 +1217,27 @@ function screenList137(r){
    g.versions.some(v=>v.screen137===true||v.data.note==='整屏尺寸，数量按屏计'))
    .sort((a,b)=>a.versions.at(-1).ts-b.versions.at(-1).ts).map(g=>g.heads[0].data);
  if(!active.length)return '';
- const total=active.every(it=>+it.quantity>0)?active.reduce((n,it)=>n+Number(it.quantity),0):null;
- return '<section class="saved137"><div><strong>屏幕清单</strong><b>'+active.length+' 行'+(total?' · '+total+' 块':'')+'</b></div>'+
- active.map(it=>'<div class="config137"><span>'+esc(it.name)+'</span><span>'+esc(it.model||'—')+'</span><b>'+esc(it.quantity?it.quantity+' 块':'—')+'</b></div>').join('')+'</section>'
+ const isParts=it=>it&&(it.name==='配件清单'||it.model==='接收卡/电源/模组');
+ const partsDetail=it=>(it.model&&it.model!=='接收卡/电源/模组'?it.model:(it.note||'')).trim();
+ const extractNoteParts=note=>{
+  const s=String(note||'').replace(/^整屏尺寸，数量按屏计[；;，,\s]*/,'').trim();
+  return /(?:接收卡|电源|模组|备用模组)/.test(s)?s:'';
+ };
+ const screens=active.filter(it=>!isParts(it));
+ const partsRows=active.filter(isParts);
+ const noteParts=!partsRows.length?screens.map(it=>extractNoteParts(it.note)).filter(Boolean):[];
+ const hasParts=partsRows.length>0||noteParts.length>0;
+ const total=screens.length&&screens.every(it=>+it.quantity>0)?screens.reduce((n,it)=>n+Number(it.quantity),0):null;
+ const countBadge=(txt)=>{const n=String(txt||'').split(/[·；;]+/).map(s=>s.trim()).filter(Boolean).length;return n?n+' 项':'—'};
+ const headerStat=screens.length
+  ?(screens.length+' 行'+(total?' · '+total+' 块':'')+(hasParts?' · 含配件':''))
+  :('配件 '+countBadge(partsDetail(partsRows[0])));
+ const screenHtml=screens.map(it=>'<div class="config137"><span>'+esc(it.name)+'</span><span>'+esc(it.model||'—')+'</span><b>'+esc(it.quantity?it.quantity+' 块':'—')+'</b></div>').join('');
+ const partsHtml=(partsRows.length
+  ?partsRows.map(it=>{const d=partsDetail(it);return '<div class="config137"><span>'+esc(it.name||'配件清单')+'</span><span>'+esc(d||'—')+'</span><b>'+esc(countBadge(d))+'</b></div>'})
+  :noteParts.map(d=>'<div class="config137"><span>配件清单</span><span>'+esc(d)+'</span><b>'+esc(countBadge(d))+'</b></div>')
+ ).join('');
+ return '<section class="saved137"><div><strong>'+(hasParts?'屏幕与配件清单':'屏幕清单')+'</strong><b>'+esc(headerStat)+'</b></div>'+screenHtml+partsHtml+'</section>'
 }
 function equipmentGallery137(r,equip,wrap){
  const saved=screenList137(r);
