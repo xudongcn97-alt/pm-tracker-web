@@ -101,7 +101,11 @@ function extract135(text){
 }
 function sizes135(raw){
  const clean=s=>s.normalize('NFKC').replace(/毫米/gi,'mm').replace(/厘米|公分/g,'cm').replace(/公尺|米/g,'m').replace(/\bM\s+M\b/gi,'mm').replace(/[＊✕✖乘]/g,'×').replace(/[xX*]/g,'×').replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/(\d)\s*[.。]\s*(\d)/g,'$1.$2').replace(/\s+/g,' ').trim();
- const rows=[],lines=raw.split(/[\n;；]/).map(physical138).map(clean).filter(Boolean);
+ const pre=String(raw||'').normalize('NFKC').replace(/(分辨率|像素|刷新率|亮度|尺寸|规格|宽度?|高度?)\s*[;；]/g,'$1：');
+ const rawLines=pre.split(/[\n;；]/).map(s=>s.trim()).filter(Boolean);
+ const hasResCue=/分辨率|像素|英?寸|inch|LCD|电视/i.test(pre);
+ const videoRes=new Set(['3840x2160','1920x1080','2560x1440','4096x2160','1280x720']);
+ const rows=[],lines=rawLines.map(physical138).map(clean).filter(Boolean);
  let table=false,headerUnit='',hasQty=false,reverse=false;
  const unit=s=>s?.toLowerCase()||'';
  const num='(\\d{1,6}(?:\\.\\d{1,3})?)',u='\\s*(mm|cm|m)?';
@@ -111,24 +115,38 @@ function sizes135(raw){
   const title=norm(name).replace(/(?:屏幕尺寸|尺寸|规格|数量|宽度?|高度?)$/,'').trim();
   if(!Number(w)||!Number(h))return;
   uw=unit(uw||uh||headerUnit);uh=unit(uh||uw);
+  if(!uw&&hasResCue&&videoRes.has(Number(w)+'x'+Number(h)))return;
   if(uw&&uw!==uh){w=+w*({mm:1,cm:10,m:1000}[uw]);h=+h*({mm:1,cm:10,m:1000}[uh]);uw='mm'}
   rows.push({name:title||'屏幕 '+(rows.length+1),w:String(w),h:String(h),unit:uw,qty:q||'',source:line})
  }
- for(const line of lines){
+ let pendW=null;
+ for(let li=0;li<lines.length;li++){
+  const line=lines[li];
   if(/分辨率|像素|pixel|\bp[x×]\b|\d\s*p×\b|箱体尺寸|模组尺寸|单元板|点阵/i.test(line))continue;
   if(/宽.*高|高.*宽|尺寸|规格/.test(line)&&!/[0-9]/.test(line)){
     table=/宽.*高|高.*宽/.test(line);reverse=/高.*宽/.test(line);hasQty=/数量|块数|套数|台数/.test(line);
     headerUnit=unit(line.match(/mm|cm|m/i)?.[0]);continue
   }
-  const inches=line.match(/^(.*?)(\d{1,3}(?:\.\d+)?)\s*(?:英?寸|inch|["”])\s*(?:(?:数量|共|×|[:：])\s*[:：]?\s*)?(\d{1,4})?/i);
-  if(inches){rows.push({name:inches[1].trim()||'屏幕 '+(rows.length+1),w:inches[2],h:'',unit:'in',qty:inches[3]||'',source:line});continue}
+  const inches=line.match(/^(.*?)(\d{1,3}(?:\.\d+)?)\s*(英?寸|inch|["”])\s*(?:(?:数量|共|×|[:：])\s*[:：]?\s*)?(\d{1,4})?/i);
+  if(inches&&Number(inches[2])>=15&&Number(inches[2])<=150){
+   const isQuote=/^["”]$/.test(inches[3]),qNum=inches[4]?Number(inches[4]):0;
+   const dateLike=isQuote&&(/\b20\d\d\b/.test(line)||qNum>=1900||!/(?:屏幕?|电视|广告机|LCD|显示)/i.test(line));
+   if(!dateLike){rows.push({name:inches[1].trim()||'屏幕 '+(rows.length+1),w:inches[2],h:'',unit:'in',qty:(qNum>0&&qNum<=500)?String(qNum):'',source:line});continue}
+  }
   if(/\d+\s*×\s*\d+\s*(?:p×|像素)/i.test(line))continue;
   const matches=[...line.matchAll(pair)];
-  if(!matches.length&&table){
-   const t=line.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s+(\d{1,4})\s*(?:块|台|套|面|个)?)?$/);
-   if(t)add(line,t[1],t[reverse?3:2],t[reverse?2:3],headerUnit,headerUnit,hasQty?t[4]:'');
+  if(!matches.length){
+   const wOnly=line.match(/(?:屏幕宽度|屏体宽度|整屏宽度|宽\s*度)\s*[:：=]?\s*(\d{2,5}(?:\.\d{1,2})?)\s*(mm|cm|m)?/i);
+   const hOnly=line.match(/(?:屏幕高度|屏体高度|整屏高度|高\s*度)\s*[:：=]?\s*(\d{2,5}(?:\.\d{1,2})?)\s*(mm|cm|m)?/i);
+   if(wOnly&&!hOnly){pendW={w:wOnly[1],u:wOnly[2]||'mm',li,line};continue}
+   if(hOnly&&!wOnly&&pendW&&li-pendW.li<=3){add(pendW.line+' / '+line,'',pendW.w,hOnly[1],pendW.u,hOnly[2]||pendW.u,'1');pendW=null;continue}
+   if(table){
+    const t=line.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)(?:\s+(\d{1,4})\s*(?:块|台|套|面|个)?)?$/);
+    if(t&&(headerUnit||Number(t[2])>=100&&Number(t[3])>=100))add(line,t[1],t[reverse?3:2],t[reverse?2:3],headerUnit,headerUnit,hasQty?t[4]:'');
+   }
    continue
   }
+  pendW=null;
   for(const [i,m] of matches.entries()){
    const tail=line.slice(m.index+m[0].length,matches[i+1]?.index??line.length).trim();
    const prefix=i?'':line.slice(0,m.index).trim();
@@ -207,6 +225,46 @@ function guesses138(img,area){
  }
  return ret.sort((a,b)=>b.score-a.score)
 }
+// Read 1-to-4 digit integer cell via digit138 when Tesseract skips isolated tiny/single digits.
+function cellGlyph150(ctx,left,top,width,height,step){
+ if(width<5||height<4||height>56)return null;
+ const buf=new Float32Array((width+8)*(height+8)),stride=width+8,d=ctx.getImageData(left,top,width,height).data;
+ let mn=255,bg=0,n=width*height;
+ for(let i=0;i<d.length;i+=4){const v=(d[i]*3+d[i+1]*6+d[i+2])/10;if(v<mn)mn=v;bg+=v}
+ bg/=Math.max(1,n);
+ const span=Math.max(35,bg-mn);
+ let x1=Infinity,x2=0,y1=Infinity,y2=0;
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=(y*width+x)*4,v=(d[i]*3+d[i+1]*6+d[i+2])/10;
+  const val=Math.max(0,Math.min(1,(bg-v)/span));
+  buf[(y+4)*stride+x+4]=val;
+  if(val<.24)continue;
+  x1=Math.min(x1,x+4);x2=Math.max(x2,x+4);y1=Math.min(y1,y+4);y2=Math.max(y2,y+4)
+ }
+ if(x2-x1<2||y2-y1<3||x2-x1>130)return null;
+ const img={buf,stride,x:(x1+x2)/2,y:(y1+y2)/2,w:x2-x1+1,h:y2-y1+1,step};
+ const ret=[];
+ for(let n=1;n<=4;n++){
+  if(n===1?(img.w/step>1.55||img.w/img.h>1.15):Math.abs(img.w/step-n)>1.13)continue;
+  const avg=Array.from({length:n},()=>new Float64Array(11));
+  let sum=0;
+  for(const extra of [.12,.84,1.4,2.0])for(const shift of [-.69,-.34,0,.34,.68])for(const dy of [-.24,.21]){
+   const dx=(img.w+extra)/n;
+   if(dx/img.h<.32||dx/img.h>1.15)continue;
+   const prior=Math.exp(-Math.pow((dx-step)/step*6,2));
+   const lines=avg.map((_,i)=>digit138(img,img.x+shift+(i-(n-1)/2)*dx,img.y+dy,dx,img.h*.965));
+   const conf=lines.reduce((a,line)=>a+Math.log(Math.max(...line)),0)/n;
+   const weight=prior*Math.exp(conf*9);
+   sum+=weight;
+   lines.forEach((line,i)=>line.forEach((prob,k)=>avg[i][k]+=prob*weight))
+  }
+  if(!sum)continue;
+  const probs=avg.map(row=>Array.from(row,(p,k)=>({k:'0123456789.'[k],p:p/sum})).sort((a,b)=>b.p-a.p));
+  const str=probs.map(row=>row[0].k).join('');
+  if(/^\d{1,4}$/.test(str))ret.push({str,score:probs.reduce((s,row)=>s+Math.log(row[0].p),0)+Math.log(sum/40),minP:Math.min(...probs.map(p=>p[0].p))})
+ }
+ return ret.sort((a,b)=>b.score-a.score)[0]||null
+}
 // Only fall back on a complete dimension pair read from cells. Do not derive sizes from pixel pitch or from a previous project.
 function recover138(ctx,layout,i,read){
  const result=k=>guesses138(crop138(ctx,layout,i,k),k===2||k===6)[0];
@@ -218,10 +276,22 @@ function recover138(ctx,layout,i,read){
  const pixels=[a,b,product].every(v=>/^[1-9]\d{1,8}$/.test(v))&&Number(a)*Number(b)===Number(product);
  const aspect=pixels&&Math.abs(Number(a)*Number(y)/(Number(b)*Number(x))-1)<.001;
  if(pixels&&!aspect)return null;
+ const normReadArea=String(read[2]||'').replace(/\.{2,}/g,'.');
  const direct=v=>/^\d{1,4}(?:\.\d{1,6})?$/.test(v)&&Math.abs(Number(v)-sq)<.000051;
- const match=direct(read[2])?read[2]:direct(area?.str)?area.str:'';
+ const match=direct(normReadArea)?normReadArea:direct(area?.str)?area.str:'';
  const shared=Number(read[0])===Number(x)||Number(read[1])===Number(y);
  if(match&&(aspect||shared))return {x,y,match,aspect};
+ // When both Tesseract and glyph138 agree on W & H and the 3-cell pixel resolution & aspect ratio
+ // independently confirm W/H, recover a single decimal dot misread as a digit (e.g. "12792" -> "1.792").
+ if(aspect&&Number(read[0])===Number(x)&&Number(read[1])===Number(y)){
+  const sqStr=String(Number(sq.toFixed(6))),dotIdx=sqStr.indexOf('.');
+  for(const rawArea of [area?.str||'',normReadArea]){
+   if(dotIdx>0&&rawArea.length===sqStr.length&&/^\d+$/.test(rawArea)){
+    const fixed=rawArea.slice(0,dotIdx)+'.'+rawArea.slice(dotIdx+1);
+    if(direct(fixed))return {x,y,match:fixed,aspect}
+   }
+  }
+ }
  if(!area||!aspect||!shared||area.score<-3.6||!/^\d+\.\d{1,6}$/.test(area.str))return null;
  // Test only actually observed single ambiguous glyphs. Require both resolution axes and
  // their independent product, and exactly one viable reading of the printed area.
@@ -238,7 +308,7 @@ function recover138(ctx,layout,i,read){
 // Identify adjacent header blocks by the two measurement rows and eight column proportions.
 function layout136(ctx,W,H){
  if(W<340||H<36)return null;
- const h=Math.min(H,Math.ceil(W*.19),390),rgb=ctx.getImageData(0,0,W,h).data;
+ const h=Math.min(H,Math.ceil(W*.22),420),rgb=ctx.getImageData(0,0,W,h).data;
  const a=new Uint8Array(h*W),dark=[],blue=[];
  for(let y=0;y<h;y++){
   let s=0,b=0;
@@ -257,41 +327,48 @@ function layout136(ctx,W,H){
   if(y-ys.at(-1)<=3){if(dark[y]>=dark[ys.at(-1)])ys[ys.length-1]=y}
   else ys.push(y)
  }
- let best=null;
- for(let i=0;i+2<ys.length;i++){
-  const [t,m,b]=ys.slice(i,i+3),rh=(b-t)/2;
-  if(blue.slice(t,b).some(b=>b>.21)||rh<11||Math.abs(t+b-2*m)>3||t>rh*2.9)continue;
-  const n=Math.round(W/(rh*27.4));if(n<1||n>5||Math.abs(W/n/rh-27.4)>3.5)continue;
+ const tryTriplet=(t,m,b,loose)=>{
+  const rh=(b-t)/2;
+  if(blue.slice(t,b).some(v=>v>.21)||rh<11||Math.abs(t+b-2*m)>3||t>rh*(loose?3.6:2.9))return null;
   const line=[];
   for(let x=0;x<W;x++){let q=0;for(let y=t+2;y<b-1;y++)q+=255-a[y*W+x];line.push(q/(b-t-3))}
-  
   const edge=(c,range)=>{
-    let best=0,idx=Math.round(c);
-    for(let x=Math.max(0,Math.floor(c-range));x<Math.min(W,c+range);x++){
-      let val=0;for(let y=Math.max(0,t-Math.floor(rh*1.6));y<Math.min(h,b+Math.round(rh*2.5));y++)val+=Math.min(160,255-a[y*W+x]);
-      if(val>best){best=val;idx=x}
-    }
-    return idx
-  }
-  const left=edge(0,rh*.68),right=edge(W-1,rh*.68),len=(right-left)/n;
-  const bounds=Array.from({length:n+1},(_,j)=>j===0?left:j===n?right:edge(left+j*len,len*.18));
-  const edges=[],rows=[];
-  let score=0;
-  for(let j=0;j<n;j++){
-   const l=bounds[j],r=bounds[j+1],span=r-l;
-   const ratio=[0,.094,.189,.428,.522,.617,.711,.856,1];
-   const strength=x=>{
-     let v=0;for(let y=t+2;y<b-1;y++)v+=Math.min(80,255-a[y*W+x]);return v/(b-t-3)
-   };
+   let bestV=0,idx=Math.round(c);
+   for(let x=Math.max(0,Math.floor(c-range));x<Math.min(W,c+range);x++){
+    let val=0;for(let y=Math.max(0,t-Math.floor(rh*1.6));y<Math.min(h,b+Math.round(rh*2.5));y++)val+=Math.min(160,255-a[y*W+x]);
+    if(val>bestV){bestV=val;idx=x}
+   }
+   return idx
+  };
+  const ratio=[0,.094,.189,.428,.522,.617,.711,.856,1];
+  const strength=x=>{let v=0;for(let y=t+2;y<b-1;y++)v+=Math.min(80,255-a[y*W+x]);return v/(b-t-3)};
+  const fitCol=(l,r)=>{
+   const span=r-l;
    const xs=ratio.map((f,k)=>{
     if(k===0)return l;if(k===8)return r;
     let at=Math.round(l+f*span),z=-1;
     for(let u=Math.floor(l+(f-(k===2?.019:.032))*span);u<l+(f+(k===2?.059:.032))*span;u++){
+     if(u<0||u>=W)continue;
      const value=strength(u)+line[u]*.09-65*Math.abs((u-l)/span-f);
      if(value>z){at=u;z=value}
     }return at
    });
-   score+=xs.filter(x=>strength(x)>43).length;
+   return {xs,sc:xs.filter(x=>strength(x)>43).length}
+  };
+  let n=Math.round(W/(rh*27.4)),bounds=null;
+  if(n>=1&&n<=5&&Math.abs(W/n/rh-27.4)<=3.5){
+   const left=edge(0,rh*.68),right=edge(W-1,rh*.68),len=(right-left)/n;
+   bounds=Array.from({length:n+1},(_,j)=>j===0?left:j===n?right:edge(left+j*len,len*.18));
+  }else if(loose&&W>rh*32&&W<rh*65){
+   const left=edge(0,rh*.8),mid=edge(left+rh*27.4,rh*3.2);
+   if(mid-left>rh*23&&mid-left<rh*31&&fitCol(left,mid).sc>=7){n=1;bounds=[left,mid]}
+  }
+  if(!bounds)return null;
+  const edges=[],rows=[];
+  let score=0;
+  for(let j=0;j<n;j++){
+   const l=bounds[j],r=bounds[j+1],span=r-l;
+   const fc=fitCol(l,r);score+=fc.sc;
    const justBlue=band>=0&&Array.from({length:span},(_,i)=>rgb[(band*W+l+i)*4+2]-rgb[(band*W+l+i)*4]).filter(z=>z>55).length>span*.4;
    let shift=0;
    if(justBlue&&t<1.65*rh&&b+rh<h)shift=Math.round(rh);
@@ -301,10 +378,25 @@ function layout136(ctx,W,H){
     const sliced=layout136({getImageData:()=>local},span,h);
     if(sliced?.edges.length===1){rows.push(sliced.rows[0]);edges.push(sliced.edges[0].map(x=>x+l));continue}
    }
-   rows.push([t+shift,m+shift,b+shift]);edges.push(xs)
+   rows.push([t+shift,m+shift,b+shift]);edges.push(fc.xs)
   }
-  if(score<6.8*n||best&&best.score>=score/n)continue;
-  best={edges,rows,t,m,b,score:score/n}
+  if(score<(loose?7.4:6.8)*n)return null;
+  return {edges,rows,t,m,b,score:score/n,fallback150:!!loose}
+ };
+ let best=null;
+ for(let i=0;i+2<ys.length;i++){
+  const cand=tryTriplet(ys[i],ys[i+1],ys[i+2],false);
+  if(cand&&(!best||cand.score>best.score))best=cand
+ }
+ // Secondary scan strictly for blue-banner cost sheets with noisy text rows between top grid lines
+ if(!best&&H>=400&&band>=0){
+  for(let i=0;i<ys.length;i++)for(let k=i+1;k<ys.length;k++){
+   const rh=ys[k]-ys[i];if(rh<14||rh>65)continue;
+   const q=ys.findIndex((y,idx)=>idx>k&&Math.abs(y-(ys[k]+rh))<=3);
+   if(q<0)continue;
+   const cand=tryTriplet(ys[i],ys[k],ys[q],true);
+   if(cand&&(!best||cand.score>best.score))best=cand
+  }
  }
  return best
 }
@@ -361,7 +453,7 @@ function physical138(text){
  let str=text.normalize('NFKC').replace(/[一两二三四五六七八九十](?=\s*(?:块|台|套|面)(?:屏|\s|$|[,;]))/g,(x,i,s)=>digits[s[i-1]]?x:digits[x])
    .replace(/(\d)\s*[.。]\s*(\d)/g,'$1.$2');
  str=str.replace(/(?:W\s*)?\d+(?:\.\d+)?\s*[×*xX]\s*(?:H\s*)?\d+\s*(?:px\b|像素)/ig,' ');
- const meta=/(?:预[留贸墨饪]|开孔|开口尺寸|结构尺寸|箱体(?:大小|宽高|尺寸|数量|分辨率|排列)?|模组(?:大小|尺寸|张数|数量|排列)?|单元(?:板|尺寸|大小)|点阵|像素|分辨率|resol\w*|pixels?|接收卡|发送卡|备品|备件|备板|网线|电源|配电|带载区域|卡[号片]?\d+带载|音响|处理器|控制器|播放盒|电缆)/ig;
+ const meta=/(?:预[留贸墨饪]|开孔|开口尺寸|结构尺寸|压铸铝.{0,4}箱|板箱|铝箱|铁箱|箱体(?:大小|宽高|尺寸|数量|分辨率|排列)?|模组(?:大小|尺寸|张数|数量|排列)?|单元(?:板|尺寸|大小)|点阵|像素|分辨率|resol\w*|pixels?|接收卡|发送卡|备品|备件|备板|网线|电源|配电|带载区域|卡[号片]?\d+带载|音响|处理器|控制器|播放盒|电缆)/ig;
  const actual=/(?:成品尺寸|净显示尺寸|显示尺寸|屏体尺寸|屏幕尺寸|整屏(?:尺寸|数量)|大屏尺寸|主屏|副屏|侧屏|背屏|LED\s*S[I1l]Z[E3]|屏幕(?:数量|宽度)|(?:^|\s)屏\s*\d+\s*[:：])/ig;
  const markers=[...[...str.matchAll(meta)].map(m=>[m.index,false]),...[...str.matchAll(actual)].map(m=>[m.index,true])].sort((a,b)=>a[0]-b[0]);
  let start=0,keep=true,res='';
@@ -405,27 +497,78 @@ function extractParts150(raw){
   const n=Number(m[1]);
   return Number.isFinite(n)&&n>0&&n<=100000?String(Math.round(n)):'';
  };
- // 1. 备用模组 / 备板 / 备品模组（先提取，避免被普通模组正则误吃）
- out.spareMod=pick(/(?:备用|备品|备件)(?:\s*LED)?\s*(?:电源)?模组(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|套|pcs)?/i)
-  ||pick(/(?:模组|单元板)\s*(?:备用|备品|备板)\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i)
-  ||pick(/备板(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i);
-
- // 2. 接收卡（排除前紧跟「备用/备品」）
+ // Strip model numbers, voltage/watt specs, pixel pitches, and module dimensions before reading table quantities
+ const stripSpec=s=>s
+  .replace(/(?:200|300|400|500)[WwVv¥]?\s*[-/]?\s*5[Vv7]/gi,' ')
+  .replace(/5[Vv]\s*\d{1,3}[Aa]/gi,' ')
+  .replace(/\b(?:A-?\d{3}[A-Z0-9-]*|MRV\d+|DH\d+|RV\d+|TB\d+|TU\d+|A\d+s(?:\s*Plus)?|7508|7512|7516|TCB\d*K)\b/gi,' ')
+  .replace(/\bP\d(?:\.\d{1,2})?(?:-\d+(?:\.\d+)?)?\b/gi,' ')
+  .replace(/\d{2,4}\s*[*×xX]\s*\d{2,4}(?:\s*mm)?/gi,' ');
+ // Detect table header column order: "数量 单位" vs "单位 数量"
+ const qtyFirst=/数量\s*[^\n]{0,4}单位/.test(text)&&!/单位\s*[^\n]{0,4}数量/.test(text);
+ // Parse a single table row quantity supporting both "数量 单位" and "单位 数量", respecting explicit 0
+ const rowQty150=(line,units)=>{
+  const clean=stripSpec(line);
+  const mUN=clean.match(new RegExp('(?:'+units+')\\s*[:：=]?\\s*(\\d{1,5})(?=\\s|$|[^\\d.])','i'));
+  const mNU=clean.match(new RegExp('(?:^|\\s|[:：=×*xX])(\\d{1,5})\\s*(?:'+units+')(?=\\s|$|[^A-Za-z0-9])','i'));
+  if(qtyFirst){if(mNU)return Number(mNU[1]);if(mUN)return Number(mUN[1]);return null}
+  // If both match and mUN is 0 while mNU is positive (e.g. "6 个 0 0" where 0 is unit price), prefer mNU
+  if(mUN&&mNU&&Number(mUN[1])===0&&Number(mNU[1])>0)return Number(mNU[1]);
+  if(mUN)return Number(mUN[1]);
+  if(mNU)return Number(mNU[1]);
+  return null;
+ };
+ const zeroSeen=new Set();
+ for(const rawLine of text.split('\n')){
+  const line=rawLine.trim();if(!line)continue;
+  if(/(?:备用|备品|备件).{0,10}(?:模组|单元板|备板)|(?:模组|单元板).{0,6}(?:备用|备品|备板)|备板(?:数量|张数|块数)?/i.test(line)){
+   if(!out.spareMod){
+    const mSp=line.match(/(?:备板|备用模组|备品模组|备件模组|备用|备品)(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|套|pcs)?/i);
+    if(mSp){const v=Number(mSp[1]);if(v===0)zeroSeen.add('spareMod');else if(v>0&&v<=10000)out.spareMod=String(v)}
+   }
+   continue;
+  }
+  if(!out.rxCard&&/(?:接收卡|诺瓦卡|卡莱特卡|控制卡|接频|接收[□\s])/i.test(line)&&!/线|发送|备[用品件]/.test(line)){
+   const q=rowQty150(line,'张|个|块|片|pcs');
+   if(q===0)zeroSeen.add('rxCard');
+   else if(q&&q>0&&q<=50000)out.rxCard=String(q);
+   continue;
+  }
+  if(!out.psu&&/(?:创联|明纬|荣电|巨能伟业|开关|超薄|集中)?电源(?:模组|模块)?/i.test(line)&&!/线|备[用品件]|配电/.test(line)){
+   const q=rowQty150(line,'台|个|块|张|套|pcs');
+   if(q===0)zeroSeen.add('psu');
+   else if(q&&q>0&&q<=50000)out.psu=String(q);
+   continue;
+  }
+  if(!out.mod&&/(?:模组|单元板)/i.test(line)&&!/水平|垂直|电源|备[用品件板]|平方价|运费|拆|修|线费|安装/.test(line)){
+   const q=rowQty150(line,'张|块|片|个|pcs');
+   if(q===0)zeroSeen.add('mod');
+   else if(q&&q>0&&q<=100000)out.mod=String(q);
+  }
+ }
+ // Free-text fallbacks (respecting explicit 0 seen on table rows)
+ if(!out.spareMod&&!zeroSeen.has('spareMod')){
+  out.spareMod=pick(/(?:备用|备品|备件)(?:\s*LED)?\s*(?:电源)?模组(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|套|pcs)?/i)
+   ||pick(/(?:模组|单元板)\s*(?:备用|备品|备板)\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i)
+   ||pick(/备板(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i);
+ }
  const noSpare=text.replace(/(?:备用|备品|备件)\s*(?:LED\s*)?(?:接收卡|电源(?:模组)?|模组|单元板|备板)\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
- out.rxCard=pick(/(?:接收卡|诺瓦卡|卡莱特卡|控制卡)(?:数量|张数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|个|片|pcs)?/i,noSpare)
-  ||pick(/(?:接收卡|A\d+s(?:\s*Plus)?|MRV\d+|DH\d+|RV\d+)[^\n\d]{0,14}?(?:数量|共|[×*xX])\s*[:：=]?\s*(\d{1,5})\s*(?:张|块|个|pcs)?/i,noSpare);
-
- // 3. 电源 / 开关电源 / 电源模组
- out.psu=pick(/(?:开关|超薄|集中)?电源(?:模组|模块)?(?:数量|个数|台数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:个|台|块|张|套|pcs)?/i,noSpare)
-  ||pick(/(?:创联|明纬|荣电|巨能伟业|5V\s*\d+A)[^\n\d]{0,16}?(?:电源)?[^\n\d]{0,8}?(?:数量|共|[×*xX])\s*[:：=]?\s*(\d{1,5})\s*(?:个|台|块|pcs)?/i,noSpare);
-
- // 4. 模组（优先读总数，若无则用 水平模组 × 垂直模组 推算）
- const noAxis=noSpare.replace(/(?:水平|垂直|电源)\s*模组(?:数|数量|张数|块数)?\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
- out.mod=pick(/(?:总|整屏|显示|LED)?\s*模组(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|个|pcs)?/i,noAxis)
-  ||pick(/单元板(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|pcs)?/i,noSpare);
+ if(!out.rxCard&&!zeroSeen.has('rxCard')){
+  out.rxCard=pick(/(?:接收卡|诺瓦卡|卡莱特卡|控制卡)(?:数量|张数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|个|片|pcs)?/i,noSpare)
+   ||pick(/(?:接收卡|A\d+s(?:\s*Plus)?|MRV\d+|DH\d+|RV\d+)[^\n\d]{0,14}?(?:数量|共|[×*xX])\s*[:：=]?\s*(\d{1,5})\s*(?:张|块|个|pcs)?/i,noSpare);
+ }
+ if(!out.psu&&!zeroSeen.has('psu')){
+  out.psu=pick(/(?:开关|超薄|集中)?电源(?:模组|模块)?(?:数量|个数|台数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:个|台|块|张|套|pcs)?/i,noSpare)
+   ||pick(/(?:创联|明纬|荣电|巨能伟业|5V\s*\d+A)[^\n\d]{0,16}?(?:电源)?[^\n\d]{0,8}?(?:数量|共|[×*xX])\s*[:：=]?\s*(\d{1,5})\s*(?:个|台|块|pcs)?/i,noSpare);
+ }
+ if(!out.mod&&!zeroSeen.has('mod')){
+  const noAxis=noSpare.replace(/(?:水平|垂直|电源)\s*模组(?:数|数量|张数|块数)?\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
+  out.mod=pick(/(?:总|整屏|显示|LED)?\s*模组(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|个|pcs)?/i,noAxis)
+   ||pick(/单元板(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|pcs)?/i,noSpare);
+ }
  if(!out.mod){
-  const hm=text.match(/水平模组(?:数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
-  const vm=text.match(/垂直模组(?:数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
+  const hm=text.match(/水平模组(?:张数|数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
+  const vm=text.match(/垂直模组(?:张数|数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
   if(hm&&vm){const tot=Number(hm[1])*Number(vm[1]);if(tot>0&&tot<=100000)out.mod=String(tot);}
  }
  return out;
@@ -439,28 +582,173 @@ function formatParts150(p){
  if(p.spareMod)segs.push('备用模组 '+p.spareMod+'张');
  return segs.join(' · ');
 }
+// Adaptive contrast-stretched ink crop into a clean white tile row for fast, grid-free OCR.
+function drawCellTile150(src,ctx,x0,y0,w,h,g,destY,maxW,targetH,stretch){
+ if(w<4||h<3)return false;
+ const data=ctx.getImageData(x0,y0,w,h).data;
+ let mn=255,bgSum=0,pxCount=w*h;
+ for(let i=0;i<data.length;i+=4){
+  const l=(data[i]*3+data[i+1]*6+data[i+2])/10;
+  if(l<mn)mn=l;bgSum+=l
+ }
+ const bg=bgSum/Math.max(1,pxCount);
+ if(bg-mn<24)return false;
+ const thresh=stretch?Math.min(195,bg-Math.max(22,(bg-mn)*.32)):180;
+ let x1=w,x2=0,y1=h,y2=0,darkCnt=0;
+ for(let x=0;x<w;x++){
+  let ys=[];
+  for(let v=0;v<h;v++){
+   const idx=(v*w+x)*4;
+   const l=stretch?(data[idx]*3+data[idx+1]*6+data[idx+2])/10:data[idx];
+   if(l<thresh)ys.push(v)
+  }
+  if(!ys.length||ys.length>h*.92&&(x<3||x>w-4))continue;
+  darkCnt+=ys.length;
+  x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,ys[0]);y2=Math.max(y2,ys.at(-1))
+ }
+ if(x2<=x1||y2<=y1||darkCnt<4)return false;
+ const sh=y2-y1+1,sw=x2-x1+1;
+ const scale=Math.min(maxW/sw,targetH/sh);
+ const dw=Math.max(2,Math.round(sw*scale)),dh=Math.max(2,Math.round(sh*scale));
+ if(stretch){
+  const tmp=document.createElement('canvas');tmp.width=sw;tmp.height=sh;
+  const tc=tmp.getContext('2d'),im=tc.createImageData(sw,sh);
+  const hi=Math.max(mn+28,bg-18),lo=Math.max(0,mn-4),den=Math.max(1,hi-lo);
+  for(let v=0;v<sh;v++)for(let u=0;u<sw;u++){
+   const si=((y1+v)*w+(x1+u))*4,di=(v*sw+u)*4;
+   const l=(data[si]*3+data[si+1]*6+data[si+2])/10;
+   const val=l>=hi?255:Math.max(0,Math.min(255,Math.round((l-lo)/den*255)));
+   im.data[di]=im.data[di+1]=im.data[di+2]=val;im.data[di+3]=255
+  }
+  tc.putImageData(im,0,0);
+  g.drawImage(tmp,0,0,sw,sh,Math.round((g.canvas.width-dw)/2),destY+Math.round((targetH-dh)/2),dw,dh)
+ }else{
+  g.drawImage(src,x0+x1,y0+y1,sw,sh,Math.round((g.canvas.width-dw)/2),destY+Math.round((targetH-dh)/2),dw,dh)
+ }
+ return true
+}
+// Locate Section 1 hardware rows (LED module row down to subtotal divider) inside a cost-sheet column.
+function costBodyRows150(ctx,W,H,xs,b,rh){
+ const xL=xs[0],xR=xs[8],span=xR-xL,yStart=b+2,yEnd=Math.min(H,Math.round(b+rh*23));
+ if(yEnd-yStart<rh*2||span<80)return [];
+ const d=ctx.getImageData(xL,yStart,span,yEnd-yStart).data;
+ const qStart=Math.max(0,xs[3]-xL),qEnd=Math.min(span,xs[7]-xL),nEnd=Math.min(span,xs[2]-xL);
+ const hLines=[];
+ for(let dy=0;dy<yEnd-yStart;dy++){
+  let dkL=0,dkR=0,blue=0;
+  for(let x=0;x<span;x++){
+   const i=(dy*span+x)*4,r=d[i],g=d[i+1],bl=d[i+2],lum=(r+g*2+bl)/4;
+   if(bl>125&&bl-r>55&&g>70)blue++;
+   if(lum<190){if(x<nEnd)dkL++;if(x>=qStart&&x<qEnd)dkR++}
+  }
+  if(blue>span*.25)continue;
+  if(dkL/Math.max(1,nEnd)>.55&&dkR/Math.max(1,qEnd-qStart)>.55){
+   const y=yStart+dy;
+   if(!hLines.length||y-hLines.at(-1)>Math.max(5,rh*.35))hLines.push(y)
+  }
+ }
+ const raw=[];
+ for(let i=0;i+1<hLines.length;i++){
+  const y0=hLines[i],y1=hLines[i+1],h=y1-y0;
+  if(h<Math.max(8,rh*.45))continue;
+  if(y0<b+rh*1.2&&h<rh*2.2)continue;
+  raw.push({y0,y1,h,isTall:h>rh*2.1})
+ }
+ const tallIdx=raw.findIndex(r=>r.isTall);
+ if(tallIdx<0)return [];
+ const sec1=[];
+ for(let k=tallIdx;k<Math.min(raw.length,tallIdx+15);k++){
+  const r=raw[k];
+  if(k>tallIdx&&r.isTall)break; // Section 2 (处理器) reached
+  if(k>=tallIdx+6){
+   // Stop at light-blue/gray 小计 or Section 2 header where qtyCell has no text ink
+   const qx=xs[4]+2,qw=Math.max(1,xs[5]-xs[4]-4),qy=r.y0+2,qh=Math.max(1,r.h-4);
+   const qd=ctx.getImageData(qx,qy,qw,qh).data;
+   let rS=0,gS=0,bS=0,mn=255,cnt=qw*qh;
+   for(let p=0;p<qd.length;p+=4){const l=(qd[p]*3+qd[p+1]*6+qd[p+2])/10;if(l<mn)mn=l;rS+=qd[p];gS+=qd[p+1];bS+=qd[p+2]}
+   const rA=rS/cnt,gA=gS/cnt,bA=bS/cnt,lA=(rA*3+gA*6+bA)/10;
+   if(lA-mn<22&&(bA-rA>8||lA<212))break;
+  }
+  sec1.push(r)
+ }
+ return sec1
+}
+// Gently erase thin grid lines on non-cost quotation tables and cap oversized photos for speed.
+function prepareGeneralCanvas150(c){
+ const W=c.width,H=c.height,ctx=c.getContext('2d',{willReadFrequently:true});
+ const d=ctx.getImageData(0,0,W,H).data;
+ const hDark=new Uint16Array(H),vDark=new Uint16Array(W);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=(y*W+x)*4;if((d[i]+d[i+1]*2+d[i+2])<740){hDark[y]++;vDark[x]++}
+ }
+ let hLines=0,vLines=0,ph=-10,pv=-10;
+ for(let y=0;y<H;y++)if(hDark[y]>W*.45){if(y-ph>4)hLines++;ph=y}
+ for(let x=0;x<W;x++)if(vDark[x]>H*.38){if(x-pv>4)vLines++;pv=x}
+ const isTable=hLines>=6&&vLines>=4&&W>=450&&H>=220;
+ const maxSide=isTable?1500:1200;
+ if(!isTable&&Math.max(W,H)<=maxSide)return c;
+ const out=document.createElement('canvas');
+ if(isTable){
+  const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;
+  const tc=tmp.getContext('2d'),im=tc.createImageData(W,H),o=im.data;
+  o.set(d);
+  for(let y=0;y<H;y++)if(hDark[y]>W*.45)for(let x=0;x<W;x++){const i=(y*W+x)*4;o[i]=o[i+1]=o[i+2]=255}
+  for(let x=0;x<W;x++)if(vDark[x]>H*.38)for(let y=0;y<H;y++){const i=(y*W+x)*4;o[i]=o[i+1]=o[i+2]=255}
+  tc.putImageData(im,0,0);
+  const s=Math.min(1.8,maxSide/Math.max(W,H));
+  out.width=Math.round(W*s);out.height=Math.round(H*s);
+  const g=out.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,out.width,out.height);g.imageSmoothingQuality='high';
+  g.drawImage(tmp,0,0,out.width,out.height);return out
+ }
+ const s=maxSide/Math.max(W,H);
+ out.width=Math.round(W*s);out.height=Math.round(H*s);
+ out.getContext('2d').drawImage(c,0,0,out.width,out.height);
+ return out
+}
 async function recognize136(w,src,fallback){
  const img=new Image();img.src=src;await img.decode();if(fallback&&Math.max(img.width,img.height)>2600){img.src=fallback;await img.decode()}
  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
  const layout=layout136(ctx,c.width,c.height);
  if(layout){
-  const tiles=tableCanvas136(c,layout);
+  const nCols=layout.edges.length;
+  const colBodies=layout.edges.map((xs,j)=>{const [t,m,b]=layout.rows[j];return costBodyRows150(ctx,c.width,c.height,xs,b,(b-t)/2)});
+  const tasks=[];
+  layout.edges.forEach((xs,j)=>{
+   const [t,m]=layout.rows[j],height=m-t,px=Math.max(2,Math.round(height*.09)),py=Math.max(2,Math.round(height*.1));
+   [1,3,5].forEach(k=>tasks.push({kind:'wh',col:j,x0:xs[k]+px,y0:t+py,w:xs[k+1]-xs[k]-2*px,h:height-2*py,stretch:false}))
+  });
+  const hmStart=tasks.length;
+  layout.edges.forEach((xs,j)=>{
+   const [t,m,b]=layout.rows[j],h0=m-t,h1=b-m,p0x=Math.max(2,Math.round(h0*.09)),p0y=Math.max(2,Math.round(h0*.1)),p1x=Math.max(2,Math.round(h1*.09)),p1y=Math.max(2,Math.round(h1*.1));
+   tasks.push({kind:'hm',col:j,x0:xs[7]+p0x,y0:t+p0y,w:xs[8]-xs[7]-2*p0x,h:h0-2*p0y,stretch:true});
+   tasks.push({kind:'vm',col:j,x0:xs[7]+p1x,y0:m+p1y,w:xs[8]-xs[7]-2*p1x,h:h1-2*p1y,stretch:true})
+  });
+  const qtyStart=tasks.length;
+  colBodies.forEach((bRows,j)=>{
+   const xs=layout.edges[j];
+   bRows.forEach((r,ri)=>tasks.push({kind:'qty',col:j,ri,x0:xs[4]+2,y0:r.y0+2,w:xs[5]-xs[4]-4,h:r.h-4,stretch:true}))
+  });
+  const SLOT=68,tiles=document.createElement('canvas');
+  tiles.width=540;tiles.height=tasks.length*SLOT+20;
+  const g=tiles.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,tiles.width,tiles.height);g.imageSmoothingQuality='high';
+  const drawn=tasks.map((t,idx)=>drawCellTile150(c,ctx,t.x0,t.y0,t.w,t.h,g,18+idx*SLOT,460,39,t.stretch));
   let result;
   try{
    await w.setParameters({tessedit_char_whitelist:'0123456789.'});
-   result=await w.recognize(tiles,{}, {text:true,blocks:true});
+   result=await w.recognize(tiles,{},{text:true,blocks:true});
   }finally{await w.setParameters({tessedit_char_whitelist:''})}
-  const values=Array(3*layout.edges.length).fill('');
+  const values=Array(tasks.length).fill('');
   for(const b of result.data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[]){
-    const n=Math.floor(((l.bbox.y0+l.bbox.y1)/2-10)/68);
-    if(n>=0&&n<values.length)values[n]+=l.text.replace(/\s+/g,'')
+   const n=Math.floor(((l.bbox.y0+l.bbox.y1)/2-10)/SLOT);
+   if(n>=0&&n<values.length)values[n]+=l.text.replace(/\s+/g,'')
   }
-  if(!values.some(Boolean)){
-    const vals=result.data.text.trim().split(/\n/);if(vals.length===values.length)values.splice(0,values.length,...vals)
+  if(!values.slice(0,3*nCols).some(Boolean)){
+   const vals=result.data.text.trim().split(/\n/);if(vals.length===values.length)values.splice(0,values.length,...vals)
   }
   const rows=layout.edges.map((_,i)=>{
-   const [width,height,area]=values.slice(i*3,i*3+3);
+   const [width,height,rawArea]=values.slice(i*3,i*3+3);
+   const area=String(rawArea||'').replace(/\.{2,}/g,'.');
    const valid=v=>/^\d{2,5}(?:\.\d{1,2})?$/.test(v)&&Number(v)>0;
    const x=valid(width)?width:'',y=valid(height)?height:'',sq=Number(x)*Number(y)/1e6;
    const verified=!!(x&&y&&+area>0&&Math.abs(sq-Number(area))<=.000051);
@@ -478,14 +766,104 @@ async function recognize136(w,src,fallback){
    }
    return {name:'屏幕 '+(i+1),w:verified?x:'',h:verified?y:'',unit:'mm',qty:verified?'1':'',assumed:verified,review:!verified,kind136:'成本表',source:'第 '+(i+1)+' 栏  宽 '+(x||'?')+'  高 '+(y||'?')+'  表内面积 '+(area||'?')+' m²'+(verified?' · 面积相符':' · 请核对')}
   });
-  let fullTxt='';
-  try{ fullTxt=(await w.recognize(c)).data.text||''; }catch(e){}
-  const parts150=extractParts150(fullTxt);
-  const combined=rows.map(r=>r.source).join('\n')+(fullTxt?'\n--- 全文识别 ---\n'+fullTxt:'');
-  return {text:combined,rows,parts150}
+  // If secondary fallback layout produced zero verified screens, fall through to general OCR path
+  if(layout.fallback150&&!rows.some(r=>r.w&&r.h&&!r.review)){
+   // Fall through below
+  }else{
+   // Recover single-digit hm/vm and body qty cells via cellGlyph150 when Tesseract skipped them
+   const colInfo=layout.edges.map((_,j)=>{
+    const rh=(layout.rows[j][2]-layout.rows[j][0])/2,step=rh*.264;
+    const readInt=(idx)=>{
+     const raw=values[idx];
+     if(/^\d{1,5}$/.test(raw))return Number(raw);
+     if(drawn[idx]){
+      const tk=tasks[idx],gg=cellGlyph150(ctx,tk.x0,tk.y0,tk.w,tk.h,step);
+      if(gg&&gg.minP>=.46&&gg.score>-2.8)return Number(gg.str)
+     }
+     return 0
+    };
+    return {hm:readInt(hmStart+j*2),vm:readInt(hmStart+j*2+1),tallQty:0,noteText:'',rows:[]}
+   });
+   const labelTasks=[];
+   let ti=qtyStart;
+   colBodies.forEach((bRows,j)=>{
+    const xs=layout.edges[j],rh=(layout.rows[j][2]-layout.rows[j][0])/2,step=rh*.264;
+    bRows.forEach((r,ri)=>{
+     const rawQ=values[ti],wasDrawn=drawn[ti],tk=tasks[ti];ti++;
+     let q=/^\d{1,5}$/.test(rawQ)?Number(rawQ):0;
+     if(!q&&wasDrawn&&!/\./.test(rawQ)){
+      const gg=cellGlyph150(ctx,tk.x0,tk.y0,tk.w,tk.h,step);
+      if(gg&&gg.minP>=.46&&gg.score>-2.8)q=Number(gg.str)
+     }
+     if(ri===0&&r.isTall){
+      if(q>0)colInfo[j].tallQty=q;
+      labelTasks.push({type:'note',col:j,ri,qty:q,x0:xs[7]+2,y0:r.y0+2,w:xs[8]-xs[7]-4,h:r.h-4})
+     }else if(q>0&&q<=50000){
+      labelTasks.push({type:'name',col:j,ri,qty:q,x0:xs[0]+2,y0:r.y0+2,w:xs[2]-xs[0]-4,h:r.h-4})
+     }
+    })
+   });
+   if(labelTasks.length){
+    const LSLOT=64,lc=document.createElement('canvas');
+    lc.width=420;lc.height=labelTasks.length*LSLOT+20;
+    const lg=lc.getContext('2d');lg.fillStyle='#fff';lg.fillRect(0,0,lc.width,lc.height);lg.imageSmoothingQuality='high';
+    labelTasks.forEach((lt,idx)=>drawCellTile150(c,ctx,lt.x0,lt.y0,lt.w,lt.h,lg,14+idx*LSLOT,390,36,true));
+    try{
+     const res2=await w.recognize(lc,{},{text:true,blocks:true});
+     const labels=Array(labelTasks.length).fill('');
+     for(const b of res2.data.blocks||[])for(const p of b.paragraphs||[])for(const l of p.lines||[]){
+      const n=Math.floor(((l.bbox.y0+l.bbox.y1)/2-8)/LSLOT);
+      if(n>=0&&n<labels.length)labels[n]=(labels[n]+' '+l.text).trim()
+     }
+     labelTasks.forEach((lt,idx)=>{
+      if(lt.type==='note')colInfo[lt.col].noteText=labels[idx]||'';
+      else colInfo[lt.col].rows.push({ri:lt.ri,label:labels[idx]||'',qty:lt.qty})
+     })
+    }catch(e){}
+   }
+   let totRx=0,totPsu=0,totMod=0,totSpare=0;
+   const partNotes=[];
+   for(let j=0;j<nCols;j++){
+    const info=colInfo[j],rh=(layout.rows[j][2]-layout.rows[j][0])/2;
+    const screenMod=info.hm>0&&info.vm>0?info.hm*info.vm:0;
+    const noteM=info.noteText.match(/(?:备[板品用]|数[量]?)\s*[:：=]?\s*(\d{1,4})/)||info.noteText.match(/(\d{1,4})\s*$/);
+    const noteSp=noteM?Number(noteM[1]):-1;
+    let spare=0;
+    const diff=screenMod>0&&info.tallQty>=screenMod?info.tallQty-screenMod:-1;
+    if(diff>=0&&diff<=Math.max(40,Math.round(screenMod*.35)))spare=diff;
+    else if(noteSp>0&&noteSp<=200)spare=noteSp;
+    const mod=screenMod>0?screenMod:(info.tallQty>spare?info.tallQty-spare:info.tallQty);
+    let colPsu=0,colRx=0,psuRi=-1,rxRi=-1;
+    for(const r of info.rows){
+     const lbl=r.label.replace(/\s+/g,'');
+     if(!colPsu&&(/(?:电源|电原|创联|明纬|荣电|巨能|开关电)/.test(lbl)||r.ri>=7&&/电/.test(lbl))&&!/线/.test(lbl)){colPsu=r.qty;psuRi=r.ri}
+     else if(!colRx&&/(?:接收|接[收改]|诺瓦卡|卡莱特|控制卡)/.test(lbl)&&!/线|发送/.test(lbl)){colRx=r.qty;rxRi=r.ri}
+    }
+    // Positional pairing fallback for tiny/blurred multi-column cost sheets where 电源 sits directly above 接收卡
+    if(colRx&&!colPsu&&rxRi>=8){
+     const above=info.rows.find(r=>r.ri===rxRi-1&&!/线|排/.test(r.label));
+     if(above&&above.qty>0&&(!mod||above.qty<=mod))colPsu=above.qty;
+    }else if(colPsu&&!colRx&&psuRi>=7){
+     const below=info.rows.find(r=>r.ri===psuRi+1&&!/箱|磁|辅/.test(r.label));
+     if(below&&below.qty>0&&(!mod||below.qty<=mod))colRx=below.qty;
+    }else if(!colPsu&&!colRx&&rh<=23&&info.rows.length>=2){
+     const r9=info.rows.find(r=>r.ri===9),r10=info.rows.find(r=>r.ri===10);
+     if(r9&&r10&&r9.qty>=r10.qty&&(!mod||r9.qty<=mod)){colPsu=r9.qty;colRx=r10.qty}
+    }
+    totMod+=mod;totSpare+=spare;totPsu+=colPsu;totRx+=colRx;
+    const segs=[];
+    if(mod)segs.push('模组 '+mod+'张'+(spare?' (+备板 '+spare+'张)':''));
+    if(colPsu)segs.push('电源 '+colPsu+'个');
+    if(colRx)segs.push('接收卡 '+colRx+'张');
+    if(segs.length)partNotes.push('第 '+(j+1)+' 栏配件：'+segs.join(' · '))
+   }
+   const parts150={rxCard:totRx?String(totRx):'',psu:totPsu?String(totPsu):'',mod:totMod?String(totMod):'',spareMod:totSpare?String(totSpare):''};
+   const combined=rows.map(r=>r.source).concat(partNotes).join('\n');
+   return {text:combined,rows,parts150}
+  }
  }
  const strip=c.width>c.height*4&&c.height<330&&c.width>480;
- const prepared=strip?stripCanvas136(c):null;
+ const prepared=strip?stripCanvas136(c):prepareGeneralCanvas150(c);
  if(prepared?.cut136){
   const r=await w.recognize(prepared.cut136);
   const led=ledRows136(r.data.text);
@@ -505,7 +883,10 @@ async function recognize136(w,src,fallback){
 const Screen135=(()=>{
  let engine,loading,idle,queue=Promise.resolve();
  function script(name){
-  return new Promise((ok,fail)=>{const s=document.createElement('script');s.src=new URL('assets135/'+name+'.js',location.href).href;s.onload=ok;s.onerror=fail;document.head.append(s)})
+  const load=url=>new Promise((ok,fail)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>{s.remove();fail(Error('load failed: '+url))};document.head.append(s)});
+  const primary=new URL('assets135/'+name+'.js',location.href).href;
+  const fallback=new URL('../go/assets135/'+name+'.js',location.href).href;
+  return load(primary).catch(()=>primary===fallback?Promise.reject(Error('ocr asset missing')):load(fallback))
  }
  async function start(){
   if(engine)return engine;
