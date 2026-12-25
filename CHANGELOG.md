@@ -2,6 +2,11 @@
 
 > 每个正式版本的详细变更、数据兼容性说明与 GitHub → WorkBuddy 同步步骤，均记录在 `docs/releases/` 对应文档中。
 
+## [v149] - 2026-12-25（分支 `feat/v149-empty-config-mobile-ops` · 设备配置空态收紧 & 移动端现场施工专项精调）
+- 详见：[docs/releases/v149.md](docs/releases/v149.md)
+- 「设备配置 · 技术资料」未录入配置时自动折叠成一行紧凑提示条（42px，点击「＋ 新增设备配置」即时展开表单），让下方「交付与维修」顺势上提（编辑端与访客端同步）。
+- 移动端现场施工专项精调：查地址、一键拨号、复制电话、拍现场图/验收单、粘贴返修/出货单据放大触控热区（≥38–44px），表单输入统一 16px 防 iOS 聚焦放大，390px/320px 零横向溢出；仅发布至测试链接 `test/index.html`，正式链接 `go/index.html` 维持 `v148` 不动。
+
 ## [v148 正式版基线统一] - 2026-12-25（分支 `chore/sync-src-to-prod-v148`）
 - 按用户指令「以现有正式版为准」，将线上正式版 `go/index.html`（`9906794`，`APP_VER = 'v148'`、`APP_BUILD = '2026-12-25'`，含瑞士物流联单台账 `lgSlip150`、深色适配、`ov150*` 概览增强、`openVersionLog146` 与 `computeRepairBalances149`）完整反拆回填至 `src/` 模块化源码与 `src/guest/visitor.html`。
 - 从统一后的 `src/` 重新构建并校验 `test/index.html`，`go/index.html` 零改动；`verify.mjs` 有密钥/无密钥及 37 文件 15 探针零泄露扫描全部通过。

@@ -1304,3 +1304,110 @@ body.focus109 #listWrap #rows .row .c-acts button:hover{
   .vl146List{color:#CBD5E1!important}
   .vl146Date{color:#94A3B8!important}
 }
+
+/* ===== v149: 「设备配置」空态自动收紧 + 移动端现场施工专项精调 ===== */
+#rc412Equip.isEmpty149{padding-top:10px!important}
+.rc412Top149.isEmpty149{
+  display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;
+  padding:8px 12px;margin-bottom:10px;
+  border:1px dashed #cbd8e8;border-radius:8px;background:#f8fbff;
+}
+.rc412Top149.isEmpty149 > h4{
+  margin:0!important;font-size:13px!important;font-weight:600;color:#1e3a5f;white-space:nowrap;
+}
+.rc412Top149.isEmpty149 > .ghint{display:none!important}
+.rc412Top149.isEmpty149 > #rc412Content{
+  display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;
+}
+.rc412Top149.isEmpty149 #rc412Editor:empty{display:none}
+.rc412EmptyBadge149{
+  font-size:12px;color:#64748b;background:#eef3f9;padding:2px 8px;border-radius:999px;white-space:nowrap;
+}
+.rc412Top149.isEmpty149 #rc412Add{margin-left:auto;white-space:nowrap}
+#rc412Equip.isEmpty149 > .flow130{margin-top:0!important}
+
+/* 移动端现场施工专项精调（查地址 / 一键拨号 / 拍现场图与验收单 / 粘贴返修与出货单据） */
+@media (max-width:720px){
+  /* 项目详情 Tab 条：单行滑动不折行，拇指易点 */
+  #rc43Panel .rc43Tabs{
+    display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;gap:2px;padding:0 6px;
+  }
+  #rc43Panel .rc43Tabs::-webkit-scrollbar{display:none}
+  #rc43Panel .rc43Tab,#rc43Panel .rc43Full{
+    flex:0 0 auto;white-space:nowrap;min-height:42px!important;padding:0 11px!important;font-size:13px!important;
+  }
+  #rc43Panel .rc43Full{margin-left:auto}
+
+  /* 概览主动作条（复制信息 + 编辑项目）：等高不折碎 */
+  #infoSec .ov150Acts{flex-wrap:nowrap!important;gap:8px!important}
+  #infoSec .ov150CopyMain,#infoSec .ov150CopyDrop,#infoSec #fxEdit{
+    min-height:42px!important;font-size:13.5px!important;white-space:nowrap!important;
+  }
+  #infoSec #fxEdit{padding:0 14px!important;flex-shrink:0}
+
+  /* 查地址 + 一键拨号 + 复制电话：放大热区与安全间距防误触 */
+  #infoSec .ov150AddrRow{gap:8px!important;padding:10px 11px!important}
+  #infoSec .ov150AddrRow .ov150MiniCopy{
+    min-height:40px!important;padding:0 14px!important;font-size:13px!important;white-space:nowrap;
+  }
+  #infoSec .telLink{
+    display:inline-flex!important;align-items:center;justify-content:center;
+    min-height:38px!important;padding:0 12px!important;margin:6px 8px 0 0!important;
+    border-radius:7px!important;font-size:13px!important;font-weight:600;
+    background:#ecfdf5!important;color:#047857!important;border:1px solid #a7f3d0!important;
+    text-decoration:none!important;white-space:nowrap;
+  }
+  #infoSec .ov150Grid .ov150MiniCopy{
+    display:inline-flex!important;align-items:center;justify-content:center;
+    min-height:38px!important;padding:0 12px!important;margin-top:6px!important;
+    border-radius:7px!important;font-size:13px!important;white-space:nowrap;
+  }
+  #infoSec .ov151GoPhotos{
+    min-height:40px!important;padding:0 14px!important;font-size:13px!important;
+  }
+
+  /* 设备配置空态条在手机端不挤压 */
+  .rc412Top149.isEmpty149{padding:8px 10px;gap:6px 8px}
+  .rc412Top149.isEmpty149 #rc412Add{min-height:40px!important;padding:0 12px!important;font-size:13px!important}
+
+  /* 拍现场图与验收单 + 交付与维修快捷按钮 */
+  .dzRow{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .dzRow .dz{min-height:56px!important;padding:10px 8px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .flow130 .tools130{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  .flow130 .tools130 button{min-height:42px!important;padding:0 8px!important;font-size:13px!important;white-space:nowrap}
+
+  /* 粘贴返修/出货单据（台账表单 & 联单卡片）：防 iOS 聚焦放大 + 单手 44px 主按钮 */
+  #ledger .lgForm input:not([type="checkbox"]):not([type="radio"]),
+  #ledger .lgForm select,
+  #ledger .lgForm textarea,
+  #ledger .rp149Panel input,
+  #ledger .rp149Panel select,
+  #drawer .form input,
+  #drawer .form select,
+  #drawer .form textarea{
+    font-size:16px!important;min-height:42px!important;box-sizing:border-box;
+  }
+  #ledger .lgFormAct{display:flex!important;gap:8px!important;align-items:center}
+  #ledger .lgFormAct .lgCancel{flex:1 1 0;min-height:44px!important;font-size:14px!important}
+  #ledger .lgFormAct .lgSave{flex:1.4 1 0;min-height:44px!important;font-size:14.5px!important;font-weight:600}
+  #ledger .lgFormAct .rc415EditFlag{display:none}
+  #ledger .lgSlip150 .btn,#ledger .lgSlip150 .copyBill146,#ledger .rc415Actions .btn{
+    min-height:40px!important;padding:0 12px!important;white-space:nowrap;
+  }
+}
+
+@media (max-width:430px){
+  .rc412Top149.isEmpty149 > #rc412Content{flex:1 1 100%;justify-content:space-between}
+  .dzRow{grid-template-columns:1fr!important}
+  .flow130 .tools130{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .flow130 .tools130 button{font-size:12.5px!important;padding:0 4px!important}
+}
+
+@media (prefers-color-scheme: dark){
+  .rc412Top149.isEmpty149{background:#15202E!important;border-color:#334155!important}
+  .rc412Top149.isEmpty149 > h4{color:#E2E8F0!important}
+  .rc412EmptyBadge149{background:#243245!important;color:#94A3B8!important}
+  #infoSec .telLink{background:#064E3B!important;color:#A7F3D0!important;border-color:#059669!important}
+}
+
