@@ -36,6 +36,10 @@ function reportErrs(errs){
 
 /* 拖拽绑定：进入/离开高亮，落下回调 */
 const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+/* A touch editor opens without stealing focus or summoning the keyboard. */
+function pm149DesktopEditFocus(){
+  return !IS_TOUCH && !matchMedia('(max-width:760px)').matches;
+}
 /* 微信内置浏览器 / 手机端判定：决定登录方式的主次（微信扫码只在电脑可用） */
 const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
 const IS_MOBILE = IS_TOUCH || /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent || '')
@@ -1057,7 +1061,12 @@ function bindInfoSection(r){
     if(rc412Draft||flowEditKey){toast('请先保存或取消当前编辑');return;}
     infoEditKey = k; infoDirty = false;
     openDrawer(r.idx);
-    setTimeout(()=>{ const el = document.getElementById('ie_proj'); if(el){ el.focus(); if(el.select) el.select(); } }, 80);
+    if(pm149DesktopEditFocus())setTimeout(()=>{
+      const el=document.getElementById('ie_proj');
+      if(infoEditKey===k&&el&&pm149DesktopEditFocus()&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')){
+        el.focus({preventScroll:true});el.select();
+      }
+    },80);
   };
   const sv0 = document.getElementById('ieSave');
   if(sv0) sv0.onclick = ()=> saveInlineEdit(k);
@@ -1559,7 +1568,7 @@ function bindFlowInfo(r){
     if(rc412Draft||infoEditKey){toast('请先保存或取消当前编辑');return;}
     flowEditKey = r.k;
     reopenDrawerKeepScroll(r.k);
-    requestAnimationFrame(()=>{if(flowEditKey===r.k)document.getElementById('mOwner')?.focus({preventScroll:true});});
+    if(pm149DesktopEditFocus())requestAnimationFrame(()=>{if(flowEditKey===r.k&&pm149DesktopEditFocus())document.getElementById('mOwner')?.focus({preventScroll:true});});
   };
   const cc = document.getElementById('mCancel');
   if(cc) cc.onclick = ()=>{ flowEditKey = null; reopenDrawerKeepScroll(r.k); };
@@ -2630,8 +2639,7 @@ function openEditModal(k){window.start112(false);
   const st = $('fStage');
   if(st) st.innerHTML = STAGES.map(x=>`<option value="${esc(x)}"${x===r.stage?' selected':''}>${esc(x)}</option>`).join('');
   syncBizStage();
-  $('fProj').focus();
-  $('fProj').select();
+  if(pm149DesktopEditFocus()){$('fProj').focus({preventScroll:true});$('fProj').select();}
 }
 
 async function saveEdit(){

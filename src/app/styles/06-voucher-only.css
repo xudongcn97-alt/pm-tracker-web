@@ -2455,3 +2455,15 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
 .vl146Card .vl146Group {margin:9px 0 0}
 .vl146Card .vl146Group + .vl146Group {padding-top:8px;border-top:1px solid var(--line,#d7e1ec)}
 .vl146Card .vl146GroupTitle {font-size:12px;margin:0 0 5px;font-weight:700;color:inherit}
+
+/* Give touch keyboards a readable editor font without changing page zoom. */
+@media screen and (max-width:760px), screen and (any-pointer:coarse) {
+  body #drawer #dBody :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset]),textarea,select,[contenteditable="true"]),
+  body #newModal :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset]),textarea,select,[contenteditable="true"]),
+  body #ledger :is(.lgForm,.lgEditSlip150,.rp149Panel) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select) {
+    font-size:16px!important;
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+  }
+}
