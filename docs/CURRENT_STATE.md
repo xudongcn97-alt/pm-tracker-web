@@ -24,7 +24,7 @@
 - **核心约束与已知注意点**：
   - 线上访问地址务必保留 `?sharecode=SH5FFBISHJ`，否则外层壳会退回旧版单身份分支。
   - `go/` 与 `test/` 同源（`https://xudongcn97-alt.github.io`），共享 `LS_KEY` 与 WorkBuddy `/sync` 目标；测试链接请在无痕窗口验收。
-  - `test/` 目录仅含 `index.html`（无 `thumb122/` 静态缩略图目录），历史加密缩略图预览以 `go/` 为准。
+  - `test/` 目录仅含 `index.html`（无静态资源复制），已在 `pmRead122` 与 `Screen135.script` 中自动回退读取同域 `../go/thumb122/`、`../go/media122/` 与 `../go/assets135/`（完整走 AES-256-GCM 解密与 SHA-256 校验），缩略图、原图与 OCR 识别均可在测试链接直接访问。
 
 ---
 
