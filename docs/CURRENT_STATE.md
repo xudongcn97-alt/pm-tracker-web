@@ -10,7 +10,7 @@
 | 环境 / 分支 | 当前版本 | 最新状态 | 说明 |
 |---|---|---|---|
 | **正式链接 `go/index.html`** | **`v148`**（`2026-12-25`） | 线上基线 `https://xudongcn97-alt.github.io/pm-tracker-web/go/?sharecode=SH5FFBISHJ`（SHA-256 `8c1e886b…`） | 唯一正式版基线，零改动保留；未获明确确认前严禁覆盖 |
-| **测试链接 `test/index.html`** | **`v149`**（`2026-12-25`） | 待验收 `https://xudongcn97-alt.github.io/pm-tracker-web/test/?sharecode=SH5FFBISHJ` | 严格基于正式版 `v148` 增量叠加：设备配置空态 42px 单行收紧 + 移动端现场施工专项精调 + 项目列表平衡间距（中间融合态，桌面/手机行距 `4px`、双端同步） |
+| **测试链接 `test/index.html`** | **`v149`**（`2026-12-25`） | 待验收 `https://xudongcn97-alt.github.io/pm-tracker-web/test/?sharecode=SH5FFBISHJ` | 严格基于正式版 `v148` 增量叠加：设备配置空态 42px 单行收紧 + 移动端现场施工专项精调 + 经典一体紧贴表格列表（`0px` 行距 1px 细线分隔，双端+暗黑同步） |
 | **仓库源码 `src/`（编辑端 + 访客端）** | **`v149`**（`2026-12-25`） | 与 `test/index.html` 完全一致；`05-export-and-sync.js` 与 `src/shell/index.template.html` 相对正式版零改动 | `VERSION_LOG_146`、`CHANGELOG.md`、`docs/releases/v146–v149.md` 已全部收口对齐正式版主线，消除历史编号重叠 |
 | **WorkBuddy 国内入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html`（容器内 403 不可达） | 正式版验收确认后将同一份 `go/index.html` 同步覆盖 |
 
@@ -19,7 +19,7 @@
 ## 二、当前架构与红线
 
 - **纯净公开源码 (`src/app/`)**：
-  - 6 份 CSS 模块（`01..06-*.css`，含瑞士物流联单 `.lgSlip150`、深色适配与 `v149` 现场施工移动端精调及列表平衡间距）+ 8 份 JS 模块（`01..08-*.js`）+ `src/app/index.html` + 免密访客端 `src/guest/visitor.html` + 零补丁外层登录壳 `src/shell/index.template.html`。
+  - 6 份 CSS 模块（`01..06-*.css`，含瑞士物流联单 `.lgSlip150`、深色适配与 `v149` 现场施工移动端精调及一体紧贴表格列表）+ 8 份 JS 模块（`01..08-*.js`）+ `src/app/index.html` + 免密访客端 `src/guest/visitor.html` + 零补丁外层登录壳 `src/shell/index.template.html`。
   - 隐私底稿与同步令牌独立加密在 `src/vault/private-vault.enc.b64` 中，公开文件 36 文件 15 探针零泄露。
 - **核心约束与已知注意点**：
   - 线上访问地址务必保留 `?sharecode=SH5FFBISHJ`，否则外层壳会退回旧版单身份分支。
