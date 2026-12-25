@@ -5,30 +5,31 @@
 
 ---
 
-## 一、各环境版本对照（已统一以现有正式版为基线）
+## 一、各环境版本对照（以现有正式版主线为准）
 
 | 环境 / 分支 | 当前版本 | 最新状态 | 说明 |
 |---|---|---|---|
-| **测试链接 `test/index.html`** | **`v149`**（`2026-12-25`） | 已上线 `https://xudongcn97-alt.github.io/pm-tracker-web/test/`（待用户验收） | 设备配置空态自动收紧（42px 一行条）+ 移动端现场施工专项精调（查地址/拨号/拍图/粘贴单据热区与防放大） |
-| **正式链接 `go/index.html`** | **`v148`**（`2026-12-25`） | 线上基线 `https://xudongcn97-alt.github.io/pm-tracker-web/go/`（SHA-256 `8c1e886b…`） | 零改动保留，待测试验收确认后再晋升 |
-| **仓库源码 `src/`（编辑端 + 访客端）** | **`v149`**（`2026-12-25`） | 基于统一后的 `v148` 正式版增量迭代，双端已同步 | 含瑞士物流联单台账（`lgSlip150`）、深色适配、`ov150*` 概览、返修余额引擎、空态设备配置收紧与移动端专项精调 |
-| **WorkBuddy 国内入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html`（容器内 403 不可达） | 需在可访问环境将 `go/index.html` 同步覆盖 |
+| **正式链接 `go/index.html`** | **`v148`**（`2026-12-25`） | 线上基线 `https://xudongcn97-alt.github.io/pm-tracker-web/go/?sharecode=SH5FFBISHJ`（SHA-256 `8c1e886b…`） | 唯一正式版基线，零改动保留；未获明确确认前严禁覆盖 |
+| **测试链接 `test/index.html`** | **`v149`**（`2026-12-25`） | 待验收 `https://xudongcn97-alt.github.io/pm-tracker-web/test/?sharecode=SH5FFBISHJ` | 严格基于正式版 `v148` 增量叠加：设备配置空态 42px 单行收紧 + 移动端现场施工专项精调（编辑端与访客端双端同步） |
+| **仓库源码 `src/`（编辑端 + 访客端）** | **`v149`**（`2026-12-25`） | 与 `test/index.html` 完全一致；`05-export-and-sync.js` 与 `src/shell/index.template.html` 相对正式版零改动 | `VERSION_LOG_146`、`CHANGELOG.md`、`docs/releases/v146–v149.md` 已全部收口对齐正式版主线，消除历史编号重叠 |
+| **WorkBuddy 国内入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html`（容器内 403 不可达） | 正式版验收确认后将同一份 `go/index.html` 同步覆盖 |
 
 ---
 
-## 二、当前架构状态
+## 二、当前架构与红线
 
 - **纯净公开源码 (`src/app/`)**：
-  - 6 份 CSS 模块（`01..06-*.css`，其中 `06-voucher-only.css` 含瑞士物流联单 `lgSlip150` 与深色模式样式）+ 8 份 JS 模块（`01..08-*.js`）+ `src/app/index.html` + 免密访客端 `src/guest/visitor.html` + 外层登录壳 `src/shell/index.template.html`。
-  - 隐私底稿与同步令牌仍完全隔离在 AES-256-GCM 加密库 `src/vault/private-vault.enc.b64` 中，公开文件 37 文件 15 探针零泄露。
-- **关键风险备忘**：
-  - `go/` 与 `test/` 同源（`https://xudongcn97-alt.github.io`），共享 `LS_KEY` 与 WorkBuddy `/sync` 目标；在线测试请使用无痕窗口避免混用本机缓存。
-  - `tests/v146-ux-streamline.mjs`、`tests/v148-followup-repair.mjs`、`tests/v149-linkage-board.mjs` 属于已废止的旧 `v146–v149` 实验分支断言，与当前正式版基线不匹配（核心 `v143` / `v144` / `v145` 及 `verify.mjs` 7/7 全部通过）。
+  - 6 份 CSS 模块（`01..06-*.css`，含瑞士物流联单 `.lgSlip150`、深色适配与 `v149` 现场施工移动端精调）+ 8 份 JS 模块（`01..08-*.js`）+ `src/app/index.html` + 免密访客端 `src/guest/visitor.html` + 零补丁外层登录壳 `src/shell/index.template.html`。
+  - 隐私底稿与同步令牌独立加密在 `src/vault/private-vault.enc.b64` 中，公开文件 37 文件 15 探针零泄露。
+- **核心约束与已知注意点**：
+  - 线上访问地址务必保留 `?sharecode=SH5FFBISHJ`，否则外层壳会退回旧版单身份分支。
+  - `go/` 与 `test/` 同源（`https://xudongcn97-alt.github.io`），共享 `LS_KEY` 与 WorkBuddy `/sync` 目标；测试链接请在无痕窗口验收。
+  - `test/` 目录仅含 `index.html`（无 `thumb122/` 静态缩略图目录），历史加密缩略图预览以 `go/` 为准。
 
 ---
 
 ## 三、接手注意事项（给下一位 AI / GPT）
 
-1. 后续所有新开发均以当前统一后的 `main`（`src/` = 现有正式版 `v148` `9906794`）为唯一起点，切特性分支开发，先发 `test/index.html` 验收后再晋升 `go/index.html`。
+1. 后续所有改动均从最新 `main` 切特性分支开发，保持 `src/app/scripts/05-export-and-sync.js` 与 `src/shell/index.template.html` 零非必要改动；先构建并验收 `test/index.html`，确认后再晋升 `go/index.html`。
 2. 严禁修改 WorkBuddy `/access123`、`/sync` 协议、`LS_KEY`、`pm_data.json`、`pm_img_v102_*`、`pm_backup_*` 与既有 `RC414_` 核心字段。
-3. 每次更新必须同时维护编辑端与免密访客端（`src/guest/visitor.html`），运行 `node scripts/verify.mjs --target test/index.html --key <PM-121.key>`（7/7 含零泄露扫描），并更新本文件与 `CHANGELOG.md`。
+3. 每次更新必须同时维护编辑端与免密访客端（`src/guest/visitor.html`），同步应用内 `VERSION_LOG_146`，运行 `node scripts/verify.mjs --target test/index.html --key <PM-121.key>`（7/7 含零泄露扫描），并更新 `docs/releases/vXXX.md`、`CHANGELOG.md` 与本文件。
