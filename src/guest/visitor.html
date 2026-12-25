@@ -5715,6 +5715,224 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
   body.focus109 #listWrap #rows .row .c-pn .t {color:var(--ocr-d-text)!important;}
 }
 </style>
+<style id="pm-v149-main-dark">/* v149: whole-workspace dark sweep. All overrides are dark-only; no layout or workflow changes. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme:dark;
+    --pmN-bg:#121a25; --pmN-paper:#1b2533; --pmN-raised:#222f41; --pmN-field:#141f2d;
+    --pmN-line:#3b4c62; --pmN-text:#e9f0fb; --pmN-muted:#aebed4; --pmN-link:#b1d1ff;
+    --pmN-blue:#a9cdff; --pmN-blue-bg:#263c57; --pmN-green:#99e2bd; --pmN-green-bg:#203e35;
+    --pmN-gold:#ffd58f; --pmN-gold-bg:#3e3223; --pmN-red:#ffb8ae; --pmN-red-bg:#4a2d32;
+    --pmN-purple:#dcbaff; --pmN-purple-bg:#392d51;
+    --bg:var(--pmN-bg); --panel:var(--pmN-paper); --panel-2:var(--pmN-raised); --panel-3:var(--pmN-field);
+    --line:var(--pmN-line); --line-2:#334256; --hair:#334256; --surface-2:var(--pmN-paper); --grey-soft:var(--pmN-raised);
+    --tx:var(--pmN-text); --tx-2:var(--pmN-muted); --tx-3:var(--pmN-muted); --tx-4:#9cafc8; --tx-3-strong:var(--pmN-muted);
+    --accent:var(--pmN-link); --accent-2:var(--pmN-blue); --accent-soft:var(--pmN-blue-bg); --accent-line:#5879a3;
+    --amber:var(--pmN-gold); --amber-text:var(--pmN-gold); --amber-soft:var(--pmN-gold-bg); --amber-line:#765b36;
+    --green:var(--pmN-green); --green-soft:var(--pmN-green-bg); --green-line:#507967;
+    --red:var(--pmN-red); --red-soft:var(--pmN-red-bg); --red-line:#8a555c;
+    --purple:var(--pmN-purple); --purple-soft:var(--pmN-purple-bg); --purple-line:#755e94;
+    --essential-accent:var(--pmN-link); --essential-ink:var(--pmN-text);
+    --essential-muted:var(--pmN-muted); --essential-surface:var(--pmN-paper);
+    --essential-line:var(--pmN-line); --essential-selected:var(--pmN-raised); --essential-press:var(--pmN-blue-bg);
+    --sh-inset:inset 0 1px 0 #ffffff06;
+  }
+  body.focus109 {
+    --paper:var(--pmN-paper); --ink:var(--pmN-text); --stroke:var(--pmN-line);
+    --sheet:var(--pmN-paper); --sub:var(--pmN-muted); --edge:var(--pmN-line);
+    --field:var(--pmN-field); --wash:var(--pmN-blue-bg);
+  }
+  body {background:var(--pmN-bg);color:var(--pmN-text);}
+  body .main .topbar {background:var(--pmN-paper)!important;border-color:var(--pmN-line)!important;color:var(--pmN-text)!important;}
+  body .main :is(.topbar .brand, #totalPill, #trashN), #side .sbTx span {color:var(--pmN-muted)!important;}
+  body .main #backRead {color:var(--pmN-link)!important;}
+  body .main #btnSync {background:var(--pmN-raised)!important;color:var(--pmN-muted)!important;border-color:var(--pmN-line)!important;}
+  body .main #btnNewTop {background:#315788!important;color:#f4f8ff!important;border-color:#577fb2!important;}
+  body .main :is(#scopeNow,#btnReset,#lgNote,#bizTip) {color:var(--pmN-muted)!important;}
+  body .main :is(#kpis .kpi,.toolbar .f,.toolbar button#more109,.toolbar :is(#signed136,#fixed136)) {
+    background:var(--pmN-paper)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;
+  }
+  body .main #kpis .kpi.on {background:linear-gradient(145deg,#365dc1,#2849a9)!important;color:#f7faff!important;border-color:#587bdb!important;}
+  body .main :is(#q,#lgQ) {background:var(--pmN-field)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;}
+  body .main :is(#q,#lgQ)::placeholder {color:#9cafc8;opacity:1;}
+  body .main .toolbar #stageChips#stageChips#stageChips,
+  body.focus109 .main .toolbar #stageChips#stageChips#stageChips {background:var(--pmN-paper)!important;border-color:var(--pmN-line)!important;}
+  body .main .toolbar #stageChips#stageChips#stageChips .chip[data-s] {
+    background:transparent!important;color:var(--pmN-text)!important;border-color:transparent!important;box-shadow:none!important;
+  }
+  body .main .toolbar #stageChips#stageChips#stageChips .chip.on[data-s] {background:var(--pmN-raised)!important;}
+  body .main .toolbar #stageChips#stageChips#stageChips .chip[data-s] .n {background:none!important;color:var(--c,var(--pmN-link))!important;}
+  body .main .toolbar #stageChips [data-s="跟进施工"]{--c:var(--pmN-blue);}
+  body .main .toolbar #stageChips [data-s="已安装待验收"]{--c:var(--pmN-gold);}
+  body .main .toolbar #stageChips [data-s="已完成"]{--c:var(--pmN-green);}
+  body .main .toolbar #stageChips [data-s="维修"]{--c:var(--pmN-purple);}
+
+  #listWrap #rows .row :is(.rc43Toggle,.brand,.sd,.del2,.c-proj,.c-own,.c-brand,.c-pn .type),
+  body.focus109 #listWrap #rows .row :is(.rc43Toggle,.brand,.sd,.del2,.c-proj,.c-own,.c-brand,.c-pn .type) {color:var(--pmN-muted)!important;}
+  body #listWrap #rows .row .c-pn .t {color:var(--pmN-text)!important;}
+  body .main :is(.badge,.stagePick).b-work {background:var(--pmN-blue-bg)!important;color:var(--pmN-blue)!important;}
+  body .main :is(.badge,.stagePick).b-wait {background:var(--pmN-gold-bg)!important;color:var(--pmN-gold)!important;}
+  body .main :is(.badge,.stagePick).b-done {background:var(--pmN-green-bg)!important;color:var(--pmN-green)!important;}
+  body .main :is(.badge,.stagePick):is(.b-fix,.b-repair) {background:var(--pmN-purple-bg)!important;color:var(--pmN-purple)!important;}
+
+  #workbench :is(.wbOverview,.wbCard,.wbGap,.liteWbProject,.liteWbFilter,.doc27,.hint27,.liteWbHead span,.liteWbPin) {
+    background:var(--pmN-paper)!important;border-color:var(--pmN-line)!important;color:var(--pmN-text)!important;
+  }
+  #workbench :is(.liteWbFilter.on,.liteWbProject:hover,.doc27:hover,.liteWbHead span,.liteWbPin) {background:var(--pmN-raised)!important;}
+  #workbench #wbGap {background:var(--pmN-gold-bg)!important;color:var(--pmN-gold)!important;border-color:#765b36!important;}
+  #workbench :is(.wbAa,.hint27,.dates27,.fevT,.liteWbMeta,.wbCardH small,.wbDow) {color:var(--pmN-muted)!important;}
+  #workbench :is(.wbAa,.wbGap) :is(b,span) {color:inherit!important;}
+  #board :is(.col,.card,.bcard) {background:var(--pmN-paper)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;}
+  #board .col {background:var(--pmN-field)!important;}
+  #board :is(.col h3,.ctag,.cest) {color:var(--pmN-muted)!important;}
+  #board :is(.ctag,.cest) {background:var(--pmN-raised)!important;}
+
+  #ledger :is(.lgSlip150,.lgSlipBottom150,.lgBody,.lgTbl,.rc412Ticket,.rc414Ticket,.rc415Ticket,.rc415Bar,.lgSlipTop150) {
+    background:var(--pmN-paper)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;
+  }
+  #ledger :is(.lgTbl th,.rc415BillPill150,.lgSlip150 .btn,.lgSlip150 .f,.rc415Actions .btn,#liteDate) {
+    background:var(--pmN-raised)!important;color:var(--pmN-link)!important;border-color:var(--pmN-line)!important;
+  }
+  #ledger :is(.rc415BillPill150 .rc415Value,.rc415BillPill150 .copyBill146) {color:var(--pmN-link)!important;}
+  #ledger :is(.rc415Ticket .rc415Label,.rc415Ticket .rc415Value,.rc415Ticket .rc415Meta,.lgSlip150 .lgSlipTitle) {color:var(--pmN-text)!important;}
+
+  #drawer.rc44Embedded :is(.rc43Tab,.rc43Full,.stpLab,.stpNxTx,.ghint),
+  #rc43Panel :is(.rc43Tab,.rc43Full), #drawer.rc44Embedded #dBody .rc45Status .stpLab {color:var(--pmN-muted)!important;}
+  #drawer.rc44Embedded #dBody :is(#fxEdit,#flowEdit,#rc412Add,.stpNext) {
+    background:var(--pmN-raised)!important;color:var(--pmN-link)!important;border-color:var(--pmN-line)!important;
+  }
+  #drawer.rc44Embedded #dBody :is(.flow130,.rc412Card,.pm136Overview) :is(small,p) {color:var(--pmN-muted)!important;}
+  #drawer.rc44Embedded #dBody :is(.pm136Overview,.rc45Status) :is(.ov150Key,.ov150Empty,.ov150Sub,.ov150Hint,.ov150Info,.ov150Line) {color:var(--pmN-muted)!important;}
+
+  .modal :is(.mbox,.mh,.mfoot,#paste112) {
+    background:var(--pmN-paper)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;
+  }
+  .modal :is(.mbox h3,.mbox label,.mbox .mBody,.mbox .mbody) {color:var(--pmN-text)!important;}
+  .modal :is(.mbox input:not([type=checkbox]):not([type=radio]),.mbox select,.mbox textarea) {
+    background:var(--pmN-field)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;
+  }
+  .modal :is(input,textarea)::placeholder{color:#9cafc8;opacity:1;}
+  .modal :is(#paste112 button,.mfoot .btn:not(.primary),#nmCancel) {
+    background:var(--pmN-raised)!important;color:var(--pmN-link)!important;border-color:var(--pmN-line)!important;
+  }
+  .modal .mfoot .btn.primary {background:#315788!important;color:#f4f8ff!important;border-color:#577fb2!important;}
+  .modal :is(#bizTip,.must,.hint,#pHint112,.p112Help) {color:var(--pmN-muted)!important;}
+}
+@media (prefers-color-scheme: dark) {
+  #listWrap #rows .row .tagNew {background:var(--pmN-raised)!important;color:var(--pmN-text)!important;}
+  #workbench :is(.wbGapGo,.wbGapX) {color:var(--pmN-gold)!important;background:var(--pmN-gold-bg)!important;border-color:#765b36!important;}
+  #workbench .liteWbProject .liteWbProgress,
+  #workbench .r20hint {color:var(--pmN-muted)!important;}
+  #workbench .liteWbRisk {color:var(--pmN-red)!important;background:var(--pmN-red-bg)!important;}
+  #workbench .r20hint.fix {color:var(--pmN-purple)!important;}
+  #ledger .lgSlipBottom150.toolbar,
+  #ledger .lgCompact146.rc415Ticket,
+  #ledger .lgCompact146.rc412Ticket.rc415Ticket,
+  #ledger #lgBody .rc415Ticket:not(.rc415Editing) {
+    background:var(--pmN-paper)!important;background-image:none!important;color:var(--pmN-text)!important;
+    border-top-color:var(--pmN-line)!important;border-right-color:var(--pmN-line)!important;border-bottom-color:var(--pmN-line)!important;
+  }
+  #ledger .lgSlip150 .lgSlipCols150 .kpi :is(.lab,.val),
+  #ledger #lgScope.scopeNow.lgSlipScope150 {color:var(--pmN-muted)!important;}
+  #ledger .lgSlip150 .lgSlipCols150 .kpi.on :is(.lab,.val) {color:var(--pmN-link)!important;}
+  #ledger .lgCompact146 :is(.rc415Device,.rc415Qty,.rc415ValRow146 .rc415Value) {color:var(--pmN-text)!important;}
+  #ledger .lgCompact146 .rc415Fact>span, #ledger .lgCompact146 :is(.rc415DevLab150,.rc415Mul150,.rc415CopyPre150) {color:var(--pmN-muted)!important;}
+  #ledger .lgCompact146 .rc415BillPill150 {background:var(--pmN-raised)!important;border-color:var(--pmN-line)!important;}
+  #ledger .lgCompact146 .rc415BillPill150 :is(.rc415Value,.copyBill146) {color:var(--pmN-link)!important;}
+  #drawer.rc44Embedded #dBody :is(.stpDot,.ow150Action,.ov150Act button,.flow130 .tools130 button) {
+    background:var(--pmN-raised)!important;color:var(--pmN-link)!important;border-color:var(--pmN-line)!important;
+  }
+  #drawer.rc44Embedded #dBody .stp:is(.on,.stpFix) .stpDot {background:#315788!important;color:#f4f8ff!important;border-color:#577fb2!important;}
+  :is(#dBody,#newModal) .dz .pz {background:#315788!important;color:#f4f8ff!important;}
+  #newModal #paste112 small {color:var(--pmN-muted)!important;}
+}
+@media (prefers-color-scheme: dark) {
+  #ledger .lgSlipChips150 .chip {color:var(--pmN-muted)!important;}
+  #ledger .lgSlipChips150 .chip:is(.on,:hover) {background:var(--pmN-blue-bg)!important;color:var(--pmN-link)!important;}
+  #ledger .lgCompact146 :is(.rc415Date .rc415Value,.rc415NoteRow150 .rc415Fact>span,.rc415NoteRow150 .rc415Value) {color:var(--pmN-muted)!important;}
+}
+@media (prefers-color-scheme: dark) {
+  #ledger .lgCompact146 .rc415Project .rc415Value {color:var(--pmN-text)!important;}
+  #ledger .lgCompact146 .rc415Project small {background:var(--pmN-gold-bg)!important;color:var(--pmN-gold)!important;border-color:#765b36!important;}
+  #ledger .lgCompact146 .r20Inline146 {background:var(--pmN-raised)!important;color:var(--pmN-muted)!important;}
+}
+@media (prefers-color-scheme: dark) {
+  #ledger .lgCompact146 :is(.rc415EditBtn,.rc415MoreBtn150,.rc415More150[open] .rc415Actions) {
+    background:var(--pmN-raised)!important;color:var(--pmN-link)!important;border-color:var(--pmN-line)!important;
+  }
+  #ledger .lgCompact146 :is(.rc415EditBtn,.rc415MoreBtn150):hover,
+  #ledger .lgCompact146 .rc415More150 .rc415Actions .btn:hover {background:var(--pmN-blue-bg)!important;}
+  #ledger .lgCompact146 .rc415More150 .rc415Actions .btn {color:var(--pmN-text)!important;}
+  #ledger .lgCompact146 .rc415More150 .rc415Actions .rc415Delete {color:var(--pmN-red)!important;}
+  #ledger .lgCompact146 .rc415More150 .rc415Actions .rc415Delete:hover {background:var(--pmN-red-bg)!important;}
+  #ledger .rc415Editing :is(.rc418Form,.rc418Mast,.rc418Basics,.rc418Goods,.rc418Meta,.lgFormAct,.rc418Final,.rc418Party,.rc418Logistics,.rc414EditItem) {
+    background:var(--pmN-paper)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;
+  }
+  #ledger .rc415Editing :is(.rc418Form h4,.lgFld>span,.rc418Mast small) {color:var(--pmN-muted)!important;}
+  #ledger .rc415Editing :is(input:not([type=checkbox]),select,textarea,.btn:not(.primary)){
+    background:var(--pmN-field)!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;box-shadow:none!important;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  #ledger .lgEditSlip150 :is(.rc418Paper,.lgEditTop150,.rc418Ref,.r20editor,.lgEditFoot150) {
+    background:var(--pmN-paper)!important;background-image:none!important;color:var(--pmN-text)!important;border-color:var(--pmN-line)!important;
+  }
+  #ledger .lgEditSlip150 .rc418Paper {border-left-color:#6597ca!important;}
+  #ledger .lgEditSlip150 :is(.rc418No,.lgCancel,.lgEditBadge150) {
+    background:var(--pmN-raised)!important;color:var(--pmN-link)!important;border-color:var(--pmN-line)!important;
+  }
+  #ledger .lgEditSlip150 :is(.rc418Ref>summary,.rc418Ref h5,.rc418Ref small,.liteAssoc b,.liteAssoc div,.lgFld>span,.ghint,.r20editor label,.r20editor b,.r20editor div) {color:var(--pmN-muted)!important;}
+  #drawer #dBody .pm136Overview .pm136Stage {background:var(--pmN-blue-bg)!important;color:var(--pmN-link)!important;}
+  #drawer #dBody .pm136Overview .pm136Stage.pm136StageMuted {background:var(--pmN-raised)!important;color:var(--pmN-muted)!important;}
+}
+@media (prefers-color-scheme: dark) {
+  body #listWrap #rows .row .pin2:not(.on),
+  body.focus109 #listWrap #rows .row .pin2:not(.on) {color:var(--pmN-muted)!important;}
+}
+
+/* v149: status rails sit on the card edge; the list toolbar uses the same restrained curve. */
+@media screen {
+  #listWrap #rows .row > .cbar,
+  #listWrap #rows .row:has(> .cbar):hover > .cbar,
+  #listWrap #rows .row.warn:not(:has(.cbar))::before {
+    left:0!important; top:2px!important; bottom:2px!important;
+    border-radius:3px 0 0 3px / 7px 0 0 7px!important;
+    pointer-events:none;
+  }
+  body:has(#viewSeg [data-v="list"].on) {
+    --pmArc-toolbar-stroke:#d4deeb;
+    --pmArc-control:#eff4fa; --pmArc-control-text:#344e6c;
+  }
+  body:has(#viewSeg [data-v="list"].on) .main .topbar {
+    border-bottom:1px solid var(--pmArc-toolbar-stroke)!important;
+    border-radius:0 0 10px 10px;
+  }
+  body:has(#viewSeg [data-v="list"].on) .main .topbar::after,
+  body:has(#viewSeg [data-v="list"].on) .main .topbar .brand h1::before,
+  body:has(#viewSeg [data-v="list"].on) .main .topbar .brand #viewTitle::before {
+    content:none!important;display:none!important;
+  }
+  body:has(#viewSeg [data-v="list"].on) .main .topbar .brand #viewTitle {
+    font-weight:650;letter-spacing:.02em;
+  }
+  body:has(#viewSeg [data-v="list"].on) .main #navToggle,
+  body:has(#viewSeg [data-v="list"].on) .main .topbar #btnNewTop {
+    border-radius:8px 6px 6px 8px!important;
+  }
+  body:has(#viewSeg [data-v="list"].on) .main #navToggle {
+    background:var(--pmArc-control)!important;color:var(--pmArc-control-text)!important;
+  }
+  body:has(#viewSeg [data-v="list"].on) .main .topbar #btnNewTop {
+    box-shadow:inset 0 1px 0 #ffffff20!important;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  body:has(#viewSeg [data-v="list"].on) {
+    --pmArc-toolbar-stroke:#34455b;
+    --pmArc-control:#263449; --pmArc-control-text:#d6e4f7;
+  }
+}
+</style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 
