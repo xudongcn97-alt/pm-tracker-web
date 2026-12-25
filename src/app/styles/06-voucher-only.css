@@ -2001,3 +2001,157 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
     --pmArc-control:#263449; --pmArc-control-text:#d6e4f7;
   }
 }
+
+/* v149: put project evidence first and keep upload controls after the archive. */
+#drawer[data-rc44-tab="photos"] .photoContent150 .saved137 {
+  margin-top:7px;margin-bottom:8px;
+}
+#drawer[data-rc44-tab="photos"] .photoContent150 #equipGallery137 .gal {
+  margin-top:7px;
+}
+#drawer[data-rc44-tab="photos"] .photoAdd150 .dzRow .dz {
+  min-width:0;
+}
+@media(max-width:760px){
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dzRow {
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dzRow .dz {
+    min-height:50px!important;padding:5px 3px!important;justify-content:center;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .dzi {font-size:13px;line-height:1;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .dzt {margin-top:3px;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .pick137 {margin-top:1px;font-size:10px;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .dzc {display:none;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 > .ghint {margin-top:4px;}
+}
+@media(pointer:coarse){
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .pz {display:none!important;}
+}
+
+/* Compact read view only. Keep long text, actual controls and theme colors intact. */
+@media screen and (max-width: 720px) {
+  #drawer #dBody .pm136Overview #infoSec .ov150Body {gap:6px!important;padding:4px 0 6px!important}
+  #drawer #dBody .pm136Overview #infoSec .ov150Core {gap:4px!important}
+  #drawer #dBody .pm136Overview #infoSec .ov150AddrRow {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label action" "value action";
+    align-items:center;gap:2px 5px!important;padding:4px 7px!important
+  }
+  #infoSec .ov150AddrLbl {grid-area:label}
+  #infoSec .ov150AddrVal {grid-area:value;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+  #infoSec .ov150AddrRow .ov150MiniCopy {grid-area:action;align-self:center;min-height:40px!important;padding:0 7px!important;margin:0}
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid,
+  #drawer #dBody .pm136Overview #infoSec .ov150Meta {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px 8px!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid {padding:0 0 4px!important}
+  #drawer #dBody .pm136Overview #infoSec :is(.ov150Grid,.ov150Meta) .pm136Field {
+    display:grid!important;grid-template-columns:4.9em minmax(0,1fr)!important;
+    grid-column:1/-1!important;gap:1px 5px!important;align-items:baseline!important
+  }
+  #drawer #dBody .pm136Overview #infoSec :is(.ov150Grid,.ov150Meta) .pm136Field:is(.pm136Date,.short) {
+    grid-column:auto!important;grid-template-columns:auto minmax(0,1fr)!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .pm136Field dd {
+    display:block;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere!important;line-height:1.4!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .person dd {white-space:normal}
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid :is(.telLink,.ov150MiniCopy) {
+    display:inline-flex;min-height:38px!important;padding:0 6px!important;margin:0 0 0 3px!important;vertical-align:middle
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150PartsStrip {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label action" "pills action";
+    gap:2px 5px!important;padding:4px 7px!important
+  }
+  #infoSec .ov150PartsLbl {grid-area:label}
+  #infoSec .ov150PartsPills {grid-area:pills;min-width:0;gap:3px}
+  #infoSec .ov150PartPill {display:inline-block;min-width:0;max-width:100%;padding:1px 5px;white-space:normal;overflow-wrap:anywhere}
+  #infoSec .ov150PartPill b {margin-inline-start:4px}
+  #infoSec .ov150PartsStrip>.ov150MiniCopy {grid-area:action;margin:0;min-height:38px;padding:0 7px!important}
+  #infoSec .ov150NoteStrip {gap:5px;padding:4px 7px}
+  #infoSec .ov150NoteVal {min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+  #drawer #dBody .pm136Overview #infoSec .ov151MediaStrip {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta link" "thumbs thumbs";
+    gap:3px 5px;padding:4px 7px!important;margin:0!important
+  }
+  #infoSec .ov151MediaMeta {grid-area:meta;display:block}
+  #infoSec .ov151MediaSum {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;margin-inline-start:4px}
+  #infoSec .ov151GoPhotos {grid-area:link;margin:0;min-height:40px!important;padding:0 7px!important}
+  #infoSec .ov151Thumbs {grid-area:thumbs;min-width:0;flex-wrap:wrap;gap:4px}
+}
+@media screen and (max-width: 359px) {
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .person dd {white-space:pre-wrap}
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .pm136Date {grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Overview actions share one quiet palette, leaving emphasis on business details. */
+#drawer #dBody .pm136Overview #infoSec {
+  --ov-action-ink:#284969;
+  --ov-action-surface:#f1f5fa;
+  --ov-action-hover:#e5eef8;
+  --ov-action-edge:#d2dfec;
+  --ov-action-focus:#376ba2;
+}
+@media(prefers-color-scheme:dark){
+  #drawer #dBody .pm136Overview #infoSec {
+    --ov-action-ink:#b7d1ec;
+    --ov-action-surface:#24374b;
+    --ov-action-hover:#30465e;
+    --ov-action-edge:#405770;
+    --ov-action-focus:#89b8ee;
+  }
+}
+#drawer #dBody .pm136Overview #infoSec .ov150ActionIcon{
+  width:14px;height:14px;display:block;flex:none;pointer-events:none
+}
+#drawer #dBody .pm136Overview #infoSec .ov150Acts{
+  flex:0 0 auto;justify-content:flex-start;gap:7px!important;width:auto;max-width:100%
+}
+#drawer #dBody .pm136Overview #infoSec .ov150CopyWrap{flex:0 0 auto}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink){
+  display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
+  background:transparent!important;color:var(--ov-action-ink)!important;
+  border:1px solid transparent!important;border-radius:6px!important;
+  box-shadow:none!important;text-shadow:none!important;text-decoration:none!important;white-space:nowrap;
+  font-size:12px!important;font-weight:550!important;line-height:1.2!important;
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit){
+  padding:0 9px!important;flex:0 0 auto;width:auto!important
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle){
+  background:var(--ov-action-surface)!important;border-color:var(--ov-action-edge)!important
+}
+#drawer #dBody .pm136Overview #infoSec #ov150Copy{
+  border-radius:6px 0 0 6px!important
+}
+#drawer #dBody .pm136Overview #infoSec #ov150CopyToggle{
+  border-inline-start:0!important;border-radius:0 6px 6px 0!important;
+  padding:0!important;min-width:30px!important
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink):is(:hover,:active),
+#drawer #dBody .pm136Overview #infoSec #ov150CopyToggle[aria-expanded="true"]{
+  background:var(--ov-action-hover)!important
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink):focus-visible{
+  outline:2px solid var(--ov-action-focus)!important;outline-offset:-2px!important
+}
+@media(max-width:720px){
+  #drawer #dBody .pm136Overview #infoSec .ov150Acts{width:100%}
+  #drawer #dBody .pm136Overview #infoSec #ov150CopyMenu{
+    right:auto;left:0;box-sizing:border-box;max-width:calc(100vw - 72px)!important
+  }
+  #drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink){
+    min-width:44px!important;min-height:44px!important
+  }
+}
+#drawer #dBody .pm136Overview #infoSec .ov150PersonActs {
+  display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap
+}
+@media(max-width:720px){
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .pm136Field.person{
+    grid-template-columns:4.5em minmax(0,1fr)!important;gap:1px 4px!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .ov150PersonActs :is(.telLink,.ov150MiniCopy){
+    padding:0 4px!important;margin:0!important
+  }
+}

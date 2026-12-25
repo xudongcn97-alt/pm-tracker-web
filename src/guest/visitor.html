@@ -5933,6 +5933,164 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
   }
 }
 </style>
+
+
+
+<style id="pm-v149-detail-density">/* v149: put project evidence first and keep upload controls after the archive. */
+#drawer[data-rc44-tab="photos"] .photoContent150 .saved137 {
+  margin-top:7px;margin-bottom:8px;
+}
+#drawer[data-rc44-tab="photos"] .photoContent150 #equipGallery137 .gal {
+  margin-top:7px;
+}
+#drawer[data-rc44-tab="photos"] .photoAdd150 .dzRow .dz {
+  min-width:0;
+}
+@media(max-width:760px){
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dzRow {
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dzRow .dz {
+    min-height:50px!important;padding:5px 3px!important;justify-content:center;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .dzi {font-size:13px;line-height:1;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .dzt {margin-top:3px;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .pick137 {margin-top:1px;font-size:10px;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .dzc {display:none;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 > .ghint {margin-top:4px;}
+}
+@media(pointer:coarse){
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .photoAdd150 .dz .pz {display:none!important;}
+}
+
+/* Compact read view only. Keep long text, actual controls and theme colors intact. */
+@media screen and (max-width: 720px) {
+  #drawer #dBody .pm136Overview #infoSec .ov150Body {gap:6px!important;padding:4px 0 6px!important}
+  #drawer #dBody .pm136Overview #infoSec .ov150Core {gap:4px!important}
+  #drawer #dBody .pm136Overview #infoSec .ov150AddrRow {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label action" "value action";
+    align-items:center;gap:2px 5px!important;padding:4px 7px!important
+  }
+  #infoSec .ov150AddrLbl {grid-area:label}
+  #infoSec .ov150AddrVal {grid-area:value;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+  #infoSec .ov150AddrRow .ov150MiniCopy {grid-area:action;align-self:center;min-height:40px!important;padding:0 7px!important;margin:0}
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid,
+  #drawer #dBody .pm136Overview #infoSec .ov150Meta {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px 8px!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid {padding:0 0 4px!important}
+  #drawer #dBody .pm136Overview #infoSec :is(.ov150Grid,.ov150Meta) .pm136Field {
+    display:grid!important;grid-template-columns:4.9em minmax(0,1fr)!important;
+    grid-column:1/-1!important;gap:1px 5px!important;align-items:baseline!important
+  }
+  #drawer #dBody .pm136Overview #infoSec :is(.ov150Grid,.ov150Meta) .pm136Field:is(.pm136Date,.short) {
+    grid-column:auto!important;grid-template-columns:auto minmax(0,1fr)!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .pm136Field dd {
+    display:block;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere!important;line-height:1.4!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .person dd {white-space:normal}
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid :is(.telLink,.ov150MiniCopy) {
+    display:inline-flex;min-height:38px!important;padding:0 6px!important;margin:0 0 0 3px!important;vertical-align:middle
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150PartsStrip {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label action" "pills action";
+    gap:2px 5px!important;padding:4px 7px!important
+  }
+  #infoSec .ov150PartsLbl {grid-area:label}
+  #infoSec .ov150PartsPills {grid-area:pills;min-width:0;gap:3px}
+  #infoSec .ov150PartPill {display:inline-block;min-width:0;max-width:100%;padding:1px 5px;white-space:normal;overflow-wrap:anywhere}
+  #infoSec .ov150PartPill b {margin-inline-start:4px}
+  #infoSec .ov150PartsStrip>.ov150MiniCopy {grid-area:action;margin:0;min-height:38px;padding:0 7px!important}
+  #infoSec .ov150NoteStrip {gap:5px;padding:4px 7px}
+  #infoSec .ov150NoteVal {min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+  #drawer #dBody .pm136Overview #infoSec .ov151MediaStrip {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta link" "thumbs thumbs";
+    gap:3px 5px;padding:4px 7px!important;margin:0!important
+  }
+  #infoSec .ov151MediaMeta {grid-area:meta;display:block}
+  #infoSec .ov151MediaSum {white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;margin-inline-start:4px}
+  #infoSec .ov151GoPhotos {grid-area:link;margin:0;min-height:40px!important;padding:0 7px!important}
+  #infoSec .ov151Thumbs {grid-area:thumbs;min-width:0;flex-wrap:wrap;gap:4px}
+}
+@media screen and (max-width: 359px) {
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .person dd {white-space:pre-wrap}
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .pm136Date {grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Overview actions share one quiet palette, leaving emphasis on business details. */
+#drawer #dBody .pm136Overview #infoSec {
+  --ov-action-ink:#284969;
+  --ov-action-surface:#f1f5fa;
+  --ov-action-hover:#e5eef8;
+  --ov-action-edge:#d2dfec;
+  --ov-action-focus:#376ba2;
+}
+@media(prefers-color-scheme:dark){
+  #drawer #dBody .pm136Overview #infoSec {
+    --ov-action-ink:#b7d1ec;
+    --ov-action-surface:#24374b;
+    --ov-action-hover:#30465e;
+    --ov-action-edge:#405770;
+    --ov-action-focus:#89b8ee;
+  }
+}
+#drawer #dBody .pm136Overview #infoSec .ov150ActionIcon{
+  width:14px;height:14px;display:block;flex:none;pointer-events:none
+}
+#drawer #dBody .pm136Overview #infoSec .ov150Acts{
+  flex:0 0 auto;justify-content:flex-start;gap:7px!important;width:auto;max-width:100%
+}
+#drawer #dBody .pm136Overview #infoSec .ov150CopyWrap{flex:0 0 auto}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink){
+  display:inline-flex!important;align-items:center;justify-content:center;gap:4px;
+  background:transparent!important;color:var(--ov-action-ink)!important;
+  border:1px solid transparent!important;border-radius:6px!important;
+  box-shadow:none!important;text-shadow:none!important;text-decoration:none!important;white-space:nowrap;
+  font-size:12px!important;font-weight:550!important;line-height:1.2!important;
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit){
+  padding:0 9px!important;flex:0 0 auto;width:auto!important
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle){
+  background:var(--ov-action-surface)!important;border-color:var(--ov-action-edge)!important
+}
+#drawer #dBody .pm136Overview #infoSec #ov150Copy{
+  border-radius:6px 0 0 6px!important
+}
+#drawer #dBody .pm136Overview #infoSec #ov150CopyToggle{
+  border-inline-start:0!important;border-radius:0 6px 6px 0!important;
+  padding:0!important;min-width:30px!important
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink):is(:hover,:active),
+#drawer #dBody .pm136Overview #infoSec #ov150CopyToggle[aria-expanded="true"]{
+  background:var(--ov-action-hover)!important
+}
+#drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink):focus-visible{
+  outline:2px solid var(--ov-action-focus)!important;outline-offset:-2px!important
+}
+@media(max-width:720px){
+  #drawer #dBody .pm136Overview #infoSec .ov150Acts{width:100%}
+  #drawer #dBody .pm136Overview #infoSec #ov150CopyMenu{
+    right:auto;left:0;box-sizing:border-box;max-width:calc(100vw - 72px)!important
+  }
+  #drawer #dBody .pm136Overview #infoSec :is(#ov150Copy,#ov150CopyToggle,#fxEdit,.ov150MiniCopy,.telLink){
+    min-width:44px!important;min-height:44px!important
+  }
+}
+#drawer #dBody .pm136Overview #infoSec #fxEdit{display:none!important}
+#drawer #dBody .pm136Overview #infoSec .ov150PersonActs {
+  display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap
+}
+@media(max-width:720px){
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .pm136Field.person{
+    grid-template-columns:4.5em minmax(0,1fr)!important;gap:1px 4px!important
+  }
+  #drawer #dBody .pm136Overview #infoSec .ov150Grid .ov150PersonActs :is(.telLink,.ov150MiniCopy){
+    padding:0 4px!important;margin:0!important
+  }
+}
+</style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 
@@ -10348,18 +10506,19 @@ function openDrawer(idx, focus){
       </div>
       ${timeline135(r)}
     </div>
-    <div class="sec">
-      <h4><span class="hT">影像</span><i class="hRule"></i><span class="secN">${imgList(r,'sign').length + imgList(r,'equip').length + imgList(r,'site').length} 张</span></h4>
+    <div id="galWrap" class="photoContent150"></div>
+    ${can130?`    <div class="sec photoAdd150" aria-label="添加项目资料">
+      <h4><span class="hT">添加资料</span><i class="hRule"></i></h4>
       <div class="dzRow">
         ${dropZone('sign','验收单', imgList(r,'sign').length)}
         ${dropZone('equip','设备清单', imgList(r,'equip').length)}
         ${dropZone('site','现场记录', imgList(r,'site').length)}
       </div>
       <div class="ghint">${IS_TOUCH
-        ? '轻触上方区域即可选图 · JPG/PNG/WEBP · 单张 ≤10MB'
+        ? '点选类别添加图片 · JPG/PNG/WEBP · 单张 ≤10MB'
         : '拖入图片即可；或点选类别后按 <b>Ctrl+V</b> 粘贴 · JPG/PNG/WEBP/GIF/BMP · 单张 ≤10MB'}</div>
     </div>
-    <div id="galWrap"></div>
+`:''}
     <div class="dangerRow">
       <button class="btn sm danger" id="delProj">删除此项目</button>
     </div>
@@ -10824,6 +10983,15 @@ function buildProjectShareText150(r, mode){
   if(has136(noteJoined)) lines.push('📝 备注：' + noteJoined.replace(/\n+/g, '；'));
   return lines.join('\n');
 }
+function ov150ActionIcon(kind){
+  const line = {
+    copy:'<rect x="7" y="7" width="7.5" height="7.5" rx="1.4"/><path d="M5 11H3.5A1.5 1.5 0 0 1 2 9.5v-6A1.5 1.5 0 0 1 3.5 2h6A1.5 1.5 0 0 1 11 3.5V5"/>',
+    edit:'<path d="m3 10.7-.7 3 3-.7 8-8a1.5 1.5 0 0 0-2.1-2.1L3 10.7Zm6.8-6.1 2 2"/>',
+    down:'<path d="m4 6 4 4 4-4"/>',
+    right:'<path d="m6 4 4 4-4 4"/>'
+  }[kind];
+  return '<svg class="ov150ActionIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+line+'</svg>';
+}
 function display150Field(label, value, empty, kind, copyVal, copyTitle){
   const ok = has136(value);
   if(!ok && !empty) return '';
@@ -10831,8 +10999,8 @@ function display150Field(label, value, empty, kind, copyVal, copyTitle){
   if(kind==='person' && (phone || String(value||'').length>9)) kind += ' longPerson';
   const dial = phone ? ' <a class="telLink" href="tel:'+phone+'">拨号</a>' : '';
   const cpTarget = copyVal !== undefined ? copyVal : (phone || (ok ? String(value) : ''));
-  const cpBtn = (ok && cpTarget && copyTitle) ? ' <button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(cpTarget)+'" data-ov-copy-lbl="'+esc(copyTitle)+'">复制</button>' : '';
-  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+dial+cpBtn+'</dd></div>';
+  const cpBtn = (ok && cpTarget && copyTitle) ? ' <button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(cpTarget)+'" data-ov-copy-lbl="'+esc(copyTitle)+'" aria-label="复制'+esc(copyTitle)+'">复制</button>' : '';
+  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+(dial || cpBtn ? ' <span class="ov150PersonActs">'+dial+cpBtn+'</span>' : '')+'</dd></div>';
 }
 function infoSectionHTML(r){
   const editing = infoEditKey === r.k;
@@ -10851,7 +11019,7 @@ function infoSectionHTML(r){
     body = inlineEditHTML(r);
   }else{
     const addrRow = has136(r.addr)
-      ? '<div class="ov150AddrRow"><span class="ov150AddrLbl">施工地址</span><span class="ov150AddrVal">' + esc(r.addr) + '</span><button type="button" class="ov150MiniCopy" data-ov-copy-val="' + esc(r.addr) + '" data-ov-copy-lbl="施工地址">复制地址</button></div>'
+      ? '<div class="ov150AddrRow"><span class="ov150AddrLbl">施工地址</span><span class="ov150AddrVal">' + esc(r.addr) + '</span><button type="button" class="ov150MiniCopy" data-ov-copy-val="' + esc(r.addr) + '" data-ov-copy-lbl="施工地址" aria-label="复制地址">' + ov150ActionIcon('copy') + '复制</button></div>'
       : '';
     const phone = ov150PhoneOf(r.sup);
     const coreGrid = '<dl class="ov150Grid">'
@@ -10873,7 +11041,7 @@ function infoSectionHTML(r){
     const partsStrip = partsInfo.pills.length
       ? '<div class="ov150PartsStrip"><span class="ov150PartsLbl">关键配件</span><div class="ov150PartsPills">'
         + partsInfo.pills.map(p=>'<span class="ov150PartPill"><em>'+esc(p.label)+'</em><b>'+esc(p.val)+'</b></span>').join('')
-        + '</div><button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(partsInfo.text)+'" data-ov-copy-lbl="配件数量">复制</button></div>'
+        + '</div><button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(partsInfo.text)+'" data-ov-copy-lbl="配件数量" aria-label="复制配件数量">'+ov150ActionIcon('copy')+'复制</button></div>'
       : '';
     const metaBlock = (metaFields ? '<dl class="pm136Info ov150Meta">' + metaFields + '</dl>' : '') + partsStrip;
     const noteStrip = has136(m.note)
@@ -10898,7 +11066,7 @@ function infoSectionHTML(r){
       + '<div class="ov151MediaMeta"><span class="ov151MediaLbl">影像资料</span>'
       + '<span class="ov151MediaSum">' + (totalImgs151 ? ('共 ' + totalImgs151 + ' 张' + (imgBreak151 ? '（' + esc(imgBreak151) + '）' : '')) : '暂无影像资料') + '</span></div>'
       + thumbs151
-      + '<button type="button" class="ov150MiniCopy ov151GoPhotos" data-ov-go-photos="1">' + (totalImgs151 ? '查看资料 →' : '前往资料 →') + '</button>'
+      + '<button type="button" class="ov150MiniCopy ov151GoPhotos" data-ov-go-photos="1">' + (totalImgs151 ? '查看资料' : '前往资料') + ov150ActionIcon('right') + '</button>'
       + '</div>';
     body = '<div class="ov150Body"><div class="ov150Core">' + addrRow + coreGrid + warnHtml + '</div>' + metaBlock + noteStrip + mediaStrip151 + '</div>';
   }
@@ -10906,8 +11074,8 @@ function infoSectionHTML(r){
   const merged = r.mergedCount > 1 ? '<div class="specNote">合并来源 · ' + esc((r.aliasNos || []).join(' / ')) + '</div>' : '';
   const copyUI = editing ? '' : (
     '<div class="ov150CopyWrap" id="ov150CopyWrap">'
-      + '<button type="button" id="ov150Copy" class="btn sm ov150CopyMain" title="点击直接复制派工/安装版文本">复制信息</button>'
-      + '<button type="button" id="ov150CopyToggle" class="btn sm ov150CopyDrop" aria-expanded="false" aria-haspopup="menu" title="选择转发模板">▾</button>'
+      + '<button type="button" id="ov150Copy" class="btn sm ov150CopyMain" title="点击直接复制派工/安装版文本">' + ov150ActionIcon('copy') + '复制信息</button>'
+      + '<button type="button" id="ov150CopyToggle" class="btn sm ov150CopyDrop" aria-expanded="false" aria-haspopup="menu" title="选择转发模板" aria-label="选择转发模板">' + ov150ActionIcon('down') + '</button>'
       + '<div class="ov150CopyMenu" id="ov150CopyMenu" hidden role="menu">'
         + '<button type="button" class="ov150CopyItem" data-ov-tpl="dispatch" role="menuitem"><strong>派工 / 安装版</strong><span>发安装师傅：地址、总包电话、时间、设备与备注</span></button>'
         + '<button type="button" class="ov150CopyItem" data-ov-tpl="shipping" role="menuitem"><strong>发货 / 物流版</strong><span>发仓库快递：收货地址、收货人、规格与批次要求</span></button>'
@@ -10915,7 +11083,7 @@ function infoSectionHTML(r){
       + '</div>'
     + '</div>'
   );
-  const action = editing ? '' : '<div class="ov150Acts">' + copyUI + '<button type="button" id="fxEdit" class="btn sm">编辑项目</button></div>';
+  const action = editing ? '' : '<div class="ov150Acts">' + copyUI + '<button type="button" id="fxEdit" class="btn sm">' + ov150ActionIcon('edit') + '编辑项目</button></div>';
   return '<div class="sec ov150Card" id="infoSec"><div class="secHead"><h4>项目与施工总览' + stageBadge + '</h4>' + action + '</div>' + body + merged + '</div>';
 }
 function flowInfoBodyHTML(r){
@@ -10983,9 +11151,13 @@ function bindInfoSection(r){
     if(window._ov150DocClose) document.removeEventListener('click', window._ov150DocClose);
     window._ov150DocClose = ev=>{ if(!ev.target.closest || !ev.target.closest('#ov150CopyWrap')) ovCloseMenu(); };
     document.addEventListener('click', window._ov150DocClose);
-    if(window._ov150EscClose) document.removeEventListener('keydown', window._ov150EscClose);
-    window._ov150EscClose = ev=>{ if(ev.key === 'Escape') ovCloseMenu(); };
-    document.addEventListener('keydown', window._ov150EscClose);
+    if(window._ov150EscClose) document.removeEventListener('keydown', window._ov150EscClose, true);
+    window._ov150EscClose = ev=>{
+      if(ev.key !== 'Escape' || !ovMenu.isConnected || !ovToggle.getClientRects().length || ovMenu.hidden) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      ovCloseMenu(); ovToggle.focus({preventScroll:true});
+    };
+    document.addEventListener('keydown', window._ov150EscClose, true);
   }
   document.querySelectorAll('#infoSec [data-ov-copy-val]').forEach(btn=>{
     btn.onclick = ev=>{
@@ -11232,7 +11404,11 @@ function equipmentGallery137(r,equip,wrap){
   wrap.prepend(box)
  }
  if(!box)return;
- if(saved)box.insertAdjacentHTML('beforeend',saved);
+ if(saved){
+  const heading=box.querySelector('h4');
+  if(heading)heading.insertAdjacentHTML('afterend',saved);
+  else box.insertAdjacentHTML('afterbegin',saved);
+ }
  if(can130&&equip.length)window.Equipment137?.mount(r,box,equip)
 }
 
@@ -11241,8 +11417,8 @@ function renderGallery(r){gallery103=[];
   const wrap = document.getElementById('galWrap');
   const total = sign.length + equip.length + site.length;
   wrap.innerHTML = total
-    ? (gallery(sign,'验收单',r.k) + gallery(equip,'设备清单',r.k) + gallery(site,'现场记录',r.k))
-    : `<div class="sec"><h4><span class="hT">影像</span><i class="hRule"></i></h4><div class="galEmpty">还没有影像 · 拖入上方任一区域即可添加</div></div>`;
+    ? (gallery(equip,'设备清单',r.k) + gallery(sign,'验收单',r.k) + gallery(site,'现场记录',r.k))
+    : `<div class="sec"><h4><span class="hT">影像</span><i class="hRule"></i></h4><div class="galEmpty">暂无项目图片</div></div>`;
 
   const hid = ((store.hideImgs||{})[r.k]||[]);
   if(hid.length){

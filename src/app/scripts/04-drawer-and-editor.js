@@ -70,7 +70,7 @@ function bindDrop(el, onFiles){
   let depth = 0;
   el.addEventListener('click', ()=>{
     setActiveDz(el);
-    if(IS_TOUCH||el.matches('#dBody [data-dz=equip]')) pickImages(files=>{ if(files.length) onFiles(files, el); });
+    if(IS_TOUCH||el.matches('#dBody .photoAdd150 [data-dz]')) pickImages(files=>{ if(files.length) onFiles(files, el); });
   });
   el.addEventListener('focus', ()=>setActiveDz(el));
   const on = ()=>el.classList.add('drag');
@@ -370,18 +370,18 @@ function openDrawer(idx, focus){
       </div>
       ${timeline135(r)}
     </div>
-    <div class="sec">
-      <h4><span class="hT">影像</span><i class="hRule"></i><span class="secN">${imgList(r,'sign').length + imgList(r,'equip').length + imgList(r,'site').length} 张</span></h4>
+    <div id="galWrap" class="photoContent150"></div>
+    <div class="sec photoAdd150" aria-label="添加项目资料">
+      <h4><span class="hT">添加资料</span><i class="hRule"></i></h4>
       <div class="dzRow">
         ${dropZone('sign','验收单', imgList(r,'sign').length)}
         ${dropZone('equip','设备清单', imgList(r,'equip').length)}
         ${dropZone('site','现场记录', imgList(r,'site').length)}
       </div>
       <div class="ghint">${IS_TOUCH
-        ? '轻触上方区域即可选图 · JPG/PNG/WEBP · 单张 ≤10MB'
+        ? '点选类别添加图片 · JPG/PNG/WEBP · 单张 ≤10MB'
         : '拖入图片即可；或点选类别后按 <b>Ctrl+V</b> 粘贴 · JPG/PNG/WEBP/GIF/BMP · 单张 ≤10MB'}</div>
     </div>
-    <div id="galWrap"></div>
     <div class="dangerRow">
       <button class="btn sm danger" id="delProj">删除此项目</button>
     </div>
@@ -852,6 +852,15 @@ function buildProjectShareText150(r, mode){
   if(has136(noteJoined)) lines.push('📝 备注：' + noteJoined.replace(/\n+/g, '；'));
   return lines.join('\n');
 }
+function ov150ActionIcon(kind){
+  const line = {
+    copy:'<rect x="7" y="7" width="7.5" height="7.5" rx="1.4"/><path d="M5 11H3.5A1.5 1.5 0 0 1 2 9.5v-6A1.5 1.5 0 0 1 3.5 2h6A1.5 1.5 0 0 1 11 3.5V5"/>',
+    edit:'<path d="m3 10.7-.7 3 3-.7 8-8a1.5 1.5 0 0 0-2.1-2.1L3 10.7Zm6.8-6.1 2 2"/>',
+    down:'<path d="m4 6 4 4 4-4"/>',
+    right:'<path d="m6 4 4 4-4 4"/>'
+  }[kind];
+  return '<svg class="ov150ActionIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+line+'</svg>';
+}
 function display150Field(label, value, empty, kind, copyVal, copyTitle){
   const ok = has136(value);
   if(!ok && !empty) return '';
@@ -859,8 +868,8 @@ function display150Field(label, value, empty, kind, copyVal, copyTitle){
   if(kind==='person' && (phone || String(value||'').length>9)) kind += ' longPerson';
   const dial = phone ? ' <a class="telLink" href="tel:'+phone+'">拨号</a>' : '';
   const cpTarget = copyVal !== undefined ? copyVal : (phone || (ok ? String(value) : ''));
-  const cpBtn = (ok && cpTarget && copyTitle) ? ' <button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(cpTarget)+'" data-ov-copy-lbl="'+esc(copyTitle)+'">复制</button>' : '';
-  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+dial+cpBtn+'</dd></div>';
+  const cpBtn = (ok && cpTarget && copyTitle) ? ' <button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(cpTarget)+'" data-ov-copy-lbl="'+esc(copyTitle)+'" aria-label="复制'+esc(copyTitle)+'">复制</button>' : '';
+  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+(dial || cpBtn ? ' <span class="ov150PersonActs">'+dial+cpBtn+'</span>' : '')+'</dd></div>';
 }
 function infoSectionHTML(r){
   const editing = infoEditKey === r.k;
@@ -879,7 +888,7 @@ function infoSectionHTML(r){
     body = inlineEditHTML(r);
   }else{
     const addrRow = has136(r.addr)
-      ? '<div class="ov150AddrRow"><span class="ov150AddrLbl">施工地址</span><span class="ov150AddrVal">' + esc(r.addr) + '</span><button type="button" class="ov150MiniCopy" data-ov-copy-val="' + esc(r.addr) + '" data-ov-copy-lbl="施工地址">复制地址</button></div>'
+      ? '<div class="ov150AddrRow"><span class="ov150AddrLbl">施工地址</span><span class="ov150AddrVal">' + esc(r.addr) + '</span><button type="button" class="ov150MiniCopy" data-ov-copy-val="' + esc(r.addr) + '" data-ov-copy-lbl="施工地址" aria-label="复制地址">' + ov150ActionIcon('copy') + '复制</button></div>'
       : '';
     const phone = ov150PhoneOf(r.sup);
     const coreGrid = '<dl class="ov150Grid">'
@@ -901,7 +910,7 @@ function infoSectionHTML(r){
     const partsStrip = partsInfo.pills.length
       ? '<div class="ov150PartsStrip"><span class="ov150PartsLbl">关键配件</span><div class="ov150PartsPills">'
         + partsInfo.pills.map(p=>'<span class="ov150PartPill"><em>'+esc(p.label)+'</em><b>'+esc(p.val)+'</b></span>').join('')
-        + '</div><button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(partsInfo.text)+'" data-ov-copy-lbl="配件数量">复制</button></div>'
+        + '</div><button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(partsInfo.text)+'" data-ov-copy-lbl="配件数量" aria-label="复制配件数量">'+ov150ActionIcon('copy')+'复制</button></div>'
       : '';
     const metaBlock = (metaFields ? '<dl class="pm136Info ov150Meta">' + metaFields + '</dl>' : '') + partsStrip;
     const noteStrip = has136(m.note)
@@ -926,7 +935,7 @@ function infoSectionHTML(r){
       + '<div class="ov151MediaMeta"><span class="ov151MediaLbl">影像资料</span>'
       + '<span class="ov151MediaSum">' + (totalImgs151 ? ('共 ' + totalImgs151 + ' 张' + (imgBreak151 ? '（' + esc(imgBreak151) + '）' : '')) : '暂无影像资料') + '</span></div>'
       + thumbs151
-      + '<button type="button" class="ov150MiniCopy ov151GoPhotos" data-ov-go-photos="1">' + (totalImgs151 ? '查看资料 →' : '前往资料 →') + '</button>'
+      + '<button type="button" class="ov150MiniCopy ov151GoPhotos" data-ov-go-photos="1">' + (totalImgs151 ? '查看资料' : '前往资料') + ov150ActionIcon('right') + '</button>'
       + '</div>';
     body = '<div class="ov150Body"><div class="ov150Core">' + addrRow + coreGrid + warnHtml + '</div>' + metaBlock + noteStrip + mediaStrip151 + '</div>';
   }
@@ -934,8 +943,8 @@ function infoSectionHTML(r){
   const merged = r.mergedCount > 1 ? '<div class="specNote">合并来源 · ' + esc((r.aliasNos || []).join(' / ')) + '</div>' : '';
   const copyUI = editing ? '' : (
     '<div class="ov150CopyWrap" id="ov150CopyWrap">'
-      + '<button type="button" id="ov150Copy" class="btn sm ov150CopyMain" title="点击直接复制派工/安装版文本">复制信息</button>'
-      + '<button type="button" id="ov150CopyToggle" class="btn sm ov150CopyDrop" aria-expanded="false" aria-haspopup="menu" title="选择转发模板">▾</button>'
+      + '<button type="button" id="ov150Copy" class="btn sm ov150CopyMain" title="点击直接复制派工/安装版文本">' + ov150ActionIcon('copy') + '复制信息</button>'
+      + '<button type="button" id="ov150CopyToggle" class="btn sm ov150CopyDrop" aria-expanded="false" aria-haspopup="menu" title="选择转发模板" aria-label="选择转发模板">' + ov150ActionIcon('down') + '</button>'
       + '<div class="ov150CopyMenu" id="ov150CopyMenu" hidden role="menu">'
         + '<button type="button" class="ov150CopyItem" data-ov-tpl="dispatch" role="menuitem"><strong>派工 / 安装版</strong><span>发安装师傅：地址、总包电话、时间、设备与备注</span></button>'
         + '<button type="button" class="ov150CopyItem" data-ov-tpl="shipping" role="menuitem"><strong>发货 / 物流版</strong><span>发仓库快递：收货地址、收货人、规格与批次要求</span></button>'
@@ -943,7 +952,7 @@ function infoSectionHTML(r){
       + '</div>'
     + '</div>'
   );
-  const action = editing ? '' : '<div class="ov150Acts">' + copyUI + '<button type="button" id="fxEdit" class="btn sm">编辑项目</button></div>';
+  const action = editing ? '' : '<div class="ov150Acts">' + copyUI + '<button type="button" id="fxEdit" class="btn sm">' + ov150ActionIcon('edit') + '编辑项目</button></div>';
   return '<div class="sec ov150Card" id="infoSec"><div class="secHead"><h4>项目与施工总览' + stageBadge + '</h4>' + action + '</div>' + body + merged + '</div>';
 }
 function flowInfoBodyHTML(r){
@@ -1011,9 +1020,13 @@ function bindInfoSection(r){
     if(window._ov150DocClose) document.removeEventListener('click', window._ov150DocClose);
     window._ov150DocClose = ev=>{ if(!ev.target.closest || !ev.target.closest('#ov150CopyWrap')) ovCloseMenu(); };
     document.addEventListener('click', window._ov150DocClose);
-    if(window._ov150EscClose) document.removeEventListener('keydown', window._ov150EscClose);
-    window._ov150EscClose = ev=>{ if(ev.key === 'Escape') ovCloseMenu(); };
-    document.addEventListener('keydown', window._ov150EscClose);
+    if(window._ov150EscClose) document.removeEventListener('keydown', window._ov150EscClose, true);
+    window._ov150EscClose = ev=>{
+      if(ev.key !== 'Escape' || !ovMenu.isConnected || !ovToggle.getClientRects().length || ovMenu.hidden) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      ovCloseMenu(); ovToggle.focus({preventScroll:true});
+    };
+    document.addEventListener('keydown', window._ov150EscClose, true);
   }
   document.querySelectorAll('#infoSec [data-ov-copy-val]').forEach(btn=>{
     btn.onclick = ev=>{
@@ -1343,7 +1356,12 @@ function equipmentGallery137(r,equip,wrap){
   wrap.prepend(box)
  }
  if(!box)return;
- if(saved||manage)box.insertAdjacentHTML('beforeend',saved+manage);
+ if(saved){
+  const heading=box.querySelector('h4');
+  if(heading)heading.insertAdjacentHTML('afterend',saved);
+  else box.insertAdjacentHTML('afterbegin',saved);
+ }
+ if(manage)box.insertAdjacentHTML('beforeend',manage);
  box.querySelectorAll('[data-oldocr149]').forEach(b=>b.onclick=()=>legacyOcrAction149(r,b.dataset.oldocr149,b.dataset.oldid149,b.dataset.oldkeep149));
  if(can130&&equip.length)window.Equipment137?.mount(r,box,equip)
 }
@@ -1353,8 +1371,8 @@ function renderGallery(r){gallery103=[];
   const wrap = document.getElementById('galWrap');
   const total = sign.length + equip.length + site.length;
   wrap.innerHTML = total
-    ? (gallery(sign,'验收单',r.k) + gallery(equip,'设备清单',r.k) + gallery(site,'现场记录',r.k))
-    : `<div class="sec"><h4><span class="hT">影像</span><i class="hRule"></i></h4><div class="galEmpty">还没有影像 · 拖入上方任一区域即可添加</div></div>`;
+    ? (gallery(equip,'设备清单',r.k) + gallery(sign,'验收单',r.k) + gallery(site,'现场记录',r.k))
+    : `<div class="sec"><h4><span class="hT">影像</span><i class="hRule"></i></h4><div class="galEmpty">暂无项目图片</div></div>`;
 
   const hid = ((store.hideImgs||{})[r.k]||[]);
   if(hid.length){
@@ -1381,13 +1399,15 @@ function renderGallery(r){gallery103=[];
   });
 
   document.querySelectorAll('#dBody [data-dz]').forEach(z=>{
-    if(z.dataset.dz==='equip'){
-      z.setAttribute('role','button');z.setAttribute('aria-label','设备清单，添加图片并识别');
+    const kind=z.dataset.dz;
+    z.setAttribute('role','button');
+    z.setAttribute('aria-label',kind==='equip'?'添加设备清单图片并识别':'添加'+(KIND_NAME[kind]||'项目资料')+'图片');
+    z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();z.click()}};
+    if(kind==='equip'){
       z.querySelector('.dzi').textContent='＋';
       z.querySelector('.dzt').insertAdjacentHTML('beforeend','<small class="pick137">选图识别</small>');
-      z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();z.click()}};
     }
-    bindDrop(z, (files)=>uploadToProject(r, z.dataset.dz, files, z));
+    bindDrop(z, (files)=>uploadToProject(r,kind,files,z));
   });
 }
 
