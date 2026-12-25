@@ -4898,77 +4898,92 @@ body.focus109 #listWrap #rows .row .c-acts button:hover{
 .ov150PartPill b{font-weight:600;color:#0F172A}
 @media (max-width:760px){.p150Grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* === v150+: 项目列表独立圆角卡片行与行间距（v149 中间融合平衡密度） === */
-#listWrap .thead{
+/* === v149: 项目列表一体紧贴表格卡片（恢复之前贴在一起的经典样式，保留平衡行高与无缝展开） === */
+#listWrap .thead,
+body.focus109 .main #listWrap .thead{
   background:#F8FAFC!important;
   border:1px solid #E2E8F0!important;
-  border-radius:9px!important;
-  margin-bottom:5px!important;
+  border-bottom:0!important;
+  border-radius:9px 9px 0 0!important;
+  margin:0!important;
   box-shadow:none!important
 }
-#listWrap #rows{
+#listWrap #rows,
+body.focus109 .main #listWrap #rows{
   display:flex!important;
   flex-direction:column!important;
-  gap:4px!important;
-  background:transparent!important;
-  border:none!important
+  gap:0!important;
+  background:#FFFFFF!important;
+  border:1px solid #E2E8F0!important;
+  border-radius:0 0 9px 9px!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.035)!important;
+  padding:0!important;
+  overflow:hidden!important
 }
-#listWrap #rows .row{
+#listWrap #rows .row,
+body.focus109 .main #listWrap #rows .row{
   position:relative;
   height:auto!important;
   min-height:0!important;
   align-items:start!important;
   background:#FFFFFF!important;
-  border:1px solid #E2E8F0!important;
-  border-radius:9px!important;
+  border:0!important;
+  border-bottom:1px solid #EEF2F7!important;
+  border-radius:0!important;
+  margin:0!important;
   padding:7px 13px!important;
-  box-shadow:0 1px 2px rgba(15,23,42,.03)!important;
+  box-shadow:none!important;
   overflow:hidden;
-  transition:border-color .15s ease,box-shadow .16s ease,background-color .15s ease!important
+  transition:background-color .14s ease!important
+}
+#listWrap #rows .row:last-child,
+body.focus109 .main #listWrap #rows .row:last-child{
+  border-bottom:0!important
 }
 #listWrap #rows .row::after{display:none!important}
 #listWrap #rows .row .cbar,
 #listWrap #rows .row:has(.cbar):hover .cbar{
   position:absolute!important;
   left:0!important;
-  top:6px!important;
-  bottom:6px!important;
+  top:0!important;
+  bottom:0!important;
   width:3px!important;
-  border-radius:0 3px 3px 0!important;
+  border-radius:0!important;
   opacity:.92!important
 }
-#listWrap #rows .row:hover{
-  background:#FFFFFF!important;
-  border-color:#CBD5E1!important;
-  box-shadow:0 2px 9px rgba(15,23,42,.05)!important
+#listWrap #rows .row:hover,
+body.focus109 .main #listWrap #rows .row:hover{
+  background:#F4F7FB!important;
+  border-color:transparent!important;
+  border-bottom-color:#E2E8F0!important;
+  box-shadow:none!important
 }
 #listWrap #rows .row.pinned,
-#listWrap #rows .row.pinned:hover{
-  background:#FFFFFF!important;
-  box-shadow:0 1px 2px rgba(15,23,42,.03)!important
+body.focus109 .main #listWrap #rows .row.pinned{
+  background:#F8FAFC!important;
+  box-shadow:none!important
 }
-#listWrap #rows .row.pinned:hover{
-  border-color:#CBD5E1!important;
-  box-shadow:0 2px 9px rgba(15,23,42,.05)!important
+#listWrap #rows .row.pinned:hover,
+body.focus109 .main #listWrap #rows .row.pinned:hover{
+  background:#EEF4FC!important;
+  box-shadow:none!important
 }
 #listWrap #rows .row.warn,
 #listWrap #rows .row.warn:hover,
 #listWrap #rows .row.warn:has(.cbar),
-#listWrap #rows .row.warn:has(.cbar):hover{
-  box-shadow:0 1px 2px rgba(15,23,42,.03)!important
-}
-#listWrap #rows .row.warn:hover,
-#listWrap #rows .row.warn:has(.cbar):hover{
-  box-shadow:0 2px 9px rgba(15,23,42,.05)!important
+#listWrap #rows .row.warn:has(.cbar):hover,
+body.focus109 .main #listWrap #rows .row.warn,
+body.focus109 .main #listWrap #rows .row.warn:hover{
+  box-shadow:none!important
 }
 #listWrap #rows .row.warn:not(:has(.cbar))::before{
   content:"";
   position:absolute;
   left:0;
-  top:6px;
-  bottom:6px;
+  top:0;
+  bottom:0;
   width:3px;
-  border-radius:0 3px 3px 0;
+  border-radius:0;
   background:#DC2626
 }
 #listWrap #rows .row .t{line-height:1.36!important}
@@ -4989,24 +5004,28 @@ body.focus109 #listWrap #rows .row .c-acts button:hover{
   line-height:1.42!important
 }
 #listWrap #rows .row.rc43Selected,
-#listWrap #rows .row:has(+ #rc43Panel){
-  border-bottom-left-radius:0!important;
-  border-bottom-right-radius:0!important;
-  border-color:#CBD5E1!important;
-  border-bottom-color:#E2E8F0!important;
-  background:#F8FAFC!important;
-  margin-bottom:-4px!important;
-  box-shadow:none!important;
+#listWrap #rows .row:has(+ #rc43Panel),
+body.focus109 .main #listWrap #rows .row.rc43Selected,
+body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
+  border:0!important;
+  border-bottom:1px solid #CBD5E1!important;
+  border-radius:0!important;
+  background:#EAF1FA!important;
+  margin:0!important;
+  box-shadow:inset 0 1px 0 #CBD5E1!important;
   z-index:2
 }
 #listWrap #rows #rc43Panel{
   margin:0!important;
-  border:1px solid #CBD5E1!important;
-  border-top:none!important;
-  border-radius:0 0 9px 9px!important;
-  background:#FFFFFF!important;
-  box-shadow:0 6px 18px rgba(15,23,42,.06)!important;
+  border:0!important;
+  border-bottom:1px solid #E2E8F0!important;
+  border-radius:0!important;
+  background:#F8FAFC!important;
+  box-shadow:inset 3px 0 0 #94B3D8!important;
   overflow:hidden
+}
+#listWrap #rows #rc43Panel:last-child{
+  border-bottom:0!important
 }
 #listWrap #rows #rc43Panel #drawer.rc44Embedded{
   border:none!important;
@@ -5015,14 +5034,21 @@ body.focus109 #listWrap #rows .row .c-acts button:hover{
   margin:0!important
 }
 @media (max-width:760px){
-  #listWrap #rows{gap:4px!important}
+  #listWrap #rows,
+  body.focus109 .main #listWrap #rows{gap:0!important;border-radius:9px!important}
   #listWrap #rows .row,
-  body.focus109 #listWrap #rows .row{border-radius:9px!important;padding:7px 10px!important;margin-bottom:0!important}
+  body.focus109 #listWrap #rows .row,
+  body.focus109 .main #listWrap #rows .row{border:0!important;border-bottom:1px solid #EEF2F7!important;border-radius:0!important;padding:8px 11px!important;margin:0!important;box-shadow:none!important}
+  #listWrap #rows .row:last-child,
+  body.focus109 #listWrap #rows .row:last-child,
+  body.focus109 .main #listWrap #rows .row:last-child{border-bottom:0!important}
   #listWrap #rows .row.rc43Selected,
   #listWrap #rows .row:has(+ #rc43Panel),
   body.focus109 #listWrap #rows .row.rc43Selected,
-  body.focus109 #listWrap #rows .row:has(+ #rc43Panel){margin-bottom:-4px!important}
-  #listWrap #rows #rc43Panel{border-radius:0 0 9px 9px!important}
+  body.focus109 #listWrap #rows .row:has(+ #rc43Panel),
+  body.focus109 .main #listWrap #rows .row.rc43Selected,
+  body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){margin:0!important;border-radius:0!important}
+  #listWrap #rows #rc43Panel{border-radius:0!important}
 }
 
 /* v151: 概览卡底部影像资料快捷条 + 移动端专项排版与触控优化 */
@@ -5218,21 +5244,37 @@ body.focus109 #listWrap #rows .row .c-acts button:hover{
     box-shadow:none!important;color:#E2E8F0!important
   }
 
-  #listWrap .thead{
-    background:#16202E!important;border-color:#314155!important;color:#94A3B8!important
+  #listWrap .thead,
+  body.focus109 .main #listWrap .thead{
+    background:#16202E!important;border-color:#314155!important;border-bottom:0!important;color:#94A3B8!important
+  }
+  #listWrap #rows,
+  body.focus109 .main #listWrap #rows{
+    background:#1C2735!important;border-color:#314155!important;
+    box-shadow:0 2px 6px rgba(0,0,0,.28)!important
   }
   #listWrap #rows .row,
   #listWrap #rows .row.pinned,
   #listWrap #rows .row.warn,
-  #listWrap #rows .row.warn:has(.cbar){
-    background:#1C2735!important;border-color:#314155!important;
-    box-shadow:0 2px 6px rgba(0,0,0,.28)!important;color:#F1F5F9!important
+  #listWrap #rows .row.warn:has(.cbar),
+  body.focus109 .main #listWrap #rows .row,
+  body.focus109 .main #listWrap #rows .row.pinned,
+  body.focus109 .main #listWrap #rows .row.warn{
+    background:#1C2735!important;border-bottom-color:#293648!important;
+    box-shadow:none!important;color:#F1F5F9!important
+  }
+  #listWrap #rows .row.pinned,
+  body.focus109 .main #listWrap #rows .row.pinned{
+    background:#1A2533!important
   }
   #listWrap #rows .row:hover,
   #listWrap #rows .row.pinned:hover,
-  #listWrap #rows .row.warn:hover{
-    background:#223042!important;border-color:#475569!important;
-    box-shadow:0 4px 12px rgba(0,0,0,.35)!important
+  #listWrap #rows .row.warn:hover,
+  body.focus109 .main #listWrap #rows .row:hover,
+  body.focus109 .main #listWrap #rows .row.pinned:hover,
+  body.focus109 .main #listWrap #rows .row.warn:hover{
+    background:#223042!important;border-bottom-color:#334155!important;
+    box-shadow:none!important
   }
   #listWrap #rows .row .t,
   #listWrap #rows .row .p,
@@ -5252,12 +5294,18 @@ body.focus109 #listWrap #rows .row .c-acts button:hover{
   }
 
   #listWrap #rows .row.rc43Selected,
-  #listWrap #rows .row:has(+ #rc43Panel){
-    background:#16202E!important;border-color:#475569!important;border-bottom-color:#334155!important
+  #listWrap #rows .row:has(+ #rc43Panel),
+  body.focus109 .main #listWrap #rows .row.rc43Selected,
+  body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
+    background:#16202E!important;border-bottom-color:#334155!important;
+    box-shadow:inset 0 1px 0 #334155!important
   }
   #listWrap #rows #rc43Panel,
   #listWrap #rows #rc43Panel #drawer.rc44Embedded{
-    background:#16202E!important;border-color:#475569!important;color:#E2E8F0!important
+    background:#16202E!important;border-bottom-color:#314155!important;color:#E2E8F0!important
+  }
+  #listWrap #rows #rc43Panel{
+    box-shadow:inset 3px 0 0 #475569!important
   }
   #rc43Panel .rc43Tabs{background:#1C2735!important;border-bottom-color:#334155!important}
   #rc43Panel .rc43Tab{color:#CBD5E1!important}
@@ -13423,11 +13471,11 @@ async function initAll(){
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
     {
-      ver: 'v149', date: '2026-12-25', title: '设备配置空态收紧 · 移动端现场施工精调 · 列表平衡间距',
+      ver: 'v149', date: '2026-12-25', title: '设备配置空态收紧 · 移动端现场施工精调 · 一体紧贴列表',
       items: [
         '「设备配置 · 技术资料」尚未录入配置时自动折叠为一行紧凑提示条（点击「＋ 新增设备配置」即时展开表单），让下方「交付与维修」顺势上提，整张项目卡在一屏内更利落（编辑端与访客端同步）。',
         '移动端现场施工专项精调：查地址、一键拨号、复制电话、拍现场图/验收单、粘贴返修/出货单据全面放大触控热区（≥40–44px），表单输入统一 16px 防 iOS 聚焦放大，390px/320px 窄屏零换行错位与零横向溢出。',
-        '项目列表卡片间距取平衡密度：桌面与手机行间缝隙统一收至 4px（修复手机端旧 10px 宽缝），内边距微调至桌面 7×13px / 手机 7×10px、进展行高 1.42，兼顾单屏展示量与阅读透气感（编辑端与访客端同步）。'
+        '项目列表恢复经典「一体紧贴」表格排版：表头与列表无缝拼成整张圆角白卡，行与行 0px 紧贴并以 1px 细线分隔，保留自适应不截断与平衡行高（7×13px / 行高 1.42），展开详情无缝内嵌（编辑端、访客端与深色模式同步）。'
       ]
     },
     {
