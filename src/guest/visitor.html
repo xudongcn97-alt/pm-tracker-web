@@ -6390,6 +6390,18 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
 .vl146Card .vl146Group {margin:9px 0 0}
 .vl146Card .vl146Group + .vl146Group {padding-top:8px;border-top:1px solid var(--line,#d7e1ec)}
 .vl146Card .vl146GroupTitle {font-size:12px;margin:0 0 5px;font-weight:700;color:inherit}
+
+/* Give touch keyboards a readable editor font without changing page zoom. */
+@media screen and (max-width:760px), screen and (any-pointer:coarse) {
+  body #drawer #dBody :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset]),textarea,select,[contenteditable="true"]),
+  body #newModal :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=button],[type=submit],[type=reset]),textarea,select,[contenteditable="true"]),
+  body #ledger :is(.lgForm,.lgEditSlip150,.rp149Panel) :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select) {
+    font-size:16px!important;
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+  }
+}
 </style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
@@ -10587,6 +10599,10 @@ function reportErrs(errs){
 
 /* 拖拽绑定：进入/离开高亮，落下回调 */
 const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+/* A touch editor opens without stealing focus or summoning the keyboard. */
+function pm149DesktopEditFocus(){
+  return !IS_TOUCH && !matchMedia('(max-width:760px)').matches;
+}
 /* 微信内置浏览器 / 手机端判定：决定登录方式的主次（微信扫码只在电脑可用） */
 const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
 const IS_MOBILE = IS_TOUCH || /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent || '')
@@ -11602,7 +11618,12 @@ function bindInfoSection(r){
     if(rc412Draft||flowEditKey){toast('请先保存或取消当前编辑');return;}
     infoEditKey = k; infoDirty = false;
     openDrawer(r.idx);
-    setTimeout(()=>{ const el = document.getElementById('ie_proj'); if(el){ el.focus(); if(el.select) el.select(); } }, 80);
+    if(pm149DesktopEditFocus())setTimeout(()=>{
+      const el=document.getElementById('ie_proj');
+      if(infoEditKey===k&&el&&pm149DesktopEditFocus()&&!document.activeElement?.matches('input,textarea,select,[contenteditable]')){
+        el.focus({preventScroll:true});el.select();
+      }
+    },80);
   };
   const sv0 = document.getElementById('ieSave');
   if(sv0) sv0.onclick = ()=> saveInlineEdit(k);
@@ -11940,7 +11961,7 @@ function bindFlowInfo(r){
     if(rc412Draft||infoEditKey){toast('请先保存或取消当前编辑');return;}
     flowEditKey = r.k;
     reopenDrawerKeepScroll(r.k);
-    requestAnimationFrame(()=>{if(flowEditKey===r.k)document.getElementById('mOwner')?.focus({preventScroll:true});});
+    if(pm149DesktopEditFocus())requestAnimationFrame(()=>{if(flowEditKey===r.k&&pm149DesktopEditFocus())document.getElementById('mOwner')?.focus({preventScroll:true});});
   };
   const cc = document.getElementById('mCancel');
   if(cc) cc.onclick = ()=>{ flowEditKey = null; reopenDrawerKeepScroll(r.k); };
@@ -12979,8 +13000,7 @@ function openEditModal(k){return false;window.start112(false);
   const st = $('fStage');
   if(st) st.innerHTML = STAGES.map(x=>`<option value="${esc(x)}"${x===r.stage?' selected':''}>${esc(x)}</option>`).join('');
   syncBizStage();
-  $('fProj').focus();
-  $('fProj').select();
+  if(pm149DesktopEditFocus()){$('fProj').focus({preventScroll:true});$('fProj').select();}
 }
 
 async function saveEdit(){return false;
@@ -14625,7 +14645,7 @@ async function initAll(){
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
-    {"ver": "v149","date": "2026-12-26","title": "项目界面、设备识别与编辑体验","groups": [{"label": "已上线测试","items": ["项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]},{"label": "待上线","items": ["手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。"]}]},
+    {"ver": "v149","date": "2026-12-26","title": "项目界面、设备识别与编辑体验","groups": [{"label": "已上线测试","items": ["手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
     {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
       items: [
