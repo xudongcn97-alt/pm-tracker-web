@@ -5628,6 +5628,93 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
 }
 
 </style>
+<style id="ocr-v149-dark">/* Keep legacy cleanup controls compact and tappable in both themes. */
+#equipGallery137 .legacyOcr149{margin:10px 0 4px}
+#equipGallery137 .legacyOcr149 summary{cursor:pointer;font-weight:650;min-height:44px;line-height:1.5;padding:10px 8px}
+#equipGallery137 .legacyOcr149 .rc412Card{margin:6px 0;padding:10px;display:grid;gap:5px;overflow-wrap:anywhere}
+#equipGallery137 .legacyOcr149 .rc412Card small{line-height:1.45}
+#equipGallery137 .legacyOcr149 [data-oldocr149]{min-height:44px;white-space:normal;margin:3px 4px 0 0}
+/* v149 OCR follow-up: keep document pixels untouched and theme only their surrounding UI. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ocr-d-bg:#192431; --ocr-d-head:#223247; --ocr-d-input:#101b29;
+    --ocr-d-border:#40546c; --ocr-d-text:#e5eefb; --ocr-d-muted:#b1c4dc;
+    --ocr-d-link:#b0d2ff; --ocr-d-green:#8de1be; --ocr-d-error:#ffb8b0;
+  }
+
+  #drawer #dBody .dzRow .dz, #newModal .dzRow .dz {
+    background:var(--ocr-d-bg)!important; border-color:var(--ocr-d-border)!important;
+    color:var(--ocr-d-text)!important;
+  }
+  #drawer #dBody .dzRow .dz:is(.active,.drag,:hover),
+  #newModal .dzRow .dz:is(.active,.drag,:hover) {
+    background:var(--ocr-d-head)!important; border-color:#6a90bc!important;
+  }
+  :is(#dBody,#newModal) .dzRow .dz :is(.dzi,.dzt,.dzc), #dBody :is(.hT,.secN,.ghint) {
+    color:var(--ocr-d-muted);
+  }
+  :is(#dBody,#newModal) .dzRow .dz :is(.dzt,.dzc) {color:var(--ocr-d-text)!important;}
+  :is(#dBody,#newModal) .dzRow .dz .dzc {background:var(--ocr-d-input)!important;}
+  #drawer #dBody .pick137 {color:var(--ocr-d-link)!important;}
+  #drawer.rc44Embedded #dBody .ghint {color:var(--ocr-d-muted)!important;}
+  #drawer #dBody :is(.hRule,.dangerRow) {border-color:var(--ocr-d-border)!important;}
+  #drawer #dBody .hRule {background:var(--ocr-d-border)!important;}
+  #drawer.rc44Embedded[data-rc44-tab="photos"] #dBody .sec {border-color:var(--ocr-d-border)!important;}
+  #drawer #dBody .galEmpty, #equipGallery137 .legacyOcr149 .rc412Card {
+    background:var(--ocr-d-bg)!important; color:var(--ocr-d-muted)!important; border-color:var(--ocr-d-border)!important;
+  }
+  #equipGallery137 .legacyOcr149 :is(summary,.rc412Card b) {color:var(--ocr-d-text)!important;}
+  #equipGallery137 .legacyOcr149 [data-oldocr149] {
+    background:var(--ocr-d-head)!important; color:var(--ocr-d-link)!important; border-color:var(--ocr-d-border)!important;
+  }
+  #drawer #dBody #delProj,
+  #equipGallery137 .gi .del {
+    background:#512b32!important; color:var(--ocr-d-error)!important; border-color:#8c515b!important;
+  }
+  #equipGallery137 :is(.gi,.saved137) {
+    background:var(--ocr-d-bg)!important; color:var(--ocr-d-text)!important;
+    border-color:var(--ocr-d-border)!important;
+  }
+  #equipGallery137 .gi img {background:var(--ocr-d-input)!important; border-color:var(--ocr-d-border)!important;}
+  #equipGallery137 .gi figcaption {color:var(--ocr-d-muted)!important;}
+  #equipGallery137 .saved137 > div {
+    background:var(--ocr-d-head)!important; color:var(--ocr-d-text)!important;
+    border-color:var(--ocr-d-border)!important;
+  }
+  #equipGallery137 .saved137 .config137 {
+    background:var(--ocr-d-bg)!important; color:var(--ocr-d-text)!important;
+    border-color:var(--ocr-d-border)!important;
+  }
+  #equipGallery137 .saved137 b, :is(#count135,#count137) {color:var(--ocr-d-green)!important;}
+  #equipGallery137 :is([data-scan137],[data-all137]), .sheet135 button {
+    color:var(--ocr-d-link)!important; background:var(--ocr-d-head)!important;
+    border-color:var(--ocr-d-border)!important;
+  }
+  #equipGallery137 [data-scan137][aria-pressed=true],
+  #equipGallery137 [data-save137]:enabled {
+    color:#f4f8ff!important; background:#325a87!important; border-color:#6a90bc!important;
+  }
+  #screen137 [data-save137]:disabled {color:var(--ocr-d-muted)!important; background:var(--ocr-d-input)!important;}
+  #screen137 header {color:var(--ocr-d-text)!important;}
+  .sheet135, .sheet135 :is(.imageGroup149,.p150Box) {
+    background:var(--ocr-d-bg)!important; border-color:var(--ocr-d-border)!important; color:var(--ocr-d-text)!important;
+  }
+  .sheet135 .item135 {border-color:var(--ocr-d-border)!important;}
+  .sheet135 .item135.miss135 {border-color:#c6884f!important;}
+  .sheet135 :is(.item135 input,.item135 select,.p150Fld) {
+    color-scheme:dark; background:var(--ocr-d-input)!important; color:var(--ocr-d-text)!important;
+    border-color:var(--ocr-d-border)!important;
+  }
+  .sheet135 .p150Fld input {background:transparent!important; color:var(--ocr-d-text)!important;}
+  .sheet135 :is(.item135 label,.source136,.p150Head span,.p150Fld span,.p150Fld small,#upload135 span,#ocrStatus135,#ocrStatus137,#origin135,#origin137) {
+    color:var(--ocr-d-muted)!important;
+  }
+  .sheet135 .p150Head strong {color:var(--ocr-d-text)!important;}
+  .sheet135 .miss135 .source136, .sheet135 .item135 button {color:var(--ocr-d-error)!important;}
+  body #listWrap #rows .row :is(.c-pn .t,.ct),
+  body.focus109 #listWrap #rows .row .c-pn .t {color:var(--ocr-d-text)!important;}
+}
+</style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 

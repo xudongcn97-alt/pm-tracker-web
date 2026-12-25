@@ -1250,17 +1250,101 @@ function screenList137(r){
  ).join('');
  return grouped+'<section class="saved137"><div><strong>'+(hasParts?'屏幕与配件清单':'屏幕清单')+'</strong><b>'+esc(headerStat)+'</b></div>'+screenHtml+partsHtml+'</section>'
 }
+// Repair a legacy OCR list by appending a single archive/restore revision.
+// Suggestions never merge rows, sum quantities, rewrite references, or run automatically.
+function legacyOcrNoteParts149(v){
+ const d=v?.data||{};if(d.name==='配件清单'||d.model==='接收卡/电源/模组')return '';
+ const m=/^整屏尺寸，数量按屏计[；;](.+)$/.exec(d.note||'');if(!m)return '';
+ const a=m[1].split(/\s*[·；;]\s*/);
+ return a.length&&a.every(x=>/^(接收卡|电源|模组|备用模组)\s*\d{1,6}\s*(张|个|块|台|片)$/.test(x.trim()))?m[1]:''
+}
+function legacyOcrRows149(r){
+ const groups=rc412Groups(r),rows=[];
+ for(const g of groups){
+  if(g.heads.length!==1||g.versions.some(v=>v.imageGroup149)||!g.versions.some(v=>v.screen137===true||v.data?.note==='整屏尺寸，数量按屏计'))continue;
+  const v=g.heads[0];if(v.projectKey!==r.k)continue;
+  const origins=[...new Set(g.versions.map(x=>x.origin137).filter(Boolean))];
+  const prev=v.parents.length===1?g.versions.find(p=>p.id===v.parents[0]):null;
+  const noteParts=legacyOcrNoteParts149(v);
+  const prevNote=v.data.note==='整屏尺寸，数量按屏计'&&prev&&!prev.archived&&RC412_FIELDS.filter(k=>k!=='note').every(k=>prev.data[k]===v.data[k])&&legacyOcrNoteParts149(prev)?prev.data.note:'';
+  rows.push({v,noteParts,prevNote,configId:v.configId,birth:Math.min(...g.versions.map(x=>x.ts)),origins,ids:g.versions.map(x=>x.id),linked:false,keep:null});
+ }
+ if(!rows.length)return rows;
+ // Scan both the original and edited ledger, including hidden/deleted and ambiguous rows.
+ // IDs are exact stable keys. Never infer that a name match means a business reference.
+ let refs;try{
+  refs=new Set();
+  const collect=x=>{for(const id of (typeof x==='string'?x:JSON.stringify(x||'')).match(/(?:cfgv|cfg)_[0-9a-f]{32}(?![0-9a-f])/g)||[])refs.add(id)};
+  const bucket=lgBucket('devices',false);
+  for(const item of [...lgBaseArr('devices'),...(bucket?.add||[]),...Object.values(bucket?.patch||{})])collect(item?.rc412Items);
+  for(const logs of Object.values(store.logs||{}))for(const item of logs||[]){collect(item?.chain130?.configId);collect(item?.chain130?.versionId)}
+ }catch{refs=null} // Fail closed if a reference source cannot be checked.
+ const buckets=new Map();
+ rows.sort((a,b)=>a.birth-b.birth||a.configId.localeCompare(b.configId));
+ for(const row of rows){
+  row.linked=!refs||refs.has(row.configId)||row.ids.some(id=>refs.has(id));
+  if(row.v.archived||row.origins.length>1)continue;
+  const signature=JSON.stringify([row.origins[0]||null,...RC412_FIELDS.map(k=>row.v.data[k]??'')]);
+  const peers=buckets.get(signature)||[];peers.push(row);buckets.set(signature,peers)
+ }
+ for(const peers of buckets.values()){
+  // A matching row already used by the business is not eligible for either side of this shortcut.
+  const eligible=peers.filter(p=>!p.linked);for(const p of eligible.slice(1))p.keep=eligible[0];
+ }
+ return rows
+}
+function legacyOcrTag149(x){return new Date(x.birth).toLocaleString()+' · 编号 '+x.configId.slice(-8)}
+function legacyOcrManage149(rows){
+ if(!rows.length)return '';
+ const button=(a,id,label,keep='')=>'<button type="button" class="btn sm ghost" data-oldocr149="'+a+'" data-oldid149="'+esc(id)+'" data-oldkeep149="'+esc(keep)+'">'+esc(label)+'</button>';
+ return '<details class="legacyOcr149"><summary>管理旧识别记录 · '+rows.filter(x=>!x.v.archived).length+' 条在用</summary><p class="ghint">仅处理选中的一条。归档保留历史，可在这里恢复；来源未记录时，请先核对原图。</p>'+rows.map(x=>{
+  const v=x.v,dt=v.data,src=x.origins.length===1?'来源标识 '+x.origins[0]:x.origins.length?'来源不一致，需人工核对':'来源未记录';
+  let op=v.archived?button('restore',v.id,'恢复这条记录'):x.linked?'已有业务引用或引用未能核实，不可在这里归档。':
+   x.keep?'疑似重复，保留 '+esc(legacyOcrTag149(x.keep))+'。 '+button('duplicate',v.id,'核对并归档重复项',x.keep.v.id):button('archive',v.id,'核对并归档误识别');
+  if(!v.archived&&!x.linked&&x.noteParts)op+=' '+button('strip',v.id,'只移除本屏配件备注');
+  if(!v.archived&&!x.linked&&x.prevNote)op+=' '+button('undo-strip',v.id,'恢复上一版配件备注');
+  return '<div class="rc412Card"><b>'+esc(dt.name)+' · '+(v.archived?'已归档':'在用')+'</b><div>'+esc([dt.model,dt.quantity?'记录数量 '+dt.quantity:'',dt.note&&dt.note!==dt.model?dt.note:''].filter(Boolean).join('；'))+'</div><small>'+esc(legacyOcrTag149(x)+' · '+src)+'</small><div>'+op+'</div></div>'
+ }).join('')+'</details>'
+}
+async function legacyOcrAction149(r,action,id,keepId){
+ if(!can130||r.k!==curKey||!['archive','duplicate','restore','strip','undo-strip'].includes(action))return;
+ const resolve=()=>{
+  if(curKey!==r.k||!can130||syncBusy||davBusy||lsStale||lite05Unsaved||lite05ImportBusy||lite06ExportBusy||lgEdit||rc45FormActive())throw Error('当前正在编辑、同步或有未保存更改，请稍后重新核对。');
+  const live=liteByRef(r.k);if(!live)throw Error('项目已变更，请刷新。');
+  const rows=legacyOcrRows149(live),x=rows.find(y=>y.v.id===id);
+  if(!x||x.v.archived!==(action==='restore'))throw Error('记录已变更，请刷新后重新选择。');
+  if(action!=='restore'&&x.linked)throw Error('已有业务引用或引用无法核实，本次未归档。');
+  if(action==='duplicate'&&(!x.keep||x.keep.v.id!==keepId))throw Error('保留记录或来源已变化，本次未归档。');
+  if(action==='strip'&&!x.noteParts||action==='undo-strip'&&!x.prevNote)throw Error('备注已变化，本次未修改。');
+  return {live,x}
+ };
+ try{
+  const {x}=resolve();
+  const noteEdit=action==='strip'||action==='undo-strip';
+  const what=noteEdit?(action==='strip'?'仅移除本屏的配件备注':'恢复本屏上版配件备注'):action==='restore'?'恢复这条旧识别记录':action==='duplicate'?'只归档以下重复记录':'只归档以下误识别记录';
+  const message=what+'：\n'+x.v.data.name+' · '+legacyOcrTag149(x)+'\n'+[x.v.data.model,x.v.data.note!==x.v.data.model?x.v.data.note:''].filter(Boolean).join('；')+
+   (action==='duplicate'?'\n保留：'+legacyOcrTag149(x.keep)+(x.origins.length?'':'\n两条均无原图标识。只有你确认它们来自同一张图才继续。'):'')+
+   (noteEdit?'\n屏幕规格与数量原样保留；不会改其他记录。':action==='restore'?'\n恢复后此记录会重新出现在清单中。':'\n不会相加数量，不会改其他记录。归档后可恢复。');
+  if(!await uiConfirm(message,{title:what,okText:noteEdit?'确认修改这条备注':action==='restore'?'确认恢复':'确认归档这一条',cancelText:'取消',danger:action!=='restore'}))return;
+  const now=resolve();
+  if(noteEdit)rc412Append(now.live,{...now.x.v.data,note:action==='strip'?'整屏尺寸，数量按屏计':now.x.prevNote},now.x.v,false);
+  else rc412Append(now.live,now.x.v.data,now.x.v,action!=='restore');refresh();
+  toast(noteEdit?'仅已更新本屏配件备注，屏幕规格和数量未变':action==='restore'?'已恢复该识别记录':'仅已归档所选记录，可在管理旧识别记录中恢复')
+ }catch(e){toast(e.message)}
+}
+
 function equipmentGallery137(r,equip,wrap){
- const saved=screenList137(r);
+ const saved=screenList137(r),manage=can130?legacyOcrManage149(legacyOcrRows149(r)):'';
  if(can130&&!equip.length)window.Equipment137?.empty(r.k);
  let box=wrap.querySelector('#equipGallery137');
- if(!box&&saved){
+ if(!box&&(saved||manage)){
   box=document.createElement('div');box.className='sec';box.id='equipGallery137';
   box.innerHTML='<h4><span class="hT">设备清单</span><i class="hRule"></i></h4>';
   wrap.prepend(box)
  }
  if(!box)return;
- if(saved)box.insertAdjacentHTML('beforeend',saved);
+ if(saved||manage)box.insertAdjacentHTML('beforeend',saved+manage);
+ box.querySelectorAll('[data-oldocr149]').forEach(b=>b.onclick=()=>legacyOcrAction149(r,b.dataset.oldocr149,b.dataset.oldid149,b.dataset.oldkeep149));
  if(can130&&equip.length)window.Equipment137?.mount(r,box,equip)
 }
 
