@@ -2,77 +2,63 @@
 document.getElementById('dClose').onclick = ()=>closeDrawer();
 
 document.addEventListener('keydown', e=>{
-  if((e.ctrlKey || e.metaKey) && String(e.key||'').toLowerCase() === 'k'){
-    e.preventDefault();
-    if(ui.view === 'ledger'){
-      const lq = document.getElementById('lgQ');
-      if(lq){ lq.focus(); lq.select(); }
-      return;
-    }
-    if(ui.view === 'workbench'){ ui.view = 'list'; render(); }
-    const q = document.getElementById('q');
-    if(q){ q.focus(); q.select(); }
-    return;
-  }
   if(e.key === 'Escape'){
-    if(document.getElementById('verModal148')?.classList.contains('on')){ document.getElementById('verModal148').classList.remove('on'); return; }
     if(document.getElementById('dlgModal').classList.contains('on')){ dlgDone(null); return; }
     if(document.getElementById('bkModal').classList.contains('on')){ closeBackup(); return; }
     closeLB(); closeNewModal(); closeDrawer();
   }
 });
-const on146 = (id, fn) => { const el = document.getElementById(id); if(el) el.onclick = fn; };
-on146('btnCsv', csv);
-on146('btnSync', openSync);
-on146('syClose', closeSync);
-on146('syncBarX', ()=>{ syncBarClosed = true; hideSyncBar(); });
-on146('btnQuick', quickAdd);
-on146('btnBackup', openBackup);
-on146('bkClose', closeBackup);
-on146('bkExport', doExportBackup);
-on146('bkStandalone', exportStandalone);
-on146('bkFlowCsv', flowRowsCSV);
-on146('bkImport', ()=>document.getElementById('restoreFile').click());
+document.getElementById('btnCsv').onclick = csv;
+document.getElementById('btnSync').onclick = openSync;
+document.getElementById('syClose').onclick = closeSync;
+document.getElementById('syncBarX').onclick = ()=>{ syncBarClosed = true; hideSyncBar(); };
+document.getElementById('btnQuick').onclick = quickAdd;
+document.getElementById('btnBackup').onclick = openBackup;
+document.getElementById('bkClose').onclick = closeBackup;
+document.getElementById('bkExport').onclick = doExportBackup;
+document.getElementById('bkStandalone').onclick = exportStandalone;
+document.getElementById('bkFlowCsv').onclick = flowRowsCSV;
+document.getElementById('bkImport').onclick = ()=>document.getElementById('restoreFile').click();
 document.getElementById('restoreFile').onchange = e=>{
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
   if(f){closeSync();importBackup(f);}
 };
-on146('btnNew', openNewModal);
-on146('btnNewTop', openNewModal);
-on146('dmClose', closeDelModal);
-on146('dmCancel', closeDelModal);
-on146('dmOk', doDelete);
-on146('btnTrash', openTrash);
-on146('tmClose', closeTrash);
-on146('tmClose2', closeTrash);
-on146('tmEmpty', emptyTrash);
-on146('nmClose', closeNewModal);
-on146('nmCancel', closeNewModal);
-on146('nmSave', ()=> editKey? saveEdit() : saveNew());
-on146('dlgOk', dlgSubmit);
-on146('dlgCancel', ()=>dlgDone(null));
+document.getElementById('btnNew').onclick = openNewModal;
+document.getElementById('btnNewTop').onclick = openNewModal;
+document.getElementById('dmClose').onclick = closeDelModal;
+document.getElementById('dmCancel').onclick = closeDelModal;
+document.getElementById('dmOk').onclick = doDelete;
+document.getElementById('btnTrash').onclick = openTrash;
+document.getElementById('tmClose').onclick = closeTrash;
+document.getElementById('tmClose2').onclick = closeTrash;
+document.getElementById('tmEmpty').onclick = emptyTrash;
+document.getElementById('nmClose').onclick = closeNewModal;
+document.getElementById('nmCancel').onclick = closeNewModal;
+document.getElementById('nmSave').onclick = ()=> editKey? saveEdit() : saveNew();
+document.getElementById('dlgOk').onclick = dlgSubmit;
+document.getElementById('dlgCancel').onclick = ()=>dlgDone(null);
 document.getElementById('dlgInput').addEventListener('keydown', e=>{
   if(e.key === 'Enter'){ e.preventDefault(); dlgSubmit(); }
 });
-on146('lbClose', closeLB);
-on146('lbDel', ()=>{
+document.getElementById('lbClose').onclick = closeLB;
+document.getElementById('lbDel').onclick = ()=>{
   const c = lbCtx; closeLB();
   if(!c) return;
   const r = DATA.find(x=>x.k===curKey);
   if(!r){ toast('项目不存在或已被删除'); return; }
   if(c.dyn) delDynImg(r, c.dyn);
   else if(c.file) delStaticImg(r.k, c.file);
-});
+};
 document.getElementById('lb').onclick = e=>{ if(e.target.id==='lb') closeLB(); };
-on146('btnSign', ()=>{
+document.getElementById('btnSign').onclick = ()=>{
   ui.signOnly = !ui.signOnly; if(ui.signOnly){ if(isOpenProjectScope()) ui.stages=new Set(); ui.warnOnly = false; ui.repairOnly = false; }
   render();
-});
-on146('btnFix', ()=>{
+};
+document.getElementById('btnFix').onclick = ()=>{
   ui.repairOnly = !ui.repairOnly; if(ui.repairOnly){ if(isOpenProjectScope()) ui.stages=new Set(); ui.warnOnly = false; ui.signOnly = false; }
   render();
-});
+};
 /* 新建项目表单：三个拖拽区（静态节点，只绑一次） */
 function initModalDrops(){
   document.querySelectorAll('#newModal [data-dz]').forEach(z=>{
@@ -337,23 +323,114 @@ async function initAll(){
   if((window.__SEED_IMAGES||[]).length){try{const r=await l5ImportImages(window.__SEED_IMAGES);await verifyRCImages(window.__SEED_IMAGES);await reloadImgs();lite06ImageReady=true;localStorage.removeItem(LITE05_SEED_PENDING);rebuild();render();}catch(e){lite05ImageIssue='内置图片尚未全部恢复：'+e.message;toast(lite05ImageIssue);}}
 
   lite05ImageIssue=lite05ImageIssue||l6PendingIssue();
-  setSaveState(lsOK, lsOK? (l6ImageWarning()?'图片待恢复':'已就绪') : '存储不可用');
+  setSaveState(lsOK, lsOK? (l6ImageWarning()?'图片待恢复':'已就绪') : '存储不可用');{const ss=document.getElementById('saveState');if(ss)ss.title=lsOK?(l6ImageWarning()?'图片待恢复 · 请查备份':'已就绪 · 改动自动保存'):'本地存储不可用';}
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
+  const VERSION_LOG_146 = [
+    {
+      ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
+      items: [
+        '修复进入「工作台」时因未定义 devRows 变量触发脚本报错、导致工作台整页空白不显示项目的问题（编辑版与访客版同步修复）',
+        '工作台「项目计划与台账」「返修未清余额」「最近动态」与风险预警卡恢复正常展示'
+      ]
+    },
+    {
+      ver: 'v147', date: '2026-12-25', title: '修复 iOS 暗黑模式自动黑白切换显示异常',
+      items: [
+        '全面适配 iOS / 浏览器深色模式：修复顶部统计卡、阶段筛选条、「更多+」按钮出现刺眼白块与白字叠白底问题',
+        '修复深色模式下列表卡片项目名称变黑字难以辨认的问题，同步适配总览卡、配件条、影像直达条与版本记录弹窗的深色配色'
+      ]
+    },
+    {
+      ver: 'v146', date: '2026-12-25', title: '总览整合 · 配件识别 · 列表与移动端精修',
+      items: [
+        '项目与施工总览合一：内置 3 套微信一键转发模板（派工/安装、发货/物流、完整摘要），地址/电话/配件支持一键复制',
+        '设备清单 OCR 自动识别接收卡、电源模组、屏体模组与备用模组数量，支持入库前微调并自动汇总到总览卡',
+        '概览底部新增「影像资料」缩略图直达条，点击缩略图或按钮一键切到项目资料（支持正式版加密图异步解密预览）',
+        '列表升级为独立圆角卡片行、行高随进展自动伸缩、展开区无缝衔接；168px 窄侧栏隐藏看板与「内嵌底稿」行',
+        '项目切到「维修」阶段自动写入「维修过」标记，行尾「维」按钮收进 ⋯ 菜单；新增新建项目防双端离线撞号 ID',
+        '移动端小屏排版与触控专项优化（防 iOS 输入框自动放大），左侧栏点击「版本」可随时查看版本更新记录'
+      ]
+    },
+    {
+      ver: 'v145', date: '2026-12-23', title: '云同步图片删改提速',
+      items: [
+        '45 秒同令牌窗口内删图/加图免除冗余全量目录核对，已知删图免重下原图，分片查询改为 4 路并发',
+        '补齐台账删除凭证与项目画廊删图的一致性登记，零数据结构改动'
+      ]
+    },
+    {
+      ver: 'v144', date: '2026-12-23', title: '云同步减负与差异核对升级',
+      items: [
+        '同步基线与恢复快照迁入 IndexedDB，解除浏览器 5MB 本地存储上限',
+        '消除跨设备与双域名切换假冲突，升级中文业务标题差异面板与一键批量采用'
+      ]
+    },
+    {
+      ver: 'v143', date: '2026-12-23', title: '被动识别融入原表单',
+      items: [
+        '八列返修表粘贴自动识别填入草稿、保留手填值，还原经典清爽界面并保留台账核心能力'
+      ]
+    },
+    {
+      ver: 'v140', date: '2026-12-22', title: '移动端底部快捷导航与等高对齐',
+      items: [
+        '新增小屏底部固定快捷导航栏与回顶浮钮，统一桌面与移动端控件高度'
+      ]
+    }
+  ];
+  function openVersionLog146(){
+    let modal = document.getElementById('verLogModal146');
+    if(!modal){
+      modal = document.createElement('div');
+      modal.id = 'verLogModal146';
+      modal.className = 'vl146Mask';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', '版本更新记录');
+      modal.innerHTML =
+        '<div class="vl146Box">'
+        + '<div class="vl146Head">'
+          + '<div class="vl146TitleWrap"><h3>版本更新记录</h3><span class="vl146Now">' + esc(APP_VER) + ' · ' + esc(APP_BUILD) + '</span></div>'
+          + '<div class="vl146HeadActs">'
+            + '<button type="button" class="btn sm" id="vl146Copy">复制版本号</button>'
+            + '<button type="button" class="vl146Close" id="vl146Close" aria-label="关闭">×</button>'
+          + '</div>'
+        + '</div>'
+        + '<div class="vl146Body">'
+          + VERSION_LOG_146.map((v, idx)=>(
+              '<div class="vl146Card' + (idx===0?' cur':'') + '">'
+              + '<div class="vl146Meta"><span class="vl146Tag">' + esc(v.ver) + '</span>'
+              + (idx===0 ? '<span class="vl146CurPill">当前版本</span>' : '')
+              + '<strong class="vl146VerTitle">' + esc(v.title) + '</strong>'
+              + '<span class="vl146Date">' + esc(v.date) + '</span></div>'
+              + '<ul class="vl146List">' + v.items.map(it=>'<li>' + esc(it) + '</li>').join('') + '</ul>'
+              + '</div>'
+            )).join('')
+        + '</div>'
+        + '</div>';
+      document.body.appendChild(modal);
+      const close = ()=>{ modal.classList.remove('on'); };
+      modal.addEventListener('click', ev=>{ if(ev.target === modal) close(); });
+      modal.querySelector('#vl146Close').onclick = close;
+      modal.querySelector('#vl146Copy').onclick = ()=>{
+        const txt = APP_VER + ' ' + APP_BUILD;
+        try{ navigator.clipboard.writeText(txt); toast('已复制：' + txt); }
+        catch(e){ toast(txt); }
+      };
+      document.addEventListener('keydown', ev=>{
+        if(ev.key === 'Escape' && modal.classList.contains('on')) close();
+      });
+    }
+    modal.classList.add('on');
+  }
   const vt = document.getElementById('verTag');
   if(vt){
-    vt.textContent = APP_VER;
-    vt.title = APP_VER + ' · 点击查看本版升级内容与下版方向';
-    vt.onclick = ()=> openChangelogModal148();
+    vt.textContent = APP_VER; vt.title = APP_VER + ' · 点击查看版本更新记录';
+    vt.setAttribute('role', 'button'); vt.setAttribute('tabindex', '0');
+    vt.onclick = openVersionLog146;
+    vt.onkeydown = ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); openVersionLog146(); } };
   }
-  try{
-    const seenKey = 'pm_seen_ver_148';
-    const prevVer = localStorage.getItem(seenKey);
-    if(prevVer && prevVer !== APP_VER){
-      setTimeout(()=> toast('已更新至 ' + APP_VER + '，点此看升级内容', { label:'查看', fn:()=> openChangelogModal148() }), 900);
-    }
-    localStorage.setItem(seenKey, APP_VER);
-  }catch(e){}
   /* 发布域登录回调必须挡在一切同步逻辑之前：code 是一次性的，被别处消费就白扫了 */
   /* RC4.7 只在明确开启自动同步并已对齐后恢复连接。 */
   const statusButton=document.getElementById('btnSync');
@@ -361,30 +438,6 @@ async function initAll(){
   paintSyncDot();
   Promise.resolve(start103()).finally(()=>{boot103=false;try{paint103();renderSync()}catch{}});
   
-}
-function openChangelogModal148(){
-  let m = document.getElementById('verModal148');
-  if(!m){
-    m = document.createElement('div');
-    m.id = 'verModal148'; m.className = 'modal verModal148';
-    const logs = typeof APP_CHANGELOG_148 !== 'undefined' ? APP_CHANGELOG_148 : [];
-    const nextPlan = typeof NEXT_VERSION_PLAN_148 !== 'undefined' ? NEXT_VERSION_PLAN_148 : '';
-    m.innerHTML = '<div class="mbox" style="width:min(540px,94vw)">' +
-      '<div class="mh"><h3>版本更新说明 · ' + esc(APP_VER) + '</h3><button type="button" class="x" data-vm148-close>×</button></div>' +
-      '<div class="mbody vmBody148">' +
-        logs.map((g, i) => '<section class="vmVer148' + (i === 0 ? ' cur' : '') + '"><div class="vmHead148"><b>' + esc(g.ver) + '</b><span>' + esc(g.title) + '</span>' + (i === 0 ? '<em>当前</em>' : '') + '</div><ul>' + g.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>').join('') +
-        (nextPlan ? '<div class="vmNext148"><b>下个版本方向</b><p>' + esc(nextPlan) + '</p></div>' : '') +
-      '</div>' +
-      '<div class="mfoot"><button type="button" class="btn" id="vmCopy148">复制版本号</button><button type="button" class="btn primary" data-vm148-close>知道了</button></div>' +
-    '</div>';
-    document.body.appendChild(m);
-    m.addEventListener('click', ev => {
-      if(ev.target === m || ev.target.closest('[data-vm148-close]')) m.classList.remove('on');
-    });
-    const cp = m.querySelector('#vmCopy148');
-    if(cp) cp.onclick = () => copyText146(APP_VER + ' ' + APP_BUILD, '已复制：' + APP_VER + ' ' + APP_BUILD);
-  }
-  m.classList.add('on');
 }
 window.addEventListener('beforeunload',e=>{if(lgEdit||liteDrawerDraft()||liteProgressDrafts.size){e.preventDefault();e.returnValue='';}});
 const can130=true;
@@ -504,7 +557,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('click',e=>{
  const filter=e.target.closest('[data-filter130]');
- if(filter){filter130=filter.dataset.filter130;document.getElementById('due130').outerHTML=board130();return}
+ if(filter){filter130=filter.dataset.filter130;const el130=document.getElementById('due130');if(el130)el130.outerHTML=board130();return}
  const b=e.target.closest('[data-goto130],[data-start130],[data-next130],[data-edit130]');if(!b)return;
  e.preventDefault();e.stopPropagation();
  if(b.hasAttribute('data-goto130')){rc45Navigate(b.dataset.goto130,false,'overview');requestAnimationFrame(()=>document.querySelector('#rc412Equip .flow130')?.scrollIntoView({block:'center'}));return}

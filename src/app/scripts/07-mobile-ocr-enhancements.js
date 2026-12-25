@@ -1,6 +1,6 @@
 (()=>{const m=matchMedia('(max-width:1090px)');for(const [id,label] of Object.entries({btnQuick:'定位',btnFix:'维修过',btnCsv:'导出'})){const e=document.getElementById(id),n=e&&Array.from(e.childNodes).find(x=>x.nodeType===3&&x.textContent.trim());if(!n)continue;const full=n.textContent;e.title=full.trim();const adapt=()=>n.textContent=m.matches?label:full;adapt();m.addEventListener('change',adapt)}const bar=document.querySelector('.toolbar'),toggle=document.createElement('button'),mq=matchMedia('(max-width:1090px)');
 toggle.id='more109';toggle.className='btn';toggle.type='button';bar.append(toggle);
-const items=['btnQuick','btnTrash','btnCsv'].map(id=>{const el=document.getElementById(id);if(!el)return null;const anchor=document.createComment(id);el.before(anchor);return {el,anchor}}).filter(Boolean);
+const items=['btnQuick','btnTrash','btnCsv'].map(id=>{const el=document.getElementById(id),anchor=document.createComment(id);el.before(anchor);return {el,anchor}});
 function show109(on){bar.classList.toggle('expanded109',on);toggle.textContent=on?'收起 −':'更多 ＋';toggle.setAttribute('aria-expanded',String(on))}
 toggle.onclick=()=>show109(!bar.classList.contains('expanded109'));
 function adapt109(){
@@ -395,6 +395,50 @@ function ledRows136(text){
  }
  return out
 }
+function extractParts150(raw){
+ const out={rxCard:'',psu:'',mod:'',spareMod:''};
+ if(!raw)return out;
+ const text=String(raw).normalize('NFKC').replace(/[＊✕✖]/g,'*').replace(/\r/g,'\n');
+ const pick=(re,src=text)=>{
+  const m=src.match(re);
+  if(!m)return '';
+  const n=Number(m[1]);
+  return Number.isFinite(n)&&n>0&&n<=100000?String(Math.round(n)):'';
+ };
+ // 1. 备用模组 / 备板 / 备品模组（先提取，避免被普通模组正则误吃）
+ out.spareMod=pick(/(?:备用|备品|备件)(?:\s*LED)?\s*(?:电源)?模组(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|套|pcs)?/i)
+  ||pick(/(?:模组|单元板)\s*(?:备用|备品|备板)\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i)
+  ||pick(/备板(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i);
+
+ // 2. 接收卡（排除前紧跟「备用/备品」）
+ const noSpare=text.replace(/(?:备用|备品|备件)\s*(?:LED\s*)?(?:接收卡|电源(?:模组)?|模组|单元板|备板)\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
+ out.rxCard=pick(/(?:接收卡|诺瓦卡|卡莱特卡|控制卡)(?:数量|张数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|个|片|pcs)?/i,noSpare)
+  ||pick(/(?:接收卡|A\d+s(?:\s*Plus)?|MRV\d+|DH\d+|RV\d+)[^\n\d]{0,14}?(?:数量|共|[×*xX])\s*[:：=]?\s*(\d{1,5})\s*(?:张|块|个|pcs)?/i,noSpare);
+
+ // 3. 电源 / 开关电源 / 电源模组
+ out.psu=pick(/(?:开关|超薄|集中)?电源(?:模组|模块)?(?:数量|个数|台数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:个|台|块|张|套|pcs)?/i,noSpare)
+  ||pick(/(?:创联|明纬|荣电|巨能伟业|5V\s*\d+A)[^\n\d]{0,16}?(?:电源)?[^\n\d]{0,8}?(?:数量|共|[×*xX])\s*[:：=]?\s*(\d{1,5})\s*(?:个|台|块|pcs)?/i,noSpare);
+
+ // 4. 模组（优先读总数，若无则用 水平模组 × 垂直模组 推算）
+ const noAxis=noSpare.replace(/(?:水平|垂直|电源)\s*模组(?:数|数量|张数|块数)?\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
+ out.mod=pick(/(?:总|整屏|显示|LED)?\s*模组(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|个|pcs)?/i,noAxis)
+  ||pick(/单元板(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|pcs)?/i,noSpare);
+ if(!out.mod){
+  const hm=text.match(/水平模组(?:数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
+  const vm=text.match(/垂直模组(?:数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
+  if(hm&&vm){const tot=Number(hm[1])*Number(vm[1]);if(tot>0&&tot<=100000)out.mod=String(tot);}
+ }
+ return out;
+}
+function formatParts150(p){
+ if(!p)return '';
+ const segs=[];
+ if(p.rxCard)segs.push('接收卡 '+p.rxCard+'张');
+ if(p.psu)segs.push('电源 '+p.psu+'个');
+ if(p.mod)segs.push('模组 '+p.mod+'张');
+ if(p.spareMod)segs.push('备用模组 '+p.spareMod+'张');
+ return segs.join(' · ');
+}
 async function recognize136(w,src,fallback){
  const img=new Image();img.src=src;await img.decode();if(fallback&&Math.max(img.width,img.height)>2600){img.src=fallback;await img.decode()}
  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
@@ -434,24 +478,28 @@ async function recognize136(w,src,fallback){
    }
    return {name:'屏幕 '+(i+1),w:verified?x:'',h:verified?y:'',unit:'mm',qty:verified?'1':'',assumed:verified,review:!verified,kind136:'成本表',source:'第 '+(i+1)+' 栏  宽 '+(x||'?')+'  高 '+(y||'?')+'  表内面积 '+(area||'?')+' m²'+(verified?' · 面积相符':' · 请核对')}
   });
-  return {text:rows.map(r=>r.source).join('\n'),rows}
+  let fullTxt='';
+  try{ fullTxt=(await w.recognize(c)).data.text||''; }catch(e){}
+  const parts150=extractParts150(fullTxt);
+  const combined=rows.map(r=>r.source).join('\n')+(fullTxt?'\n--- 全文识别 ---\n'+fullTxt:'');
+  return {text:combined,rows,parts150}
  }
  const strip=c.width>c.height*4&&c.height<330&&c.width>480;
  const prepared=strip?stripCanvas136(c):null;
  if(prepared?.cut136){
   const r=await w.recognize(prepared.cut136);
   const led=ledRows136(r.data.text);
-  if(led.length===prepared.count136)return {text:r.data.text,rows:led};
+  if(led.length===prepared.count136)return {text:r.data.text,rows:led,parts150:extractParts150(r.data.text)};
  }
  const result=await w.recognize(prepared||c);
  const text=result.data.text,led=ledRows136(text);
  if(led.length){
   if(prepared?.count136>led.length)for(let n=led.length;n<prepared.count136;n++)led.push({name:'缺失行待核对',w:'',h:'',unit:'mm',qty:'',kind136:'分屏表',review:true});
-  return {text,rows:led}
+  return {text,rows:led,parts150:extractParts150(text)}
  }
- if(/采购成本分析|水平模组|垂直模组|LED\s*S[I1l]Z[E3]/i.test(text))return {text,rows:[]};
+ if(/采购成本分析|水平模组|垂直模组|LED\s*S[I1l]Z[E3]/i.test(text))return {text,rows:[],parts150:extractParts150(text)};
  const rows=sizes135(text);if(result.data.confidence<60)rows.forEach(r=>r.qty='');
- return {text,rows}
+ return {text,rows,parts150:extractParts150(text)}
 }
 // One local worker for new projects and the equipment photos on existing projects.
 const Screen135=(()=>{
@@ -478,12 +526,12 @@ const Screen135=(()=>{
  function createSheet(existing=null){
  const local=id=>existing?id.replace(/135$/,'137'):id;
  const $=id=>host.querySelector('#'+local(id))||document.getElementById(id);
- let scan=0,open=!!existing,manual=[],jobs=new Map(),serial=0;
+ let scan=0,open=!!existing,manual=[],jobs=new Map(),serial=0,parts150={rxCard:'',psu:'',mod:'',spareMod:''},partsTouched=new Set();
  const host=document.createElement('section');
  host.className='sheet135';host.id=local('screen135');host.hidden=!open;
  host.innerHTML=(`<header><strong>${existing?'待加入的屏幕':'屏幕清单'}</strong><span id="count135"></span><button type="button" id="add135">＋ 手填</button></header>
  ${existing?'':'<button type="button" id="upload135">＋ 添加尺寸图<span>拖入、粘贴或选择图片 · 自动识别</span></button>'}
- <div role="status" id="ocrStatus135"></div><div id="items135"></div><div id="origin135"></div>
+ <div role="status" id="ocrStatus135"></div><div id="items135"></div><div id="parts150"></div><div id="origin135"></div>
  ${existing?'<div class="commit137"><button type="button" data-cancel137>取消</button><button type="button" data-save137>加入设备清单</button></div>':''}`).replace(/id="(\w+)135"/g,(_,name)=>'id="'+local(name+'135')+'"');
  if(!existing)$('paste112').after(host);
  const blank=()=>({name:'屏幕',w:'',h:'',qty:'',unit:'mm'});
@@ -506,10 +554,11 @@ const Screen135=(()=>{
   const missing=rows.length-ready.length;
   $('ocrStatus135').textContent=busy()?'正在本机识别 '+all().filter(x=>x.busy).length+' 张图片…':missing?'还有 '+missing+' 行待补全，请填写或移除。':rows.length?(existing?'确认后追加到本项目，原有设备保留。':'创建时写入设备配置，请核对尺寸和数量。'):all().some(j=>j.skipped)?'这张图的屏幕已在清单中。':jobs.size?'未生成清单。请使用标有尺寸的图片，或手填。':'';
   if(!busy()&&rows.some(r=>r.assumed))$('ocrStatus135').textContent+=' 每个尺寸栏或分屏行暂按 1 块，不计模组和备板。';
+  const hasParts=!!formatParts150(parts150);
   if(existing){
    const btn=host.querySelector('[data-save137]');
-   btn.disabled=busy()||!!missing||!rows.length;
-   btn.textContent=rows.length?'加入设备清单 · '+rows.length+' 行':'加入设备清单';
+   btn.disabled=busy()||!!missing||(!rows.length&&!hasParts);
+   btn.textContent=rows.length?'加入设备清单 · '+rows.length+' 行'+(hasParts?' + 配件':''):(hasParts?'加入配件数量':'加入设备清单');
    if(!busy()){
     const n=all().reduce((s,j)=>s+(j.skipped||0),0);
     if(n&&rows.length)$('ocrStatus135').textContent+=' 已跳过 '+n+' 行重复记录。';
@@ -535,6 +584,15 @@ const Screen135=(()=>{
    el.ref135=rows[i];if(current===rows[i]&&field){const f=el.querySelector('[data-k="'+field+'"]');f?.focus({preventScroll:true});if(f&&start!=null)f.setSelectionRange(start,end)}
   });
 
+  const pWrap=host.querySelector('#parts150');
+  if(pWrap){
+   const showP=all().length>0||rows.length>0||!!formatParts150(parts150);
+   pWrap.hidden=!showP;
+   if(showP){
+    const pf=(k,lbl,u)=>'<label class="p150Fld"><span>'+lbl+'</span><input type="text" inputmode="numeric" data-p150="'+k+'" value="'+esc(parts150[k]||'')+'" placeholder="待填"><small>'+u+'</small></label>';
+    pWrap.innerHTML='<div class="p150Box"><div class="p150Head"><strong>配件数量（自动识别，可手改）</strong><span>同步写入设备配置与转发模板</span></div><div class="p150Grid">'+pf('rxCard','接收卡','张')+pf('psu','电源','个')+pf('mod','模组','张')+pf('spareMod','备用模组','张')+'</div></div>';
+   }
+  }
   $('origin135').innerHTML=all().map(j=>{
    const state=j.busy?'识别中':j.error?'识别失败':j.rows.length?j.rows.length+' 行':j.skipped?'已在清单中':'未识别到尺寸';
    const img=j.file.data?'<img alt="尺寸图预览" src="'+esc(j.file.data)+'">':'';
@@ -566,7 +624,12 @@ const Screen135=(()=>{
    if(!current())return;
    const stamp=rc415ConfigDigest(j.file.data),known=savedOrigins();
    for(const job of all())for(const r of job.rows)if(r.origin137)known.add(r.origin137);
-   j.text=result.text;j.skipped=0;
+   j.text=result.text;j.skipped=0;j.parts150=result.parts150||null;
+   if(result.parts150){
+    for(const pk of ['rxCard','psu','mod','spareMod']){
+     if(result.parts150[pk]&&!partsTouched.has(pk))parts150[pk]=result.parts150[pk];
+    }
+   }
    result.rows.forEach((r,n)=>{
     r.picture=j.id;r.origin137=stamp+':'+n;
     if(known.has(r.origin137)){j.skipped++;return}
@@ -590,6 +653,14 @@ const Screen135=(()=>{
   draw()
  }
  host.addEventListener('input',e=>{
+  const pk=e.target.dataset.p150;
+  if(pk){
+   parts150[pk]=e.target.value.replace(/[^\d]/g,'').slice(0,6);
+   e.target.value=parts150[pk];
+   partsTouched.add(pk);
+   tally();
+   return;
+  }
   const k=e.target.dataset.k;if(!k)return;
   const r=list()[+e.target.closest('.item135').dataset.i];
   r[k]=e.target.value.trim();if(k==='qty')r.assumed=false;if(rowSize(r))r.review=false;tally();
@@ -612,19 +683,28 @@ const Screen135=(()=>{
  }
  return {
   host,
-  count:()=>list().length,
-  reset(on){open=on;host.hidden=!on;scan++;manual=[];jobs.clear();serial=0;draw()},
+  count:()=>list().length+(formatParts150(parts150)?(list().length?0:1):0),
+  parts:()=>({...parts150}),
+  reset(on){open=on;host.hidden=!on;scan++;manual=[];jobs.clear();serial=0;parts150={rxCard:'',psu:'',mod:'',spareMod:''};partsTouched.clear();draw()},
   sync,
   build(key){
    if(busy()||(!existing&&document.querySelector('#newModal [data-dz].busy')))throw Error('正在处理图片，请稍候');
    const rows=list(),map={...store.rc412Configs},known=savedOrigins();
-   if(!rows.length)return store.rc412Configs;
+   const partsTxt=formatParts150(parts150);
+   if(!rows.length&&!partsTxt)return store.rc412Configs;
+   if(!rows.length&&partsTxt){
+    const id=rc412Id('cfgv_');
+    const data=rc412Normalize({name:'配件清单',type:'其他',model:'接收卡/电源/模组',quantity:'1',note:partsTxt});
+    map[id]={id,configId:rc412Id('cfg_'),projectKey:key,ts:Date.now(),archived:false,parents:[],data,screen137:true};
+    rc412Validate(map);return map;
+   }
    for(const [i,x] of rows.entries()){
     const size=rowSize(x);if(!size){host.scrollIntoView({block:'center'});throw Error('请补全或移除屏幕清单第 '+(i+1)+' 行')}
     if(x.origin137&&known.has(x.origin137))throw Error('图 '+x.picture+' 的这一行已加入，请移除重复项。');
     if(x.origin137)known.add(x.origin137);
     const id=rc412Id('cfgv_');
-    const data=rc412Normalize({name:x.name.trim(),type:'其他',model:size.model,quantity:size.quantity,note:'整屏尺寸，数量按屏计'});
+    const noteText='整屏尺寸，数量按屏计'+(i===0&&partsTxt?'；'+partsTxt:'');
+    const data=rc412Normalize({name:x.name.trim(),type:'其他',model:size.model,quantity:size.quantity,note:noteText});
     map[id]={id,configId:rc412Id('cfg_'),projectKey:key,ts:Date.now()+i,archived:false,parents:[],data,screen137:true,...(x.origin137?{origin137:x.origin137}:{})}
    }
    rc412Validate(map);return map
@@ -670,12 +750,27 @@ window.Equipment137=(()=>{
   const r=liteByRef(d.key),imgs=imgList(r,'equip');
   if([...d.files].some(([id,f])=>!imgs.some(x=>sid(x)===id&&x.src===f.src)))return toast('图片已变动，请取消后重新选择');
   const count=d.sheet.count();if(!count)return;
+  const pSnap=d.sheet.parts?d.sheet.parts():{};
   try{
    const next=d.sheet.build(d.key),before=store.rc412Configs;
+   const beforeFields=store.fields&&store.fields[d.key]?{...store.fields[d.key]}:null;
    store.rc412Configs=next;
-   try{if(!saveStore())throw Error('保存失败，识别结果已保留')}catch(e){store.rc412Configs=before;throw e}
+   if(pSnap.spareMod){
+    const curSpare=String(r.spare||'').trim();
+    if(!curSpare.includes('备用模组')){
+     store.fields=store.fields||{};
+     const fObj=Object.assign({},store.fields[d.key]||{});
+     fObj.spare=[curSpare,'备用模组 '+pSnap.spareMod+'张'].filter(Boolean).join('；');
+     store.fields[d.key]=fObj;
+    }
+   }
+   try{if(!saveStore())throw Error('保存失败，识别结果已保留')}catch(e){
+    store.rc412Configs=before;
+    if(beforeFields)store.fields[d.key]=beforeFields;
+    throw e;
+   }
   }catch(e){toast(e.message);return}
-  finish(d);refresh();toast('已加入 '+count+' 行屏幕，原有设备已保留');
+  finish(d);refresh();toast('已写入设备配置'+(formatParts150(pSnap)?'及配件数量':'')+'，原有设备已保留');
   document.querySelector('#equipGallery137 .saved137')?.scrollIntoView({block:'nearest'})
  }
  function begin(key,box){
@@ -800,3 +895,4 @@ msg.textContent=(detected.implied?'未写年份，按今年填写，请核对 ·
 raw.addEventListener('paste',()=>setTimeout(()=>{if(raw.value.trim())fill()},0));raw.addEventListener('input',e=>{if(e.inputType==='insertFromPaste')fill()});btn.onclick=fill;
 })();
 })()
+

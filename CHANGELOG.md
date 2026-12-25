@@ -2,6 +2,10 @@
 
 > 每个正式版本的详细变更、数据兼容性说明与 GitHub → WorkBuddy 同步步骤，均记录在 `docs/releases/` 对应文档中。
 
+## [v148 正式版基线统一] - 2026-12-25（分支 `chore/sync-src-to-prod-v148`）
+- 按用户指令「以现有正式版为准」，将线上正式版 `go/index.html`（`9906794`，`APP_VER = 'v148'`、`APP_BUILD = '2026-12-25'`，含瑞士物流联单台账 `lgSlip150`、深色适配、`ov150*` 概览增强、`openVersionLog146` 与 `computeRepairBalances149`）完整反拆回填至 `src/` 模块化源码与 `src/guest/visitor.html`。
+- 从统一后的 `src/` 重新构建并校验 `test/index.html`，`go/index.html` 零改动；`verify.mjs` 有密钥/无密钥及 37 文件 15 探针零泄露扫描全部通过。
+
 ## [v149] - 2026-12-23（分支 `feat/v149-repair-balance` · 返修逐行余额、分批回件与台账联动）
 - 详见：[docs/releases/v149.md](docs/releases/v149.md)
 - 重写返修余额引擎（`computeRepairBalances149`），按原单 + 设备行（`lineId`）+ 返修方向独立核算余额，修复同店多笔返修串单消警、填寄回单号误判闭环、以及「无缺件」备注误报问题。
