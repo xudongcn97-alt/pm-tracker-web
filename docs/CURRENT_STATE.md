@@ -10,7 +10,7 @@
 | 环境 / 分支 | 当前版本 | 最新状态 | 说明 |
 |---|---|---|---|
 | **正式链接 `go/index.html`** | **`v148`**（`2026-12-25`） | 线上基线 `https://xudongcn97-alt.github.io/pm-tracker-web/go/?sharecode=SH5FFBISHJ`（SHA-256 `8c1e886b…`） | 唯一正式版基线，零改动保留；未获明确确认前严禁覆盖 |
-| **测试链接 `test/index.html`** | **`v149`**（`2026-12-25`） | 待验收 `https://xudongcn97-alt.github.io/pm-tracker-web/test/?sharecode=SH5FFBISHJ` | 严格基于正式版 `v148` 增量叠加：设备配置空态 42px 单行收紧 + 移动端现场施工专项精调 + 一体紧贴表格列表 + 四档分辨率展开双栏优化（1920/2560/iPhone 18 Pro，面板压至 439px） |
+| **测试链接 `test/index.html`** | **`v149`**（`2026-12-25`） | 待验收 `https://xudongcn97-alt.github.io/pm-tracker-web/test/?sharecode=SH5FFBISHJ` | 严格基于正式版 `v148` 增量叠加：设备配置空态 42px 单行收紧 + 移动端现场施工专项精调 + 一体紧贴表格列表 + 四档分辨率双栏 0px 齐平 + 设备清单 OCR 84 张真实样本训练提速（单表 ~45s→2.1s、成本表尺寸 72/72 全核验、配件 0→63 命中、`/test/` 自动回退 `../go/assets135/`） |
 | **仓库源码 `src/`（编辑端 + 访客端）** | **`v149`**（`2026-12-25`） | 与 `test/index.html` 完全一致；`05-export-and-sync.js` 与 `src/shell/index.template.html` 相对正式版零改动 | `VERSION_LOG_146`、`CHANGELOG.md`、`docs/releases/v146–v149.md` 已全部收口对齐正式版主线，消除历史编号重叠 |
 | **WorkBuddy 国内入口** | 旧版（上次实查 `v130`） | 待同步最新 `go/index.html`（容器内 403 不可达） | 正式版验收确认后将同一份 `go/index.html` 同步覆盖 |
 
