@@ -328,10 +328,11 @@ async function initAll(){
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
     {
-      ver: 'v149', date: '2026-12-25', title: '设备配置空态收紧 · 移动端现场施工专项精调',
+      ver: 'v149', date: '2026-12-25', title: '设备配置空态收紧 · 移动端现场施工精调 · 列表平衡间距',
       items: [
         '「设备配置 · 技术资料」尚未录入配置时自动折叠为一行紧凑提示条（点击「＋ 新增设备配置」即时展开表单），让下方「交付与维修」顺势上提，整张项目卡在一屏内更利落（编辑端与访客端同步）。',
-        '移动端现场施工专项精调：查地址、一键拨号、复制电话、拍现场图/验收单、粘贴返修/出货单据全面放大触控热区（≥40–44px），表单输入统一 16px 防 iOS 聚焦放大，390px/320px 窄屏零换行错位与零横向溢出。'
+        '移动端现场施工专项精调：查地址、一键拨号、复制电话、拍现场图/验收单、粘贴返修/出货单据全面放大触控热区（≥40–44px），表单输入统一 16px 防 iOS 聚焦放大，390px/320px 窄屏零换行错位与零横向溢出。',
+        '项目列表卡片间距取平衡密度：桌面与手机行间缝隙统一收至 4px（修复手机端旧 10px 宽缝），内边距微调至桌面 7×13px / 手机 7×10px、进展行高 1.42，兼顾单屏展示量与阅读透气感（编辑端与访客端同步）。'
       ]
     },
     {
