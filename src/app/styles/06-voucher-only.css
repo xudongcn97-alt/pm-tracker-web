@@ -1391,9 +1391,10 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
   }
   #rc43Panel .rc43Tabs::-webkit-scrollbar{display:none}
   #rc43Panel .rc43Tab,#rc43Panel .rc43Full{
-    flex:0 0 auto;white-space:nowrap;min-height:42px!important;padding:0 11px!important;font-size:13px!important;
+    width:auto!important;flex:0 0 auto!important;white-space:nowrap;min-height:40px!important;padding:0 10px!important;font-size:13px!important;
   }
-  #rc43Panel .rc43Full{margin-left:auto}
+  #rc43Panel .rc43Full{margin-left:auto!important;font-size:12px!important;min-width:auto!important}
+  #rc43Panel .rc43Tabs .rc43Full:after{content:none!important}
 
   /* 概览主动作条（复制信息 + 编辑项目）：等高不折碎 */
   #infoSec .ov150Acts{flex-wrap:nowrap!important;gap:8px!important}
@@ -1466,4 +1467,178 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
   .rc412EmptyBadge149{background:#243245!important;color:#94A3B8!important}
   #infoSec .telLink{background:#064E3B!important;color:#A7F3D0!important;border-color:#059669!important}
 }
+
+/* ===== v149: 展开详情防占满整屏与多分辨率比例优化（1920×1080 / 2560×1440 / 2560×1600 / iPhone 18 Pro） ===== */
+@media (min-width:1180px){
+  /* 展开面板整体收紧上下留白，释放主列表视野 */
+  #listWrap #rows #rc43Panel{padding:0 14px 10px!important}
+  #rc43Panel .rc43Tabs,
+  #rc43Panel .rc44Mount{max-width:100%!important;margin-inline:auto!important}
+
+  /* 顶部 Tab、元信息行与阶段步进条纵向压缩 */
+  #rc43Panel .rc43Tabs{gap:18px!important;min-height:32px!important}
+  #rc43Panel .rc43Tab{padding:6px 2px 5px!important;font-size:12.5px!important}
+  #rc43Panel .rc43Full{font-size:11.5px!important}
+  #drawer.rc44Embedded > .dh{padding:3px 0 0!important}
+  #drawer.rc44Embedded > .dh .meta{font-size:11px!important;line-height:1.35!important}
+  #drawer.rc44Embedded #dBody{padding-top:5px!important;row-gap:6px!important}
+  #drawer.rc44Embedded .rc45Status{
+    padding-bottom:6px!important;gap:10px 16px!important;align-items:center!important
+  }
+  #drawer.rc44Embedded .stepper{padding:2px 0 0!important}
+  #drawer.rc44Embedded .stp{gap:2px!important}
+  #drawer.rc44Embedded .stpDot{width:22px!important;height:22px!important;font-size:11px!important}
+  #drawer.rc44Embedded .stpTrack{top:13px!important}
+  #drawer.rc44Embedded .stpLab{font-size:11px!important;line-height:1.25!important}
+  #drawer.rc44Embedded .stpNext{margin-top:0!important;padding:3px 8px!important;font-size:11.5px!important}
+  #drawer.rc44Embedded .rc45Status .ghint{margin-top:2px!important;font-size:11px!important;line-height:1.35!important}
+
+  /* 项目概览改为左右双栏驾驶舱：左「项目与施工总览」+ 右「设备配置 & 交付与维修」 */
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left{
+    display:grid!important;
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;
+    gap:10px 12px!important;
+    align-items:start!important;
+  }
+  /* 进入编辑表单时自动恢复单栏宽幅，避免输入框挤压 */
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left:has(.ieForm, .rc412Form){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+
+  /* 左栏：项目与施工总览紧凑比例（总包电话加宽，其余三项紧凑同行） */
+  #drawer #dBody .pm136Overview{border-radius:10px!important;order:1!important}
+  #drawer #dBody .pm136Overview .ov150Card > .secHead{
+    min-height:34px!important;padding:5px 12px!important
+  }
+  #drawer #dBody .pm136Overview .ov150Card > .secHead h4{font-size:13.5px!important}
+  #drawer #dBody .pm136Overview .ov150Body{padding:8px 12px 10px!important;gap:7px!important}
+  #drawer #dBody .pm136Overview .ov150Core{gap:6px!important}
+  #drawer #dBody .pm136Overview .ov150AddrRow{padding:5px 10px!important}
+  #drawer #dBody .pm136Overview .ov150AddrVal{font-size:13px!important;line-height:1.35!important}
+  #drawer #dBody .pm136Overview .ov150Grid{
+    grid-template-columns:minmax(190px,1.65fr) minmax(68px,.8fr) minmax(78px,.88fr) minmax(78px,.88fr)!important;
+    gap:6px 10px!important;padding-bottom:6px!important
+  }
+  #drawer #dBody .pm136Overview .ov150Grid .pm136Field dt{font-size:11px!important;margin-bottom:1px!important}
+  #drawer #dBody .pm136Overview .ov150Grid .pm136Field dd{font-size:12.5px!important;line-height:1.38!important}
+  #drawer #dBody .pm136Overview .ov150Meta{gap:4px 12px!important}
+  #drawer #dBody .pm136Overview .ov150Meta .pm136Field dt{font-size:11.5px!important}
+  #drawer #dBody .pm136Overview .ov150Meta .pm136Field dd{font-size:12.5px!important;line-height:1.4!important}
+  #drawer #dBody .pm136Overview .ov151MediaStrip{padding:5px 10px!important;margin-top:2px!important}
+
+  /* 右栏：设备配置卡片 + 交付与维修卡片对齐左栏高度 */
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip{
+    order:2!important;
+    margin:0!important;padding:0!important;border:0!important;
+    display:flex!important;flex-direction:column!important;gap:8px!important;
+    min-width:0!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149:not(.isEmpty149){
+    background:#FFFFFF;border:1px solid #D8E4F1;border-radius:10px;
+    padding:8px 11px;box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149 > h4{
+    margin:0 0 5px!important;font-size:13px!important;color:#0F172A;font-weight:600
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149.isEmpty149 > h4{
+    margin:0!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149 > .ghint{
+    display:none!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card{
+    padding:7px 9px!important;margin:0 0 6px!important;border-radius:8px!important;
+    border:1px solid #E2E8F0;background:#F8FAFC;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card > b{
+    font-size:12.5px!important;line-height:1.35!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card > .ghint{
+    margin:2px 0 5px!important;font-size:11.5px!important;line-height:1.35!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card .btn.sm{
+    min-height:26px!important;padding:2px 8px!important;font-size:11.5px!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card details{
+    margin-top:4px!important;font-size:11.5px!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip #rc412Add{
+    min-height:28px!important;padding:3px 9px!important;font-size:12px!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130{
+    margin:0!important;padding:9px 11px!important;border-radius:10px!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 header strong{
+    font-size:13.5px!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 .tools130{
+    margin-top:6px!important;gap:6px!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 .tools130 button{
+    min-height:30px!important;padding:4px 10px!important;font-size:12.5px!important;border-radius:7px!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip > .flow130 > p{
+    margin:5px 0 0!important;font-size:11.5px!important
+  }
+}
+
+/* 1920×1080 满屏与 2560×1440 / 2560×1600 高分宽屏比例优化（与列表行边缘齐平，消除两侧大留白） */
+@media (min-width:1800px){
+  #listWrap #rows #rc43Panel{padding:0 18px 10px!important}
+  #rc43Panel .rc43Tabs,
+  #rc43Panel .rc44Mount{max-width:100%!important}
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left{
+    grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)!important;
+    gap:10px 14px!important
+  }
+}
+@media (min-width:2300px){
+  #listWrap #rows #rc43Panel{padding:0 22px 11px!important}
+  #rc43Panel .rc43Tabs,
+  #rc43Panel .rc44Mount{max-width:100%!important}
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left{
+    grid-template-columns:minmax(0,1.48fr) minmax(0,1fr)!important;
+    gap:12px 16px!important
+  }
+}
+
+/* iPhone 18 Pro（402×874 / 440×956 CSS px）及现代全面屏手机专项紧凑与安全区适配 */
+@media (max-width:720px){
+  #listWrap{padding-bottom:max(16px,env(safe-area-inset-bottom))!important}
+  #listWrap #rows #rc43Panel{padding:0 8px 10px!important}
+  #drawer.rc44Embedded > .dh{padding:4px 0 0!important}
+  #drawer.rc44Embedded #dBody{padding-top:6px!important;row-gap:6px!important}
+  #drawer.rc44Embedded .rc45Status{padding-bottom:6px!important;gap:6px!important}
+  #drawer.rc44Embedded .stepper{padding:2px 0 0!important}
+  #drawer.rc44Embedded .stpDot{width:22px!important;height:22px!important;font-size:11px!important}
+  #drawer.rc44Embedded .stpTrack{top:13px!important}
+  #drawer.rc44Embedded .stpLab{font-size:10.5px!important}
+  #rc412Equip .rc412Top149 > .ghint{display:none!important}
+  #infoSec .ov150Body{padding:9px 10px 10px!important;gap:8px!important}
+  #infoSec .ov150Core{gap:7px!important}
+  #drawer #dBody .pm136Overview .ov150Grid .pm136Field:has(.telLink){grid-column:1/-1!important}
+}
+@media (min-width:360px) and (max-width:445px){
+  /* iPhone 18 Pro（402px）/ Pro Max（440px）：总包电话独占首行防换行，其余 3 项两列紧凑排布 */
+  #drawer #dBody .pm136Overview .ov150Grid,
+  #infoSec .ov150Grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px 10px!important
+  }
+}
+@media (max-width:359px){
+  #drawer #dBody .pm136Overview .ov150Grid,
+  #infoSec .ov150Grid{grid-template-columns:1fr!important}
+}
+
+@media (prefers-color-scheme: dark){
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149:not(.isEmpty149){
+    background:#1C2735!important;border-color:#314155!important
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Top149 > h4{color:#F8FAFC!important}
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #rc412Equip .rc412Card{
+    background:#16202E!important;border-color:#314155!important;color:#E2E8F0!important
+  }
+}
+
 
