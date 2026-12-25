@@ -1155,7 +1155,7 @@ function rc419Install(r){
   if(g.heads.length!==1){parts.push('<div>配置存在并行版本，请先核对</div>');continue}
   const v=g.heads[0];if(v.archived)continue;
   const d=v.data,c=rc412Calc(d);
-  const details=c?[d.cols+' × '+d.rows+' 箱',c.width+' × '+c.height+' mm',c.px+' × '+c.py+' px',c.pitchMismatch?'点间距待核对':'']:[d.quantity?'配置数量 '+d.quantity:''];
+  const details=v.imageGroup149?rc149ImageLines(v.imageGroup149):c?[d.cols+' × '+d.rows+' 箱',c.width+' × '+c.height+' mm',c.px+' × '+c.py+' px',c.pitchMismatch?'点间距待核对':'']:[d.quantity?'配置数量 '+d.quantity:''];
   parts.push('<div><b>'+esc([d.name,d.model].filter(Boolean).join(' · '))+'</b> '+esc(details.filter(Boolean).join(' · '))+'</div>');
  }
  return parts.length?'<details class="r19install"><summary>安装核对 · 当前配置 '+parts.length+' 组</summary>'+parts.join('')+'<small>仅供现场核对，实际安装和验收请按进展记录。</small></details>':'';

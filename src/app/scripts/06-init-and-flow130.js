@@ -462,7 +462,7 @@ function entries130(r){
  return items.sort((a,b)=>b.ts-a.ts).map(x=>({...x,head:!prev.has(x.id)}))
 }
 function configs130(r){return rc412Groups(r).filter(g=>g.heads.length===1&&!g.heads[0].archived).map(g=>g.heads[0])}
-function model130(v){const c=rc412Calc(v.data);return [v.data.name,v.data.model,c?c.width+'×'+c.height+' mm':''].filter(Boolean).join(' · ')}
+function model130(v){if(v.imageGroup149){const name=v.data.name+' · ',details=rc149ImageLines(v.imageGroup149),full=name+details.join('；');return full.length<=360?full:name+'同图配置（'+details.length+' 项，详见所选配置版本）'}const c=rc412Calc(v.data);return [v.data.name,v.data.model,c?c.width+'×'+c.height+' mm':''].filter(Boolean).join(' · ')}
 function pending130(x){return x.head&&!['验收','修复'].includes(x.step)}
 function title130(x){return [x.name,x.qty?'× '+x.qty:''].filter(Boolean).join(' ')}
 function label130(x){
