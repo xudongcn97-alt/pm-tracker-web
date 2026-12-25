@@ -2450,3 +2450,8 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
     --pm-float-over:0 1px 3px rgba(1,7,15,.34);
   }
 }
+
+/* Status groups stay inside a single card for each release. */
+.vl146Card .vl146Group {margin:9px 0 0}
+.vl146Card .vl146Group + .vl146Group {padding-top:8px;border-top:1px solid var(--line,#d7e1ec)}
+.vl146Card .vl146GroupTitle {font-size:12px;margin:0 0 5px;font-weight:700;color:inherit}
