@@ -249,9 +249,11 @@ async function open123(key,bundle){
   window.pmCatalog122=Object.freeze(bundle.catalog);
   window.pmRead122=async (id,small=false)=>{
     if(!ids.has(id))throw Error('影像未登记');
-    const url=new URL((small?'thumb122/':'media122/')+id+'.bin',root122);
+    const rel=(small?'thumb122/':'media122/')+id+'.bin';
+    const url=new URL(rel,root122);
     if(wb122&&code122)url.searchParams.set('sharecode',code122);
-    const r=await fetch(url,{credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+    let r=await fetch(url,{credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+    if(!r.ok&&gh122){const alt=new URL('../go/'+rel,root122);if(alt.href!==url.href)r=await fetch(alt,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)})}
     if(!r.ok)throw Error('无法读取原图');
     const data=await unpack122(await decrypt122(key,new Uint8Array(await r.arrayBuffer())));
     if(!data.startsWith('data:image/')||await sha122(new TextEncoder().encode(data))!==(small?bundle.thumbs[id]:id))throw Error('图片校验失败');
@@ -468,9 +470,11 @@ async function start122(pass,kind="auto",chosenPassword){
   window.pmCatalog122=Object.freeze(bundle.catalog);
   window.pmRead122=async (id,small=false)=>{
     if(!ids.has(id))throw Error('影像未登记');
-    const url=new URL((small?'thumb122/':'media122/')+id+'.bin',root122);
+    const rel=(small?'thumb122/':'media122/')+id+'.bin';
+    const url=new URL(rel,root122);
     if(wb122&&code122)url.searchParams.set('sharecode',code122);
-    const r=await fetch(url,{credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+    let r=await fetch(url,{credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(20000)});
+    if(!r.ok&&gh122){const alt=new URL('../go/'+rel,root122);if(alt.href!==url.href)r=await fetch(alt,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(20000)})}
     if(!r.ok)throw Error('无法读取原图');
     const data=await unpack122(await decrypt122(key,new Uint8Array(await r.arrayBuffer())));
     if(!data.startsWith('data:image/')||await sha122(new TextEncoder().encode(data))!==(small?bundle.thumbs[id]:id))throw Error('图片校验失败');
