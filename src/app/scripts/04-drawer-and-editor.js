@@ -723,12 +723,17 @@ function ov150CopyText(txt, label){
   }
 }
 function ov150ExtractParts(r){
-  const texts = [];
+  const texts = [], imagePills=[];
   try{
     if(typeof rc412Groups === 'function'){
       for(const g of rc412Groups(r)){
         const v = g.heads && g.heads[0];
-        if(v && !v.archived && v.data){
+        if(v?.imageGroup149){
+          if(g.heads.length===1&&!v.archived){const g=v.imageGroup149,detail=rc149ImageLines({...g,screens:[]}).join(' · ');
+           if(detail)imagePills.push({label:v.data.name,val:detail})}
+          continue;
+        }
+        if(v && !v.archived && v.data){ // Grouped screens and parts already travel together in the equipment summary.
           if(v.data.note) texts.push(v.data.note);
           if(v.data.model) texts.push(v.data.model);
         }
@@ -762,7 +767,8 @@ function ov150ExtractParts(r){
   if(psu) pills.push({ label:'电源', val: psu + '个' });
   if(mod) pills.push({ label:'模组', val: mod + '张' });
   if(spareMod) pills.push({ label:'备用模组', val: spareMod + '张' });
-  return { rxCard, psu, mod, spareMod, pills, text: pills.map(x=>x.label + ' ' + x.val).join(' · ') };
+  const legacyText=pills.map(x=>x.label+' '+x.val).join(' · ');
+  return {rxCard,psu,mod,spareMod,pills:[...imagePills,...pills],text:[...imagePills.map(x=>x.label+'：'+x.val),legacyText].filter(Boolean).join('；'),legacyText};
 }
 function ov150EquipSummary(r){
   let structured = [];
@@ -783,7 +789,7 @@ function buildProjectShareText150(r, mode){
   let headTitle = titleParts.join(' · ') || r.proj || ('项目 #' + (r.no || ''));
   if(r.proj && r.brand && !headTitle.includes(r.proj)) headTitle += '（' + r.proj + '）';
   const eq = ov150EquipSummary(r).text;
-  const partsTxt = ov150ExtractParts(r).text;
+  const partsTxt = ov150ExtractParts(r).legacyText; // Grouped components already appear beside their screens in eq.
   const noteParts = [m.note, r.info].map(x=>String(x||'').trim()).filter(Boolean);
   const noteJoined = [...new Set(noteParts)].join('\n');
   const planParts = [];
@@ -1213,10 +1219,15 @@ function closeDrawer(force){
 }
 // Read the same current versions as the project overview, including screens created in dev3.
 function screenList137(r){
- const active=rc412Groups(r).filter(g=>g.heads.length===1&&!g.heads[0].archived&&
+ const heads=rc412Groups(r).filter(g=>g.heads.length===1&&!g.heads[0].archived&&
    g.versions.some(v=>v.screen137===true||v.data.note==='整屏尺寸，数量按屏计'))
-   .sort((a,b)=>a.versions.at(-1).ts-b.versions.at(-1).ts).map(g=>g.heads[0].data);
- if(!active.length)return '';
+   .sort((a,b)=>a.versions.at(-1).ts-b.versions.at(-1).ts).map(g=>g.heads[0]);
+ const grouped=heads.filter(v=>v.imageGroup149).map(v=>{
+  const g=v.imageGroup149;
+  return '<section class="saved137 imageSaved149"><div><strong>'+esc(v.data.name)+'</strong></div>'+rc149ImageLines(g).map(s=>'<div class="config137"><span style="grid-column:1 / -1">'+esc(s)+'</span></div>').join('')+'</section>'
+ }).join('');
+ const active=heads.filter(v=>!v.imageGroup149).map(v=>v.data);
+ if(!active.length)return grouped;
  const isParts=it=>it&&(it.name==='配件清单'||it.model==='接收卡/电源/模组');
  const partsDetail=it=>(it.model&&it.model!=='接收卡/电源/模组'?it.model:(it.note||'')).trim();
  const extractNoteParts=note=>{
@@ -1237,7 +1248,7 @@ function screenList137(r){
   ?partsRows.map(it=>{const d=partsDetail(it);return '<div class="config137"><span>'+esc(it.name||'配件清单')+'</span><span>'+esc(d||'—')+'</span><b>'+esc(countBadge(d))+'</b></div>'})
   :noteParts.map(d=>'<div class="config137"><span>配件清单</span><span>'+esc(d)+'</span><b>'+esc(countBadge(d))+'</b></div>')
  ).join('');
- return '<section class="saved137"><div><strong>'+(hasParts?'屏幕与配件清单':'屏幕清单')+'</strong><b>'+esc(headerStat)+'</b></div>'+screenHtml+partsHtml+'</section>'
+ return grouped+'<section class="saved137"><div><strong>'+(hasParts?'屏幕与配件清单':'屏幕清单')+'</strong><b>'+esc(headerStat)+'</b></div>'+screenHtml+partsHtml+'</section>'
 }
 function equipmentGallery137(r,equip,wrap){
  const saved=screenList137(r);
