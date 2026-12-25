@@ -1075,7 +1075,8 @@ const Screen135=(()=>{
    if(!rows.length&&!partsTxt)return store.rc412Configs;
    if(!rows.length&&partsTxt){
     const id=rc412Id('cfgv_');
-    const data=rc412Normalize({name:'配件清单',type:'其他',model:'接收卡/电源/模组',quantity:'1',note:partsTxt});
+    const itemCnt=partsTxt.split(' · ').filter(Boolean).length||1;
+    const data=rc412Normalize({name:'配件清单',type:'其他',model:partsTxt.slice(0,160),quantity:String(itemCnt),note:partsTxt});
     map[id]={id,configId:rc412Id('cfg_'),projectKey:key,ts:Date.now(),archived:false,parents:[],data,screen137:true};
     rc412Validate(map);return map;
    }
