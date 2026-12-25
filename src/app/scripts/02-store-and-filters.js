@@ -134,12 +134,12 @@ function buildData(){
         entries.forEach(e=>{ if(e.date === lastDate && Number(e.ts) > mx) mx = Number(e.ts); });
         return mx;
       })(),
-      /* 「维修过」标记：手动开关优先（1=是 / 0=否），无手动记录时退回进展 fix 推断 */
+      /* 「维修过」标记：手动开关优先（1=是 / 0=否），无手动记录时退回进展 fix 或当前「维修」阶段推断 */
       repairTag: aliasKeys.some(kk=>((store.repair||{})[kk])===1)
         ? true
         : (aliasKeys.some(kk=>((store.repair||{})[kk])===0)
             ? false
-            : entries.some(e=>!!e.fix)),
+            : (entries.some(e=>!!e.fix) || stage === '维修')),
       /* 未来日期是「计划」不是「已发生」：不算停滞、不参与「今天更新」 */
       futureDate: !!(lastDate && lastDate > todayStr()),
       silent: (lastDate && lastDate <= todayStr())
@@ -252,10 +252,9 @@ function history136(sign,fix){
   document.querySelector('.toolbar').after(box);
   box.innerHTML='<button type="button" class="btn" id="signed136"></button><button type="button" class="btn" id="fixed136"></button>';
   const more=document.createElement('button');more.type='button';more.className='btn';more.id='desk136';
-  const anchor=document.getElementById('btnSign')||document.getElementById('btnCsv')||document.getElementById('btnTrash');
-  if(anchor)anchor.before(more);
+  document.getElementById('btnSign').before(more);
   more.onclick=()=>{box.classList.toggle('shown');update()};
-  function update(){const on=box.classList.contains('shown');more.textContent=on?'收起 −':'更多筛选';more.setAttribute('aria-expanded',String(on))}
+  function update(){const on=box.classList.contains('shown');more.textContent=on?'收起 −':'更多 ＋';more.setAttribute('aria-expanded',String(on))}
   update();
   box.children[0].onclick=()=>choose136('signed');
   box.children[1].onclick=()=>choose136('history');
@@ -292,10 +291,10 @@ function renderKPI(){
       choose136(k);
     };
   });
-  const scEl=document.getElementById('srcCount');if(scEl)scEl.textContent = DATA.length;
-  const snEl=document.getElementById('signN');if(snEl)snEl.textContent = signN;
+  document.getElementById('srcCount').textContent = DATA.length;
+  document.getElementById('signN').textContent = signN;
   const fixN = DATA.filter(r=>r.repairTag).length;
-  const fnEl=document.getElementById('fixN');if(fnEl)fnEl.textContent = fixN;history136(signN,fixN2);
+  document.getElementById('fixN').textContent = fixN;history136(signN,fixN2);
 }
 
 /* ============ 筛选 ============ */
@@ -340,10 +339,11 @@ function initFilters(){
   document.getElementById('btnReset').onclick = ()=>{
     resetProjectListFilters();
     render();
+    toast('已重置为默认未完成视图');
   };
   /* 视图记忆：只有用户主动切过才记住，没记过就是列表（默认值不动） */
   const savedView = wbLS('wb.view');
-  if(WB_VIEWS.indexOf(savedView) >= 0) ui.view = savedView;
+  if(WB_VIEWS.indexOf(savedView) >= 0 && savedView !== 'board') ui.view = savedView;
   if(ui.view!=='list') ui.stages = new Set();
   document.querySelectorAll('#viewSeg button').forEach(x=>x.classList.toggle('on', x.dataset.v === ui.view));
   const nt = document.getElementById('navToggle');
@@ -357,7 +357,7 @@ function initFilters(){
       const previousView = ui.view;
       ui.view = b.dataset.v;
       if(ui.view==='list') resetProjectListFilters();
-      else if(ui.view==='board' && isOpenProjectScope()) ui.stages = new Set();
+      else if(ui.view==='board' && previousView==='list' && isOpenProjectScope()) ui.stages = new Set();
       if(ui.view==='ledger'){liteProjectFilter='';liteReturn=null;}
       wbLS('wb.view', ui.view);
       document.body.classList.remove('navOpen');
@@ -420,12 +420,11 @@ function isFixOver(r){ return r.stage==='维修' && r.silent!==null && r.silent*
 function isStall(r){ return r.stage!=='已完成' && r.silent!==null && r.silent>=RISK.stall; }
 function isSleep(r){ return r.stage!=='已完成' && r.silent!==null && r.silent>RISK.sleep; }
 function missingSign(r){ return r.stage==='已安装待验收' && !imgList(r,'sign').length; }
-/* 优先级：维修超时 > 沉睡 > 停滞 > 缺单；设为「等通知(followPause)」的项目免除沉默/停滞误报 */
+/* 优先级：维修超时 > 沉睡 > 停滞 > 缺单 */
 function riskLevel(r){
   if(isFixOver(r)) return 'p0';
-  const paused = !!(r.meta && r.meta.followPause);
-  if(!paused && isSleep(r))   return 'p3';
-  if(!paused && isStall(r))   return 'p1';
+  if(isSleep(r))   return 'p3';
+  if(isStall(r))   return 'p1';
   if(missingSign(r)) return 'p2';
   return '';
 }
@@ -1119,9 +1118,6 @@ function wbBind(scope){
   if(!box) return;
   box.querySelectorAll('[data-open]').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); rc45Navigate(el.dataset.open); };
-  });
-  box.querySelectorAll('[data-open-prog]').forEach(el=>{
-    el.onclick = ev=>{ ev.stopPropagation(); rc45Navigate(el.dataset.openProg, false, 'progress'); };
   });
   box.querySelectorAll('.liteWbProjectMain').forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rc45Navigate(el.dataset.open);}});
   box.querySelectorAll('[data-lite-device]').forEach(el=>el.onclick=e=>{e.stopPropagation();liteOpenDevice(el.dataset.liteDevice);});

@@ -140,12 +140,7 @@ async function uploadToProject(r, kind, files, zone, auto){
   if(dup.length) msg += '，跳过 '+dup.length+' 张重复';
   if(errs.length) msg += '，'+errs.length+' 个不合格';
   if(fail) msg += '，'+fail+' 张处理失败';
-  const latestR = DATA.find(x=>x.k===r.k) || r;
-  if(kind==='sign' && n>0 && !isClosed(latestR)){
-    toast(msg + ' · 是否标记项目为已完成？', { label:'标记已完成', fn:()=> setStage(r.k, '已完成') });
-  }else{
-    toast(msg);
-  }
+  toast(msg);
   } finally{
     zone.classList.remove('busy');
   }
@@ -314,79 +309,12 @@ function stageStepperHTML(r){
   '</div>';
 }
 
-function addDays148(n){
-  const d = new Date(todayStr() + 'T12:00:00');
-  d.setDate(d.getDate() + n);
-  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-}
-function nextMon148(){
-  const d = new Date(todayStr() + 'T12:00:00');
-  const delta = (8 - d.getDay()) % 7 || 7;
-  d.setDate(d.getDate() + delta);
-  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
-}
-function followBarHTML148(r){
-  const m = r.meta || {};
-  const fd = m.followDate || '';
-  const paused = !!m.followPause;
-  const status = paused
-    ? '<span class="fbStat148 paused">等通知（已静音停滞）</span>'
-    : fd ? '<span class="fbStat148 on">下次跟进 ' + esc(fd) + '</span>' : '<span class="fbStat148">未设跟进日</span>';
-  return '<div class="followBar148" id="followBar148">' +
-    status +
-    '<div class="fbBtns148">' +
-      '<button type="button" class="fbBtn148" data-fb148="tmr">明天</button>' +
-      '<button type="button" class="fbBtn148" data-fb148="3d">3天后</button>' +
-      '<button type="button" class="fbBtn148" data-fb148="mon">下周一</button>' +
-      '<input type="date" class="fbDate148" id="fbDate148" value="' + esc(fd) + '" title="指定下次跟进日期">' +
-      '<button type="button" class="fbBtn148' + (paused ? ' on' : '') + '" data-fb148="pause">等通知</button>' +
-      (fd || paused ? '<button type="button" class="fbBtn148 clear" data-fb148="clear">清除</button>' : '') +
-    '</div></div>';
-}
-function setFollow148(k, nextDate, nextPause, msg){
-  const r = DATA.find(x => x.k === k);
-  if(!r) return;
-  store.meta = store.meta || {};
-  const cur = Object.assign({}, store.meta[k] || {});
-  if(nextDate) cur.followDate = nextDate; else delete cur.followDate;
-  if(nextPause) cur.followPause = true; else delete cur.followPause;
-  if(Object.keys(cur).length) store.meta[k] = cur; else delete store.meta[k];
-  saveStore(); rebuild(); render();
-  const rr = DATA.find(x => x.k === k);
-  if(rr) openDrawer(rr.idx);
-  if(msg) toast(msg);
-}
-function bindFollowBar148(r){
-  const bar = document.getElementById('followBar148');
-  if(!bar) return;
-  bar.querySelectorAll('[data-fb148]').forEach(b => {
-    b.onclick = () => {
-      const act = b.dataset.fb148;
-      if(act === 'tmr'){ const d = addDays148(1); setFollow148(r.k, d, false, '已设下次跟进：明天（' + d + '）'); }
-      else if(act === '3d'){ const d = addDays148(3); setFollow148(r.k, d, false, '已设下次跟进：3天后（' + d + '）'); }
-      else if(act === 'mon'){ const d = nextMon148(); setFollow148(r.k, d, false, '已设下次跟进：下周一（' + d + '）'); }
-      else if(act === 'pause'){
-        const now = !!(r.meta && r.meta.followPause);
-        setFollow148(r.k, '', !now, !now ? '已设为「等通知」，静音停滞预警' : '已恢复常规跟进预警');
-      }else if(act === 'clear'){
-        setFollow148(r.k, '', false, '已清除约定跟进日');
-      }
-    };
-  });
-  const inp = document.getElementById('fbDate148');
-  if(inp) inp.onchange = () => {
-    const v = (inp.value || '').trim();
-    if(v) setFollow148(r.k, v, false, '已设下次跟进：' + v);
-    else setFollow148(r.k, '', false, '已清除约定跟进日');
-  };
-}
-
 function openDrawer(idx, focus){
   const r = DATA.find(x=>String(x.idx)===String(idx)); if(!r) return;
   const k = r.k;
   if(lgEdit){toast('请先保存或取消台账编辑');return;}
   if(rc45Excluded===k&&rc43Key!==k)return;
-  if(!(rc44SheetView146&&ui.view===rc44SheetView146)&&(ui.view!=='list'||!document.querySelector('#rows .row[data-open="'+r.idx+'"]'))){rc45Navigate(r.idx,!!focus);return;}
+  if(ui.view!=='list'||!document.querySelector('#rows .row[data-open="'+r.idx+'"]')){rc45Navigate(r.idx,!!focus);return;}
   if(curKey&&curKey!==k&&rc45FormActive()){toast('请先保存或取消当前项目编辑');return;}
   if(curKey===k&&rc412Draft)return;
   if(curKey===k&&((infoEditKey===k&&document.getElementById('ieForm'))||(flowEditKey===k&&document.getElementById('flowInfoForm'))))return;
@@ -425,10 +353,6 @@ function openDrawer(idx, focus){
     </div>
     ${infoSectionHTML(r)}
     ${rc412PanelHTML(r)}
-    <div class="sec" id="flowInfoSec">
-      <div class="secHead"><h4>施工安排${r.stage==='跟进施工'&&flowEditKey!==r.k?'<span class="pm136Stage">'+esc(r.sub||'跟进')+'</span>':''}</h4>${flowEditKey===r.k?'':'<button class="btn sm" id="flowEdit" type="button">编辑流程</button>'}</div>
-      <div id="flowInfoBody">${flowInfoBodyHTML(r)}</div>
-    </div>
     ${liteProjectLedgerHTML(r)}
     <div class="sec">
       <h4><span class="hT">项目进展</span><i class="hRule"></i><span class="secN">${flowEntries(r).length} 条记录</span></h4>
@@ -443,7 +367,6 @@ function openDrawer(idx, focus){
           <label class="fixChk" title="勾选后这条标记为维修记录"><input type="checkbox" id="nFix"><span class="fixChkTxt">维修</span></label>
           <button class="btn primary sm" id="nSave">保存</button>
         </div>
-        ${followBarHTML148(r)}
       </div>
       ${timeline135(r)}
     </div>
@@ -506,7 +429,6 @@ function openDrawer(idx, focus){
   /* 流程信息：折叠 + 就地编辑（统一走 bindFlowInfo） */
   bindFlowInfo(r);
   bindInfoSection(r);
-  bindFollowBar148(r);
   rc412Render(r);
   document.querySelectorAll('[data-lite-addkind]').forEach(b=>b.onclick=()=>liteOpenProjectLedger(r,b.dataset.liteAddkind));
   document.querySelectorAll('[data-lite-case]').forEach(b=>b.onclick=()=>open26(r,b.dataset.liteCase));
@@ -553,6 +475,7 @@ function commitProjectEdit(k, data){
     rename: keys.map(kk=>[kk, (store.rename||{})[kk]]),
     brand:  keys.map(kk=>[kk, (store.brand||{})[kk]]),
     stage:  keys.map(kk=>[kk, (store.stage||{})[kk]]),
+    repair: keys.map(kk=>[kk, (store.repair||{})[kk]]),
     fields: keys.map(kk=>[kk, JSON.parse(JSON.stringify((store.fields||{})[kk] || null))])
   };
   if(r && data.proj !== undefined && String(data.proj) !== String(r.proj)){
@@ -570,6 +493,10 @@ function commitProjectEdit(k, data){
   if(stVal && r && stVal !== r.stage){
     store.stage = store.stage || {};
     keys.forEach(kk=>{ store.stage[kk] = stVal; });
+    if(stVal === '维修'){
+      store.repair = store.repair || {};
+      keys.forEach(kk=>{ store.repair[kk] = 1; });
+    }
   }
   /* 其余字段：与源表一致就撤销覆盖，保证「改回去」是真的回退；
      没动过的字段不写覆盖，避免只打开一次就留下「已修改」 */
@@ -625,6 +552,7 @@ function inlineEditHTML(r){
   const f = (id, label, val, ph, wide, tag) => `<label class="ieF${wide?' fw':''}"><span>${label}</span>${
     tag==='ta' ? `<textarea id="${id}" placeholder="${ph||''}">${esc(val||'')}</textarea>`
     : `<input id="${id}" value="${esc(val||'')}" placeholder="${ph||''}" autocomplete="off">`}</label>`;
+  const m = r.meta || {};
   return `<div class="ieForm" id="ieForm">
     <div class="ieGrid">
       ${f('ie_proj','项目名称', r.proj, '品牌 + 门店 / 商场', true)}
@@ -632,8 +560,15 @@ function inlineEditHTML(r){
       <label class="ieF"><span>当前阶段</span><select id="ie_stage">${opt(STAGES, r.stage)}</select></label>
       <label class="ieF"><span>产品类型</span><select id="ie_ptype">${opt(listOf('#fPtype'), r.ptype)}</select></label>
       <label class="ieF"><span>业务类型</span><select id="ie_biz">${opt(listOf('#fBiz'), r.biz)}</select></label>
-      ${f('ie_brand','品牌', r.brand, '示例品牌 / 示例品牌 / 話梅…')}
+      ${f('ie_brand','品牌', r.brand, '品牌名')}
       ${f('ie_city','城市', r.city, '如：上海')}
+      <div class="ieGroupTitle fw">施工与排期</div>
+      <label class="ieF"><span>安装负责人</span><input id="ie_owner" placeholder="未指派" value="${esc(r.owner||'')}" autocomplete="off"></label>
+      <label class="ieF"><span>子状态</span><select id="ie_sub" ${r.stage==='跟进施工'?'':'disabled title="仅「跟进施工」阶段可用"'}>${SUB_STAGES.map(v=>`<option value="${v}"${(r.sub||'跟进')===v?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="ieF"><span>计划进场</span><input type="date" id="ie_planStart" value="${esc(m.planStart||'')}"></label>
+      <label class="ieF"><span>计划完成</span><input type="date" id="ie_planEnd" value="${esc(m.planEnd||'')}"></label>
+      <label class="ieF fw"><span>流程备注</span><textarea id="ie_flowNote" placeholder="卡点、甲方要求、待确认事项…">${esc(m.note||'')}</textarea></label>
+      <div class="ieGroupTitle fw">现场与设备资料</div>
       ${f('ie_sup','总包联系人', r.sup, '姓名 电话；可多行', true, 'ta')}
       ${f('ie_addr','施工地址', r.addr, '省市区 + 商场 + 铺位号', true, 'ta')}
       ${f('ie_equip','设备清单', r.equip, '品牌型号 / 尺寸 / 屏体数量 / 音响 / 播放盒…', true, 'ta')}
@@ -644,7 +579,7 @@ function inlineEditHTML(r){
     <div class="ieActs">
       <button class="btn primary sm" id="ieSave">保存修改</button>
       <button class="btn sm" id="ieCancel">取消</button>
-      <span class="hint">保存后在本机生效</span>
+      <span class="hint">Esc 取消 · Ctrl/⌘+Enter 保存</span>
     </div>
   </div>`;
 }
@@ -668,14 +603,28 @@ async function saveInlineEdit(k){
     addr: v('ie_addr'), equip: v('ie_equip'), fault: v('ie_fault'),
     spare: v('ie_spare'), info: v('ie_info')
   };
+  const m0 = r.meta || {};
+  const nextFlow = {
+    owner: v('ie_owner'),
+    sub: v('ie_sub') || '',
+    planStart: v('ie_planStart'),
+    planEnd: v('ie_planEnd'),
+    note: v('ie_flowNote')
+  };
+  if(nextFlow.planStart && nextFlow.planEnd && nextFlow.planStart > nextFlow.planEnd){
+    toast('计划进场不能晚于计划完成'); return;
+  }
 
-  /* 一点没改就别写盘：以前会照样覆盖一遍，看不出「保存成功」和「什么都没发生」的区别 */
-  /* 换行与连续空格不算改动：源表里「姓名\n电话\n总包」这种多行文本，
-     用单行控件读回来会被压成一行，逐字符比较就会误判成「改过了」 */
+  /* 一点没改就别写盘 */
   const nrm = t => String(t === undefined || t === null ? '' : t)
     .replace(/\r\n/g, '\n').replace(/[ \t\u3000]+/g, ' ').trim();
-  const same = Object.keys(next).every(f=> nrm(r[f]) === nrm(next[f]));
-  if(same){
+  const baseSame = Object.keys(next).every(f=> nrm(r[f]) === nrm(next[f]));
+  const flowSame = nrm(r.owner) === nrm(nextFlow.owner)
+    && (next.stage !== '跟进施工' || nrm(r.sub || '跟进') === nrm(nextFlow.sub || '跟进'))
+    && nrm(m0.planStart) === nrm(nextFlow.planStart)
+    && nrm(m0.planEnd) === nrm(nextFlow.planEnd)
+    && nrm(m0.note) === nrm(nextFlow.note);
+  if(baseSame && flowSame){
     infoEditKey = null; infoDirty = false;
     reopenDrawerKeepScroll(k);
     toast('没有检测到修改');
@@ -695,6 +644,22 @@ async function saveInlineEdit(k){
   }
 
   const snap = commitProjectEdit(k, next);
+  const metaKeys = r.aliasKeys || [k];
+  const metaSnap = metaKeys.map(kk => [kk, store.meta && Object.prototype.hasOwnProperty.call(store.meta, kk) ? Object.assign({}, store.meta[kk]) : undefined]);
+  if(!flowSame){
+    store.meta = store.meta || {};
+    const metaPatch = {
+      owner: nextFlow.owner,
+      planStart: nextFlow.planStart,
+      planEnd: nextFlow.planEnd,
+      note: nextFlow.note
+    };
+    if(next.stage === '跟进施工'){
+      metaPatch.sub = nextFlow.sub || '跟进';
+      metaPatch.subManual = 1;
+    }
+    metaKeys.forEach(kk=>{ store.meta[kk] = Object.assign({}, store.meta[kk]||{}, metaPatch); });
+  }
   const wrote = saveStore();
   infoEditKey = null; infoDirty = false;
   rebuild(); render();
@@ -706,7 +671,9 @@ async function saveInlineEdit(k){
     snap.rename.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.rename||{})[kk]; else store.rename[kk] = vv; });
     snap.brand.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.brand||{})[kk]; else store.brand[kk] = vv; });
     snap.stage.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.stage||{})[kk]; else store.stage[kk] = vv; });
+    (snap.repair||[]).forEach(([kk,vv])=>{ if(vv===undefined) delete (store.repair||{})[kk]; else { store.repair = store.repair || {}; store.repair[kk] = vv; } });
     snap.fields.forEach(([kk,vv])=>{ if(vv===null) delete (store.fields||{})[kk]; else store.fields[kk] = vv; });
+    metaSnap.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.meta||{})[kk]; else { store.meta = store.meta || {}; store.meta[kk] = vv; } });
     saveStore(); rebuild(); render();
     reopenDrawerKeepScroll(k);
     toast('已撤销修改');
@@ -739,52 +706,239 @@ function display136(label,value,empty='',kind=''){
  const dial=phone?' <a class="telLink" href="tel:'+phone+'">拨号</a>':'';
  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+dial+'</dd></div>';
 }
-function copyText146(text, okMsg){
-  const s = String(text||'').trim();
-  if(!s){ toast('没有可复制的内容'); return; }
-  const done = ()=>toast(okMsg || '已复制到剪贴板');
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(s).then(done).catch(()=>{
-      const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();
-      try{document.execCommand('copy');done();}catch(e){toast('复制失败，请手动选择');}
-      ta.remove();
-    });
+function ov150CopyText(txt, label){
+  const s = String(txt || '').trim();
+  if(!s){ toast('暂无可复制的内容'); return; }
+  const done = ()=> toast(label ? '已复制' + label : '已复制到剪贴板');
+  if(typeof copyText146 === 'function'){
+    copyText146(s, label || '项目信息');
     return;
   }
-  const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');done();}catch(e){toast('复制失败，请手动选择');}
-  ta.remove();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(s).then(done).catch(()=>{
+      try{ const ta=document.createElement('textarea'); ta.value=s; ta.style.cssText='position:fixed;opacity:0;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){ toast('复制失败，请手动选中复制'); }
+    });
+  }else{
+    try{ const ta=document.createElement('textarea'); ta.value=s; ta.style.cssText='position:fixed;opacity:0;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){ toast('复制失败，请手动选中复制'); }
+  }
 }
-function buildDispatchText146(r){
-  if(!r) return '';
+function ov150ExtractParts(r){
+  const texts = [];
+  try{
+    if(typeof rc412Groups === 'function'){
+      for(const g of rc412Groups(r)){
+        const v = g.heads && g.heads[0];
+        if(v && !v.archived && v.data){
+          if(v.data.note) texts.push(v.data.note);
+          if(v.data.model) texts.push(v.data.model);
+        }
+      }
+    }
+  }catch(e){}
   const m = r.meta || {};
-  const lines = [];
-  lines.push('项目：' + (r.proj || '—') + (r.noLabel || r.no ? '（' + (r.noLabel || r.no) + '）' : ''));
-  if(r.city || r.addr) lines.push('地址：' + [r.city, r.addr].filter(Boolean).join(' '));
-  if(m.sitePerson || r.person) lines.push('现场联系人：' + (m.sitePerson || r.person));
-  if(r.sup) lines.push('总包联系人：' + r.sup);
-  if(r.owner) lines.push('安装负责人：' + r.owner);
-  if(m.planStart) lines.push('计划进场：' + m.planStart);
-  const cfgList = typeof rc412Groups === 'function'
-    ? rc412Groups(r).filter(g=>g.heads.length===1&&!g.heads[0].archived).map(g=>{
-        const d=g.heads[0].data||{};
-        return [d.name,d.model,d.quantity?'×'+d.quantity:''].filter(Boolean).join(' ');
-      }).filter(Boolean)
-    : [];
-  const equipTxt = cfgList.length ? cfgList.join('；') : (r.equip || '').trim();
-  if(equipTxt) lines.push('设备：' + equipTxt);
+  [r.equip, r.spare, r.info, m.note].forEach(x=>{ if(x) texts.push(String(x)); });
+  const joined = texts.join('\n').normalize('NFKC').replace(/[＊✕✖]/g,'*');
+  const pick = (re, src=joined)=>{
+    const mm = src.match(re);
+    if(!mm) return '';
+    const n = Number(mm[1]);
+    return Number.isFinite(n) && n > 0 && n <= 100000 ? String(Math.round(n)) : '';
+  };
+  const spareMod = pick(/(?:备用|备品|备件)(?:\s*LED)?\s*(?:电源)?模组(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|套|pcs)?/i)
+    || pick(/(?:模组|单元板)\s*(?:备用|备品|备板)\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i)
+    || pick(/备板(?:数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|片|个|pcs)?/i);
+  const noSpare = joined.replace(/(?:备用|备品|备件)\s*(?:LED\s*)?(?:接收卡|电源(?:模组)?|模组|单元板|备板)\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
+  const rxCard = pick(/(?:接收卡|诺瓦卡|卡莱特卡|控制卡)(?:数量|张数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:张|块|个|片|pcs)?/i, noSpare);
+  const psu = pick(/(?:开关|超薄|集中)?电源(?:模组|模块)?(?:数量|个数|台数|数)?\s*[:：=×*xX]?\s*(\d{1,5})\s*(?:个|台|块|张|套|pcs)?/i, noSpare);
+  const noAxis = noSpare.replace(/(?:水平|垂直|电源)\s*模组(?:数|数量|张数|块数)?\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
+  let mod = pick(/(?:总|整屏|显示|LED)?\s*模组(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|个|pcs)?/i, noAxis);
+  if(!mod){
+    const hm = joined.match(/水平模组(?:数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
+    const vm = joined.match(/垂直模组(?:数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
+    if(hm && vm){ const tot = Number(hm[1]) * Number(vm[1]); if(tot > 0 && tot <= 100000) mod = String(tot); }
+  }
+  const pills = [];
+  if(rxCard) pills.push({ label:'接收卡', val: rxCard + '张' });
+  if(psu) pills.push({ label:'电源', val: psu + '个' });
+  if(mod) pills.push({ label:'模组', val: mod + '张' });
+  if(spareMod) pills.push({ label:'备用模组', val: spareMod + '张' });
+  return { rxCard, psu, mod, spareMod, pills, text: pills.map(x=>x.label + ' ' + x.val).join(' · ') };
+}
+function ov150EquipSummary(r){
+  let structured = [];
+  try{
+    if(typeof rc412Summary === 'function') structured = rc412Summary(r) || [];
+  }catch(e){}
+  if(structured.length) return { text: structured.join('；'), fromConfig: true };
+  const raw = String(r.equip || '').trim();
+  return { text: raw, fromConfig: false };
+}
+function ov150PhoneOf(v){
+  const m = String(v || '').match(/1[3-9][0-9]{9}/);
+  return m ? m[0] : '';
+}
+function buildProjectShareText150(r, mode){
+  const m = r.meta || {};
+  const titleParts = [r.city, r.brand || r.proj].filter(Boolean);
+  let headTitle = titleParts.join(' · ') || r.proj || ('项目 #' + (r.no || ''));
+  if(r.proj && r.brand && !headTitle.includes(r.proj)) headTitle += '（' + r.proj + '）';
+  const eq = ov150EquipSummary(r).text;
+  const partsTxt = ov150ExtractParts(r).text;
+  const noteParts = [m.note, r.info].map(x=>String(x||'').trim()).filter(Boolean);
+  const noteJoined = [...new Set(noteParts)].join('\n');
+  const planParts = [];
+  if(has136(m.planStart)) planParts.push('进场 ' + m.planStart);
+  if(has136(m.planEnd)) planParts.push('完成 ' + m.planEnd);
+
+  if(mode === 'shipping'){
+    const lines = ['【发货信息】' + headTitle];
+    if(has136(r.addr)) lines.push('收货地址：' + r.addr);
+    if(has136(r.sup)) lines.push('收货人：' + r.sup);
+    if(has136(eq)) lines.push('货品规格：' + eq);
+    if(has136(partsTxt)) lines.push('配件明细：' + partsTxt);
+    if(has136(r.spare)) lines.push('备品清单：' + r.spare);
+    if(planParts.length) lines.push('时间要求：' + planParts.join(' / '));
+    if(has136(noteJoined)) lines.push('到货/批次要求：' + noteJoined.replace(/\n+/g, '；'));
+    return lines.join('\n');
+  }
+
+  if(mode === 'full'){
+    const st = r.stage + (r.stage==='跟进施工' && r.sub ? '·' + r.sub : '');
+    const lines = ['【项目摘要】' + (r.no ? '#' + r.no + ' ' : '') + (r.proj || headTitle) + '（' + st + '）'];
+    if(has136(r.addr)) lines.push('施工地址：' + r.addr);
+    if(has136(r.sup)) lines.push('总包联系人：' + r.sup);
+    if(has136(r.owner)) lines.push('安装负责人：' + r.owner);
+    if(planParts.length) lines.push('施工计划：' + planParts.join(' / '));
+    if(has136(eq)) lines.push('设备规格：' + eq);
+    if(has136(partsTxt)) lines.push('配件数量：' + partsTxt);
+    if(has136(r.spare)) lines.push('备品：' + r.spare);
+    if(has136(r.fault)) lines.push('售后/故障：' + r.fault);
+    if(has136(noteJoined)) lines.push('流程/项目备注：' + noteJoined.replace(/\n+/g, '；'));
+    const ents = (r.entries || []).filter(x=>x && x.text);
+    if(ents.length){
+      const last = ents[ents.length - 1];
+      lines.push('最新进展：' + (last.date ? last.date + ' ' : '') + String(last.text).replace(/\s+/g, ' ').trim());
+    }
+    try{
+      if(typeof computeRepairBalances149 === 'function'){
+        const rp = computeRepairBalances149(null, todayStr());
+        const hits = (rp.openItems || []).filter(x => {
+          const p = String(x.d?.proj || '').trim();
+          return p && (p === r.proj || (r.proj && (p.includes(r.proj) || r.proj.includes(p))));
+        });
+        if(hits.length){
+          lines.push('返修未清：' + hits.map(x => (x.d?.item || '返修件') + '（' + x.summaryText + '）').join('；'));
+        }
+      }
+    }catch(e){}
+    return lines.join('\n');
+  }
+
+  // Default: dispatch (派工 / 安装版)
+  const lines = ['【安装派工】' + headTitle];
+  if(has136(r.addr)) lines.push('📍 地址：' + r.addr);
+  if(has136(r.sup)) lines.push('👤 总包：' + r.sup);
+  if(has136(r.owner)) lines.push('🛠 负责：' + r.owner);
+  if(planParts.length) lines.push('📅 计划：' + planParts.join(' / '));
+  if(has136(eq)) lines.push('🖥 设备：' + eq);
+  if(has136(partsTxt)) lines.push('🔌 配件：' + partsTxt);
+  if(has136(r.spare)) lines.push('📦 备品：' + r.spare);
+  if(has136(noteJoined)) lines.push('📝 备注：' + noteJoined.replace(/\n+/g, '；'));
   return lines.join('\n');
 }
+function display150Field(label, value, empty, kind, copyVal, copyTitle){
+  const ok = has136(value);
+  if(!ok && !empty) return '';
+  const phone = kind==='person' ? ov150PhoneOf(value) : '';
+  if(kind==='person' && (phone || String(value||'').length>9)) kind += ' longPerson';
+  const dial = phone ? ' <a class="telLink" href="tel:'+phone+'">拨号</a>' : '';
+  const cpTarget = copyVal !== undefined ? copyVal : (phone || (ok ? String(value) : ''));
+  const cpBtn = (ok && cpTarget && copyTitle) ? ' <button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(cpTarget)+'" data-ov-copy-lbl="'+esc(copyTitle)+'">复制</button>' : '';
+  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+dial+cpBtn+'</dd></div>';
+}
 function infoSectionHTML(r){
- const editing=infoEditKey===r.k;
- const detail=display136('施工地址',r.addr,'','address')+
-   display136('品牌',r.brand,'','short')+display136('城市',r.city,'','short')+
-   display136('设备清单',r.equip,'','equipment')+display136('备品',r.spare)+
-   display136('售后 / 故障',r.fault,'','wide')+display136('项目备注',r.info,'','wide');
- const body=editing?inlineEditHTML(r):detail?'<dl class="pm136Info">'+detail+'</dl>':'';
- const merged=r.mergedCount>1?'<div class="specNote">合并来源 · '+esc((r.aliasNos||[]).join(' / '))+'</div>':'';
- const action=editing?'':'<div class="secHeadActs146"><button type="button" id="copyDispatch146" class="btn sm ghost" title="一键复制项目、地址、联系人与设备摘要">复制派单</button><button type="button" id="fxEdit" class="btn sm">编辑项目</button></div>';
- return '<div class="sec" id="infoSec"><div class="secHead"><h4>项目信息</h4>'+action+'</div>'+body+merged+'</div>';
+  const editing = infoEditKey === r.k;
+  const m = r.meta || {}, active = r.stage === '跟进施工';
+  const stageBadge = r.stage === '跟进施工'
+    ? '<span class="pm136Stage">' + esc(r.sub || '跟进') + '</span>'
+    : '<span class="pm136Stage pm136StageMuted">' + esc(r.stage || '') + '</span>';
+
+  const warn = m.planEnd && (!m.planStart || m.planEnd < m.planStart)
+    ? (!m.planStart ? '计划进场日期待确认' : '计划完成早于计划进场，请核对')
+    : (m.planEnd && r.stage !== '已完成' && m.planEnd < todayStr()
+        ? '计划完成已逾期 ' + daysBetween(m.planEnd, todayStr()) + ' 天' : '');
+
+  let body = '';
+  if(editing){
+    body = inlineEditHTML(r);
+  }else{
+    const addrRow = has136(r.addr)
+      ? '<div class="ov150AddrRow"><span class="ov150AddrLbl">施工地址</span><span class="ov150AddrVal">' + esc(r.addr) + '</span><button type="button" class="ov150MiniCopy" data-ov-copy-val="' + esc(r.addr) + '" data-ov-copy-lbl="施工地址">复制地址</button></div>'
+      : '';
+    const phone = ov150PhoneOf(r.sup);
+    const coreGrid = '<dl class="ov150Grid">'
+      + display150Field('总包联系人', r.sup, active ? '未填' : '', 'person', phone || r.sup, phone ? '总包电话' : '总包联系人')
+      + display150Field('安装负责人', r.owner, active ? '未指派' : '', 'person')
+      + display150Field('计划进场', m.planStart, active ? '待定' : '', 'pm136Date')
+      + display150Field('计划完成', m.planEnd, active ? '待定' : '', 'pm136Date')
+      + '</dl>';
+
+    const eqObj = ov150EquipSummary(r);
+    const eqLabel = eqObj.fromConfig ? '设备规格' : '设备清单';
+    const metaFields = display150Field('品牌', r.brand, '', 'short')
+      + display150Field('城市', r.city, '', 'short')
+      + display150Field(eqLabel, eqObj.text, '', 'equipment')
+      + display150Field('备品', r.spare, '', '')
+      + display150Field('售后 / 故障', r.fault, '', 'wide')
+      + display150Field('项目备注', r.info, '', 'wide');
+    const partsInfo = ov150ExtractParts(r);
+    const partsStrip = partsInfo.pills.length
+      ? '<div class="ov150PartsStrip"><span class="ov150PartsLbl">关键配件</span><div class="ov150PartsPills">'
+        + partsInfo.pills.map(p=>'<span class="ov150PartPill"><em>'+esc(p.label)+'</em><b>'+esc(p.val)+'</b></span>').join('')
+        + '</div><button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(partsInfo.text)+'" data-ov-copy-lbl="配件数量">复制</button></div>'
+      : '';
+    const metaBlock = (metaFields ? '<dl class="pm136Info ov150Meta">' + metaFields + '</dl>' : '') + partsStrip;
+    const noteStrip = has136(m.note)
+      ? '<div class="ov150NoteStrip"><span class="ov150NoteLbl">流程备注</span><div class="ov150NoteVal">' + esc(m.note) + '</div></div>'
+      : '';
+    const warnHtml = warn ? '<div class="warn23">' + esc(warn) + '</div>' : '';
+    const eqImgs151 = imgList(r, 'equip'), stImgs151 = imgList(r, 'site'), sgImgs151 = imgList(r, 'sign');
+    const allImgs151 = eqImgs151.concat(stImgs151, sgImgs151);
+    const totalImgs151 = allImgs151.length;
+    const imgBreak151 = [
+      eqImgs151.length ? ('设备清单 ' + eqImgs151.length) : '',
+      stImgs151.length ? ('现场 ' + stImgs151.length) : '',
+      sgImgs151.length ? ('验收单 ' + sgImgs151.length) : ''
+    ].filter(Boolean).join(' · ');
+    const thumbs151 = totalImgs151
+      ? '<div class="ov151Thumbs">'
+        + allImgs151.slice(0, 4).map((im, idx)=>'<button type="button" class="ov151Thumb" data-ov-go-photos="1" title="' + esc(im.cap || ('影像 ' + (idx+1))) + '"><img data-ov-src="' + esc(im.src) + '" alt="" loading="lazy"></button>').join('')
+        + (totalImgs151 > 4 ? '<button type="button" class="ov151ThumbMore" data-ov-go-photos="1">+' + (totalImgs151 - 4) + '</button>' : '')
+        + '</div>'
+      : '';
+    const mediaStrip151 = '<div class="ov151MediaStrip">'
+      + '<div class="ov151MediaMeta"><span class="ov151MediaLbl">影像资料</span>'
+      + '<span class="ov151MediaSum">' + (totalImgs151 ? ('共 ' + totalImgs151 + ' 张' + (imgBreak151 ? '（' + esc(imgBreak151) + '）' : '')) : '暂无影像资料') + '</span></div>'
+      + thumbs151
+      + '<button type="button" class="ov150MiniCopy ov151GoPhotos" data-ov-go-photos="1">' + (totalImgs151 ? '查看资料 →' : '前往资料 →') + '</button>'
+      + '</div>';
+    body = '<div class="ov150Body"><div class="ov150Core">' + addrRow + coreGrid + warnHtml + '</div>' + metaBlock + noteStrip + mediaStrip151 + '</div>';
+  }
+
+  const merged = r.mergedCount > 1 ? '<div class="specNote">合并来源 · ' + esc((r.aliasNos || []).join(' / ')) + '</div>' : '';
+  const copyUI = editing ? '' : (
+    '<div class="ov150CopyWrap" id="ov150CopyWrap">'
+      + '<button type="button" id="ov150Copy" class="btn sm ov150CopyMain" title="点击直接复制派工/安装版文本">复制信息</button>'
+      + '<button type="button" id="ov150CopyToggle" class="btn sm ov150CopyDrop" aria-expanded="false" aria-haspopup="menu" title="选择转发模板">▾</button>'
+      + '<div class="ov150CopyMenu" id="ov150CopyMenu" hidden role="menu">'
+        + '<button type="button" class="ov150CopyItem" data-ov-tpl="dispatch" role="menuitem"><strong>派工 / 安装版</strong><span>发安装师傅：地址、总包电话、时间、设备与备注</span></button>'
+        + '<button type="button" class="ov150CopyItem" data-ov-tpl="shipping" role="menuitem"><strong>发货 / 物流版</strong><span>发仓库快递：收货地址、收货人、规格与批次要求</span></button>'
+        + '<button type="button" class="ov150CopyItem" data-ov-tpl="full" role="menuitem"><strong>完整项目摘要</strong><span>发内部售后：含阶段、全部信息、最新进展与未清返修</span></button>'
+      + '</div>'
+    + '</div>'
+  );
+  const action = editing ? '' : '<div class="ov150Acts">' + copyUI + '<button type="button" id="fxEdit" class="btn sm">编辑项目</button></div>';
+  return '<div class="sec ov150Card" id="infoSec"><div class="secHead"><h4>项目与施工总览' + stageBadge + '</h4>' + action + '</div>' + body + merged + '</div>';
 }
 function flowInfoBodyHTML(r){
  const m=r.meta||{},editing=flowEditKey===r.k,active=r.stage==='跟进施工';
@@ -822,8 +976,63 @@ function options23(values){return [...new Set(values.map(optionKey23).filter(Boo
 
 function bindInfoSection(r){
   const k = r.k;
-  const cp = document.getElementById('copyDispatch146');
-  if(cp) cp.onclick = ()=> copyText146(buildDispatchText146(r), '已复制派单信息');
+
+  const ovCopy = document.getElementById('ov150Copy');
+  const ovToggle = document.getElementById('ov150CopyToggle');
+  const ovMenu = document.getElementById('ov150CopyMenu');
+  const ovCloseMenu = ()=>{ if(ovMenu){ ovMenu.hidden = true; if(ovToggle) ovToggle.setAttribute('aria-expanded','false'); } };
+  if(ovCopy) ovCopy.onclick = ev=>{
+    ev.stopPropagation();
+    ovCloseMenu();
+    ov150CopyText(buildProjectShareText150(r, 'dispatch'), '「派工/安装版」');
+  };
+  if(ovToggle && ovMenu){
+    ovToggle.onclick = ev=>{
+      ev.stopPropagation();
+      const willOpen = ovMenu.hidden;
+      ovMenu.hidden = !willOpen;
+      ovToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    };
+    ovMenu.querySelectorAll('[data-ov-tpl]').forEach(btn=>{
+      btn.onclick = ev=>{
+        ev.stopPropagation();
+        const mode = btn.dataset.ovTpl || 'dispatch';
+        const names = { dispatch:'「派工/安装版」', shipping:'「发货/物流版」', full:'「完整项目摘要」' };
+        ovCloseMenu();
+        ov150CopyText(buildProjectShareText150(r, mode), names[mode] || '项目信息');
+      };
+    });
+    if(window._ov150DocClose) document.removeEventListener('click', window._ov150DocClose);
+    window._ov150DocClose = ev=>{ if(!ev.target.closest || !ev.target.closest('#ov150CopyWrap')) ovCloseMenu(); };
+    document.addEventListener('click', window._ov150DocClose);
+    if(window._ov150EscClose) document.removeEventListener('keydown', window._ov150EscClose);
+    window._ov150EscClose = ev=>{ if(ev.key === 'Escape') ovCloseMenu(); };
+    document.addEventListener('keydown', window._ov150EscClose);
+  }
+  document.querySelectorAll('#infoSec [data-ov-copy-val]').forEach(btn=>{
+    btn.onclick = ev=>{
+      ev.stopPropagation();
+      ov150CopyText(btn.dataset.ovCopyVal, btn.dataset.ovCopyLbl || '');
+    };
+  });
+  document.querySelectorAll('#infoSec [data-ov-go-photos]').forEach(btn=>{
+    btn.onclick = ev=>{
+      ev.stopPropagation();
+      if(typeof rc44SetTab === 'function'){
+        rc44SetTab('photos');
+        requestAnimationFrame(()=>document.getElementById('rc43Panel')?.scrollIntoView({behavior:'smooth', block:'nearest'}));
+      }
+    };
+  });
+  document.querySelectorAll('#infoSec img[data-ov-src]').forEach(img=>{
+    const raw = img.dataset.ovSrc;
+    if(!raw) return;
+    if(typeof thumb122 === 'function'){
+      thumb122(raw).then(u=>{ if(img.isConnected) img.src = u; }).catch(()=>{ if(img.isConnected) img.closest('.ov151Thumb')?.classList.add('err'); });
+    }else{
+      img.src = raw;
+    }
+  });
   const e = document.getElementById('fxEdit');
   if(e) e.onclick = ()=>{
     if(rc412Draft||flowEditKey){toast('请先保存或取消当前编辑');return;}
@@ -839,6 +1048,21 @@ function bindInfoSection(r){
     el.oninput = ()=>{ infoDirty = true; autosizeIe(); };
     el.onchange = ()=>{ infoDirty = true; };
   });
+  const ieStage = document.getElementById('ie_stage'), ieSub = document.getElementById('ie_sub');
+  if(ieStage && ieSub){
+    ieStage.addEventListener('change', ()=>{
+      const on = ieStage.value === '跟进施工';
+      ieSub.disabled = !on;
+      ieSub.title = on ? '' : '仅「跟进施工」阶段可用';
+    });
+  }
+  const ieFormEl = document.getElementById('ieForm');
+  if(ieFormEl){
+    ieFormEl.onkeydown = ev=>{
+      if(ev.key === 'Escape'){ ev.preventDefault(); cancelInfoEdit(k); return; }
+      if(ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)){ ev.preventDefault(); saveInlineEdit(k); }
+    };
+  }
   /* 展开后先按内容撑一次高度 */
   autosizeIe();
   const sv = document.getElementById('fxSave');
@@ -982,14 +1206,10 @@ function closeDrawer(force){
     return;
   }
   infoEditKey = null; infoDirty = false;
-  const temporary=rc45Temporary, wasSheet=rc44SheetView146;
-  rc44Park();
-  if(typeof hideDrawerSheet146==='function') hideDrawerSheet146();
-  rc44SheetView146=null;
+  const temporary=rc45Temporary;rc44Park();
   document.getElementById('drawer').classList.remove('on');
   rc43Key=null;rc43Tab='overview';curKey=null;rc45Temporary=null;rc45Excluded=null;
   if(ui.view==='list'){if(temporary)render();else rc43Apply();}
-  else if(wasSheet){render();}
 }
 // Read the same current versions as the project overview, including screens created in dev3.
 function screenList137(r){
@@ -1426,6 +1646,20 @@ function stageRestore(snap){
     else store.stage[k] = snap[k];
   });
 }
+function repairSnapshot(ks){
+  const rep = store.repair || {}, o = {};
+  ks.forEach(k=>{
+    o[k] = Object.prototype.hasOwnProperty.call(rep, k) ? rep[k] : undefined;
+  });
+  return o;
+}
+function repairRestore(snap){
+  store.repair = store.repair || {};
+  Object.keys(snap).forEach(k=>{
+    if(snap[k] === undefined) delete store.repair[k];
+    else store.repair[k] = snap[k];
+  });
+}
 function burst113(){
  try{
  if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
@@ -1451,16 +1685,18 @@ function setStageInline(k, s){
   if(ks.every(kk=>store.stage[kk] === s)) return;
   const prevAuto = r0.stageAuto || '自动';
   const snap = stageSnapshot(ks);
+  const repSnap = repairSnapshot(ks);
   ks.forEach(kk=>{ store.stage[kk] = s; });
+  if(s === '维修'){ store.repair = store.repair || {}; ks.forEach(kk=>{ store.repair[kk] = 1; }); }
   const wrote=saveStore(); {const was113=DATA.find(x=>x.k===k)?.stage;rebuild();if((wrote)&&was113&&was113!=="已完成"&&DATA.find(x=>x.k===k)?.stage==="已完成")burst113();} render();
   if(!wrote)return;
   pulseStage(k);
   const after = (DATA.find(x=>x.k===k) || {}).stage;
   toast(after === s
-      ? ('状态已改为「'+s+'」')
+      ? (s === '维修' ? '状态已改为「维修」，已自动标记「维修过」' : ('状态已改为「'+s+'」'))
       : ('已写入「'+s+'」，列表仍显示「'+(after || '—')+'」'),
     {label:'撤销', fn:()=>{
-      stageRestore(snap);
+      stageRestore(snap); repairRestore(repSnap);
       saveStore(); rebuild(); render();
       toast('已撤销，回到「'+(prevAuto)+'」');
     }});
@@ -1497,7 +1733,9 @@ function setStage(k, s){
   const ks = stageKeysOf(r0);
   if(ks.every(kk=>store.stage[kk] === s)) return;
   const snap = stageSnapshot(ks);
+  const repSnap = repairSnapshot(ks);
   ks.forEach(kk=>{ store.stage[kk] = s; });
+  if(s === '维修'){ store.repair = store.repair || {}; ks.forEach(kk=>{ store.repair[kk] = 1; }); }
   const wrote=saveStore();
   {const was113=DATA.find(x=>x.k===k)?.stage;rebuild();if((wrote)&&was113&&was113!=="已完成"&&DATA.find(x=>x.k===k)?.stage==="已完成")burst113();} render();
   const r = DATA.find(x=>x.k===k);
@@ -1505,10 +1743,10 @@ function setStage(k, s){
   if(!wrote)return;
   const after = (DATA.find(x=>x.k===k) || {}).stage;
   toast(after === s
-      ? ('状态已改为「'+s+'」')
+      ? (s === '维修' ? '状态已改为「维修」，已自动标记「维修过」' : ('状态已改为「'+s+'」'))
       : ('已写入「'+s+'」，列表仍显示「'+(after || '—')+'」'),
     {label:'撤销', fn:()=>{
-      stageRestore(snap);
+      stageRestore(snap); repairRestore(repSnap);
       saveStore(); rebuild(); render();
       const rr = DATA.find(x=>x.k===k);
       if(rr) openDrawer(rr.idx);
@@ -2174,18 +2412,26 @@ function openNewModal(){
   window.start112(true);document.querySelector("#newModal .mbody").scrollTop=0;
 }
 function closeNewModal(){window.Screen135?.reset(false); document.getElementById('newModal').classList.remove('on'); editKey = null; }
+function allocProjId151(){
+  const used = new Set((store.projects||[]).map(x=>x._id));
+  let id;
+  do { id = Date.now() * 100 + Math.floor(Math.random() * 100); }
+  while(!Number.isSafeInteger(id) || id < 1 || used.has(id));
+  return id;
+}
 async function saveNew(){
   const v = id => document.getElementById(id).value.trim();
   const proj = v('fProj');
   if(!proj){ toast('请填写项目名称'); document.getElementById('fProj').focus(); return; }
   const date = v('fDate') || todayStr();
   const note = v('fNote') || '项目建档';
-  const _id = (store.seq||0) + 1;
+  const nextSeq = (store.seq||0) + 1;
+  const _id = allocProjId151();
   const oldScreens135=store.rc412Configs;
   try{store.rc412Configs=window.Screen135.build('L'+_id)}catch(e){toast(e.message);return}
-  store.seq = _id;
+  store.seq = nextSeq;
   const obj = {
-    _id, no: v('fNo') || ('N'+String(_id).padStart(3,'0')),
+    _id, no: v('fNo') || ('N'+String(nextSeq).padStart(3,'0')),
     date, ptype: document.getElementById('fPtype').value,
     proj, brand: v('pBrand'), city: v('pCity'),
     biz: document.getElementById('fBiz').value,
@@ -2198,8 +2444,10 @@ async function saveNew(){
   store.projects = store.projects || [];
   store.projects.push(obj);
   const oldMeta135=store.meta;
+  const oldRepair151=store.repair;
   if(v('owner135')||v('start135'))store.meta={...oldMeta135,['L'+_id]:{...oldMeta135?.['L'+_id],owner:v('owner135'),planStart:v('start135')}};
-  if(!saveStore()){store.rc412Configs=oldScreens135;store.meta=oldMeta135;store.projects.pop();store.seq=_id-1;toast('项目未保存，表单及待上传图片已保留');return;}
+  if(obj.stage === '维修') store.repair={...(oldRepair151||{}), ['L'+_id]:1};
+  if(!saveStore()){store.rc412Configs=oldScreens135;store.meta=oldMeta135;store.repair=oldRepair151;store.projects.pop();store.seq=nextSeq-1;toast('项目未保存，表单及待上传图片已保留');return;}
   const pkey = 'L' + _id;
   let n = 0;
   for(const kind of ['sign','equip','site']){
@@ -2304,6 +2552,7 @@ async function saveEdit(){
     snap.rename.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.rename||{})[kk]; else store.rename[kk] = vv; });
     snap.brand.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.brand||{})[kk]; else store.brand[kk] = vv; });
     snap.stage.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.stage||{})[kk]; else store.stage[kk] = vv; });
+    (snap.repair||[]).forEach(([kk,vv])=>{ if(vv===undefined) delete (store.repair||{})[kk]; else { store.repair = store.repair || {}; store.repair[kk] = vv; } });
     snap.fields.forEach(([kk,vv])=>{ if(vv===null) delete (store.fields||{})[kk]; else store.fields[kk] = vv; });
     if(store.logs && store.logs[k]) store.logs[k].length = logsBefore;
     saveStore(); rebuild(); render();

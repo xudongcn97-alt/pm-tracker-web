@@ -89,9 +89,7 @@ function setSaveState(ok, txt){
   if(!el) return;
   const t = new Date();
   const hh = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
-  const shortTxt = txt || (ok? ('已保存 ' + hh) : '未保存');
-  el.textContent = shortTxt;
-  el.title = ok ? (shortTxt + ' · 改动自动保存') : '未保存：本地存储不可用';
+  el.textContent = txt || (ok? ('已保存 '+hh) : '未保存：本地存储不可用');
   el.className = 'saveState' + (ok? '' : ' bad');
 }
 function rc410AssociationAudit(){const aliases=new Map(),counts={projects:DATA.length,duplicateKeys:0,linked:0,candidate:0,ambiguous:0,missing:0,unmatched:0,unlinked:0,duplicateLedgerIds:0};for(const r of DATA){for(const k of new Set([r.k,...(r.aliasKeys||[])].filter(Boolean)))aliases.set(k,(aliases.get(k)||0)+1);}counts.duplicateKeys=[...aliases.values()].filter(n=>n>1).length;const ids=new Set();for(const d of lgMerge('devices')){if(ids.has(String(d.id)))counts.duplicateLedgerIds++;ids.add(String(d.id));const state=liteLink(d).state;if(Object.hasOwn(counts,state))counts[state]++;}return counts;}
@@ -1614,13 +1612,6 @@ function renderSync(){
  }else choices105(body);show136(body);
  const down=body.querySelector('#download106'),restore=body.querySelector('#restore106');
  down.disabled=restore.disabled=busy;
- const adv=document.createElement('details');adv.className='more146Bk';
- adv.innerHTML='<summary>更多导出选项（单文件 / 进展明细）</summary><div class="more146BkRow"><button type="button" class="btn sm" id="bkStandalone146">导出单文件（含数据）</button><button type="button" class="btn sm" id="bkFlowCsv146">导出进展明细 CSV</button></div>';
- body.append(adv);
- const stBtn=adv.querySelector('#bkStandalone146'),flBtn=adv.querySelector('#bkFlowCsv146');
- stBtn.disabled=flBtn.disabled=busy;
- stBtn.onclick=()=>{if(!syncBusy)exportStandalone()};
- flBtn.onclick=()=>{if(!syncBusy)flowRowsCSV()};
  const exitBtn=document.createElement('button');exitBtn.className='btn';exitBtn.textContent='返回查看';
  exitBtn.onclick=()=>document.getElementById('backRead')?.click();
  body.append(exitBtn);
