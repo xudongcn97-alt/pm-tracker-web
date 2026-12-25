@@ -327,22 +327,7 @@ async function initAll(){
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
-    {ver:"v149", date:"2026-12-26", state:"已上线测试", title:"详情页签精修与跟手滑动", items:["GitHub 测试页 · ef3bf49。","项目概览、项目进展、项目资料、业务台账改成等宽页签；只有当前项有微圆角选中底，照片数加小角标，收起按钮独立。","手机左右滑可切换相邻页签；选中底跟手移动，松手减速停靠，短划回位。保留编辑保护、垂直滚动与减少动效设置。"]},
-    {ver:"v149", date:"2026-12-26", state:"已上线测试", title:"手机概览更紧凑，资料先展示内容", items:["GitHub 测试页 · 14dcedb。","地址、联系人、排期、设备与备注保留，不折叠；轻量化复制、编辑、拨号和资料跳转按钮。","项目资料先显示已识别清单与已有图片，上传入口移到末尾。"]},
-    {ver:"v149", date:"2026-12-26", state:"已上线测试", title:"暗黑模式与列表微弧", items:["GitHub 测试页 · c5b2d3c。","补齐统计、筛选、项目详情及台账等暗黑样式；项目卡左侧状态条贴边微弧，顶部项目列表标题不加彩条。"]},
-    {ver:"v149", date:"2026-12-26", state:"已上线测试", title:"历史重复识别管理", items:["GitHub 测试页 · PR #34。","确认是重复识别后可归档重复条目并恢复；不叠加数量、不自动合并，保留有业务引用的记录。"]},
-    {ver:"v149", date:"2026-12-26", state:"已上线测试", title:"设备识别按原图归组", items:["GitHub 测试页 · PR #33。","同一张图识别出的屏幕、配件归在同一组；屏幕与配件分别计数，不把配件算成屏幕。"]},
-    {ver:"v149", date:"2026-12-26", state:"已上线测试", title:"项目列表卡片微悬浮", items:["GitHub 测试页。","手机和电脑版统一为 1 px 细缝、轻阴影和微圆角，不叠加上下边框。卡片内容与点击区域不变，状态色条和微弧保留，展开仍连成一张卡。"]},
-    {
-      ver: 'v149', date: '2026-12-25', title: '设备配置空态收紧 · 移动端精调 · 多分辨率展开 · 设备清单识别训练升级',
-      items: [
-        '「设备配置 · 技术资料」尚未录入配置时自动折叠为一行紧凑提示条（点击「＋ 新增设备配置」即时展开表单），让下方「交付与维修」顺势上提，整张项目卡在一屏内更利落（编辑端与访客端同步）。',
-        '移动端现场施工专项精调：查地址、一键拨号、复制电话、拍现场图/验收单、粘贴返修/出货单据全面放大触控热区（≥40–44px），表单输入统一 16px 防 iOS 聚焦放大，390px/320px 窄屏零换行错位与零横向溢出。',
-        '项目列表恢复经典「一体紧贴」表格排版：表头与列表无缝拼成整张圆角白卡，行与行 0px 紧贴并以 1px 细线分隔，保留自适应不截断与平衡行高（7×13px / 行高 1.42），展开详情无缝内嵌（编辑端、访客端与深色模式同步）。',
-        '展开详情防占满整屏与多分辨率比例适配（1920×1080 / 2560×1440 / 2560×1600 / iPhone 18 Pro）：桌面宽屏自动切换左右双栏（左项目总览 + 右设备配置与交付维修），面板高度减半释放上下列表视野，2K/2.5K 宽屏放宽内容容器消除两侧大留白；iPhone 18 Pro（402px）总包拨号独占首行、其余三项两列紧凑排布并适配底部安全区。',
-        '设备清单 OCR 真实样本训练与提速升级（84 张真实加密清单全量回测）：新增成本表网格分格快读与单数字神经兜底，彻底消除整表识别卡死（单栏成本表耗时由 ~45 秒降至 ~2.1 秒，提速 22 倍）；成本表屏体尺寸核验率升至 100%（72/72 栏），接收卡/电源/模组/备用模组由 0 识别提升至 63 张稳定命中，补齐报价单双向数量列与 0 值防串价保护，并修复测试链接 /test/ 加载 OCR 引擎自动回退至 ../go/assets135/。'
-      ]
-    },
+    {"ver": "v149","date": "2026-12-26","title": "项目界面、设备识别与编辑体验","groups": [{"label": "已上线测试","items": ["项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]},{"label": "待上线","items": ["手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。"]}]},
     {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
       items: [
@@ -417,10 +402,13 @@ async function initAll(){
           + VERSION_LOG_146.map((v, idx)=>(
               '<div class="vl146Card' + (idx===0?' cur':'') + '">'
               + '<div class="vl146Meta"><span class="vl146Tag">' + esc(v.ver) + '</span>'
-              + (v.state || idx===0 ? '<span class="vl146CurPill">'+esc(v.state || '当前版本')+'</span>' : '')
+              + (idx===0 ? '<span class="vl146CurPill">当前版本</span>' : '')
               + '<strong class="vl146VerTitle">' + esc(v.title) + '</strong>'
               + '<span class="vl146Date">' + esc(v.date) + '</span></div>'
-              + '<ul class="vl146List">' + v.items.map(it=>'<li>' + esc(it) + '</li>').join('') + '</ul>'
+              + (v.groups ? v.groups.map(g=>'<section class="vl146Group" aria-label="'+esc(g.label)+'">'
+                  + '<h4 class="vl146GroupTitle">'+esc(g.label)+'</h4>'
+                  + '<ul class="vl146List">'+g.items.map(it=>'<li>'+esc(it)+'</li>').join('')+'</ul></section>').join('')
+                  : '<ul class="vl146List">' + v.items.map(it=>'<li>' + esc(it) + '</li>').join('') + '</ul>')
               + '</div>'
             )).join('')
         + '</div>'
