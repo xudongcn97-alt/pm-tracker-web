@@ -2513,3 +2513,10 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 #rc412Content .rc412Trash149 > summary {cursor:pointer;min-height:34px;line-height:34px}
 #rc412Content .rc412TrashBtn149 {color:var(--danger,#a43b36)}
 @media (prefers-color-scheme:dark){#rc412Content .rc412TrashBtn149 {color:#f1a199}}
+
+#rc412Content .rc412BatchBar149 {display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 8px}
+#rc412Content .rc412BatchPick149 {display:inline-flex;align-items:center;gap:6px;min-height:34px;cursor:pointer}
+#rc412Content .rc412BatchPick149 input {width:17px;height:17px;accent-color:var(--accent)}
+@media(max-width:640px){
+ #rc412Content :is([data-cfg-batchenter],[data-cfg-batchapply],[data-cfg-batchcancel],[data-cfg-clear],[data-cfg-clearall]){min-height:38px}
+}
