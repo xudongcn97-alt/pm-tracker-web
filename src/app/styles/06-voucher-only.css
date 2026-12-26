@@ -2941,3 +2941,21 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
     --ov-read-note:#f0d69e;
   }
 }
+
+/* v149: strengthen the project name without enlarging its metadata. */
+@media screen {
+  body .main #listWrap #rows > .row.row[data-open] .pn .trow .t {
+    font-size:16px!important;
+    line-height:1.35;
+  }
+}
+@media screen and (max-width:760px) {
+  body .main #listWrap #rows > .row.row[data-open] .pn .trow .t {
+    font-size:17px!important;
+  }
+}
+@media screen and (max-width:360px) {
+  body .main #listWrap #rows > .row.row[data-open] .pn .trow .t {
+    font-size:16px!important;
+  }
+}
