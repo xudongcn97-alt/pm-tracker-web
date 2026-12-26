@@ -366,7 +366,7 @@ function openDrawer(idx, focus){
           <span class="qaH">回车即保存 · Shift+回车换行 · 日期可改</span>
         </div>
         <div class="qaRow">
-          <input type="date" id="nDate" value="${todayStr()}" title="日期">
+          <div class="qaDateField"><input type="date" id="nDate" value="${todayStr()}" title="日期"></div>
           <textarea id="nText" rows="2" placeholder="例：与总包确认 11/22 进场" title="进展内容"></textarea>
           <label class="fixChk" title="勾选后这条标记为维修记录"><input type="checkbox" id="nFix"><span class="fixChkTxt">维修</span></label>
           <button class="btn primary sm" id="nSave">保存</button>
