@@ -6442,6 +6442,102 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
     grid-area:save;margin:0;min-height:40px;min-width:44px;white-space:nowrap;
   }
 }
+
+/* v149: compact workbench filter rail + shared cold-white/ink-blue surfaces.
+   No spacing, data, font, or semantic status changes outside the filter rail. */
+#workbench .liteWbFilters {
+  flex-wrap:nowrap; min-width:0; max-width:100%; box-sizing:border-box;
+  overflow-x:auto; overflow-y:hidden; gap:4px; padding:4px 12px 5px;
+  scrollbar-width:thin; scrollbar-color:#aab8cc transparent;
+  overscroll-behavior-inline:contain; -webkit-overflow-scrolling:touch;
+}
+#workbench .liteWbFilter {
+  flex:0 0 auto; white-space:nowrap; min-height:30px;
+  padding:4px 8px; font-size:12px; line-height:1.35;
+}
+#workbench .liteWbFilter:focus-visible {outline:2px solid #2e5192; outline-offset:-2px}
+@media(max-width:640px){
+  #workbench .liteWbFilters {padding-inline:10px}
+  #workbench .liteWbFilter {min-height:34px; padding-inline:7px}
+}
+@media(prefers-color-scheme:light){
+  :root {
+    --wb-paper149:#fff; --wb-line149:#dfe4ec; --wb-raised149:#f4f6f9;
+    --wb-ink149:#2e5192; --wb-paper-shadow149:0 1px 3px rgba(29,47,76,.07);
+  }
+  body .main #listWrap #rows#rows {
+    --pm-float-card:var(--wb-paper149);
+    --pm-float-pinned:#f4f7fc;
+    --pm-float-hover:#f2f5fa;
+    --pm-float-open:#e8eef7;
+    --pm-float-panel:var(--wb-raised149);
+    --pm-float-edge:var(--wb-line149);
+    --pm-float-open-edge:#cbd6e5;
+    --pm-float-shadow:var(--wb-paper-shadow149);
+  }
+  #drawer #dBody .pm136Overview .ov150Card,
+  #drawer #dBody .rc4Panel,
+  #drawer #dBody .rc4NodeBox,
+  #board .card {
+    background-color:var(--wb-paper149)!important;
+    border-color:var(--wb-line149)!important;
+    box-shadow:var(--wb-paper-shadow149)!important;
+  }
+  #drawer #dBody .pm136Overview .ov150Card>.secHead {
+    border-bottom-color:var(--wb-line149)!important;
+  }
+  #drawer #dBody .rc412Card {
+    background-color:var(--wb-paper149)!important;
+    border-color:var(--wb-line149)!important;
+  }
+  #ledger .rc412Ticket.lgCompact146,
+  #ledger .lgEditSlip150 .rc418Paper {
+    background-color:var(--wb-paper149)!important;
+    border-block-color:var(--wb-line149)!important;
+    border-right-color:var(--wb-line149)!important;
+    box-shadow:var(--wb-paper-shadow149)!important;
+  }
+  #ledger .lgEditSlip150 .lgEditTop150 {
+    background-color:var(--wb-raised149);
+    border-bottom-color:var(--wb-line149);
+  }
+  .modal .mbox {
+    background-color:var(--wb-paper149); border-color:var(--wb-line149);
+  }
+  #drawer .btn.primary:not(:disabled), #ledger .btn.primary:not(:disabled),
+  .modal .btn.primary:not(:disabled), #newModal .btn.primary:not(:disabled) {
+    background:var(--wb-ink149); border-color:#27457c; color:#fff;
+  }
+  #drawer .btn.primary:not(:disabled):hover, #ledger .btn.primary:not(:disabled):hover,
+  .modal .btn.primary:not(:disabled):hover {background:#27457c}
+}
+@media(prefers-color-scheme:dark){
+  #workbench .liteWbFilters {scrollbar-color:#536a89 transparent}
+  #workbench .liteWbFilter.on {border-color:#83a3d4!important}
+  #workbench .liteWbFilter:focus-visible {outline-color:#a5c2ef}
+}
+
+/* v149 alignment 1226b */
+#workbench #wbTodoBox{--pad149:16px}
+#workbench #wbTodoBox :is(.wbCardH,.liteWbFilters,.hint27,.liteWbRows){padding-inline:var(--pad149)}
+#workbench #wbTodoBox .liteWbProject{padding-inline:0}
+#drawer.rc44Embedded[data-rc44-tab="progress"] #dBody [data-rc44-part="progress"]{margin-top:0!important}
+@media(max-width:760px){
+#workbench #wbTodoBox{--pad149:12px}
+#workbench #wbTodoBox .liteWbFilters{padding-block:2px 6px;scrollbar-width:none;background-image:linear-gradient(#8099b9,#8099b9),linear-gradient(#dbe3ee80,#dbe3ee80);background-repeat:no-repeat;background-origin:content-box;background-position:var(--rail-pos,0%) calc(100% + 4px),0 calc(100% + 4px);background-size:var(--rail-size,0%) 2px,100% 2px}
+#workbench #wbTodoBox .liteWbFilters::-webkit-scrollbar{display:none}
+#workbench #wbTodoBox .liteWbFilter{min-height:36px;font-size:11px}
+#ledger .lgSlipSearch150.search input#lgQ{font-size:16px!important}
+}
+@media(min-width:761px){
+#workbench #wbRepair149 .wbTd{padding-left:16px}
+body .main #listWrap .thead{padding-inline:12px!important}
+body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!important;min-height:30px!important}
+#ledger .lgSlipChips150.chips .chip{height:32px!important;min-height:32px!important}
+#ledger .rc411LgTable thead th.thDt{padding-left:17px}
+#ledger .lgCompact146 .rc415Header .rc415Date{min-width:70px}
+#ledger .lgCompact146 .rc415Header .rc415Type{min-width:74px;text-align:left}
+}
 </style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
@@ -6986,7 +7082,7 @@ function go25(r,id){
  if(!rc414ConfigRefsFor(r).items.some(x=>x.chainState==='verified'&&String(x.record.id)===id&&x.ref.configId===this.dataset.config25))return toast('引用已变化，请重新打开项目核对');
  liteOpenProjectLedger(r,null,id);
 }
-function rc412Render(r){const host=document.getElementById('rc412Content');if(!host)return;const groups=rc412Groups(r),index25=groups.length?links25(rc414ConfigRefsFor(r).items):new Map();const isEmpty=!groups.length;const sec=document.getElementById('rc412Equip');if(sec){sec.classList.toggle('isEmpty149',isEmpty);const top=sec.querySelector('.rc412Top149');if(top)top.classList.toggle('isEmpty149',isEmpty);}const fmt149=d=>{if(d.name==='配件清单'||d.model==='接收卡/电源/模组'){const p=(d.model&&d.model!=='接收卡/电源/模组'?d.model:(d.note||'')).trim();return p||'配件清单';}const base=(d.model||'其他设备')+(d.quantity?' · 数量 '+d.quantity:'');const extra=String(d.note||'').replace(/^整屏尺寸，数量按屏计[；;，,\s]*/,'').trim();return /(?:接收卡|电源|模组|备用模组)/.test(extra)?base+' · '+extra:base;};host.innerHTML=(isEmpty?'<span class="rc412EmptyBadge149">暂未录入</span>':'')+groups.map(g=>{const v=g.heads[0],c=g.heads.length===1?rc412Calc(v.data):null;return '<div class="rc412Card" data-key25="'+esc(g.versions[0].configId)+'"><b>'+esc(g.heads.length===1?v.data.name:'配置冲突 · 请核对历史版本')+'</b><div class="ghint">'+esc(g.heads.length!==1?'保留全部分支，不自动选取':v.archived?'已归档':c?c.width+' × '+c.height+' mm · '+c.px+' × '+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²':v.imageGroup149?rc149ImageLines(v.imageGroup149).join('；'):fmt149(v.data))+'</div>'+(c?.pitchMismatch?'<div class="ghint">注意：标称间距与箱体像素尺寸不一致，请核对规格。</div>':'')+(g.heads.length===1?'<button type="button" class="btn sm" data-rc412edit="'+esc(v.id)+'">编辑配置</button> <button type="button" class="btn sm ghost" data-rc412archive="'+esc(v.id)+'">'+(v.archived?'恢复配置':'归档配置')+'</button>':'')+card25(index25.get(g.versions[0].configId))+'<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.archived?'归档 · ':'')+x.data.name+' · '+JSON.stringify(x.data))+'</div>').join('')+'</details></div>';}).join('')+'<button type="button" class="btn sm" id="rc412Add">＋ 新增设备配置</button><div id="rc412Editor"></div>';host.querySelectorAll('[data-doc25]').forEach(b=>{b.dataset.config25=b.closest('[data-key25]').dataset.key25;b.onclick=()=>go25.call(b,r,b.dataset.doc25);});host.querySelector('#rc412Add').onclick=()=>rc412Edit(r,null);host.querySelectorAll('[data-rc412edit]').forEach(b=>b.onclick=()=>rc412Edit(r,store.rc412Configs[b.dataset.rc412edit]));host.querySelectorAll('[data-rc412archive]').forEach(b=>b.onclick=async()=>{if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前操作');const v=store.rc412Configs[b.dataset.rc412archive];if(!await uiConfirm(v.archived?'恢复此配置？':'归档此配置？历史仍保留。',{title:'设备配置',okText:'确认'}))return;if(curKey!==r.k||rc45FormActive()||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return;try{rc412Append(r,v.data,v,!v.archived);rc412Render(r);}catch(e){toast(e.message);}});if(rc412Draft?.key===r.k)rc412Editor(r);}
+function rc412Render(r){const host=document.getElementById('rc412Content');if(!host)return;const groups=rc412Groups(r).filter(g=>g.heads.length!==1||!g.heads[0].deleted149),index25=groups.length?links25(rc414ConfigRefsFor(r).items):new Map();const isEmpty=!groups.length;const sec=document.getElementById('rc412Equip');if(sec){sec.classList.toggle('isEmpty149',isEmpty);const top=sec.querySelector('.rc412Top149');if(top)top.classList.toggle('isEmpty149',isEmpty);}const fmt149=d=>{if(d.name==='配件清单'||d.model==='接收卡/电源/模组'){const p=(d.model&&d.model!=='接收卡/电源/模组'?d.model:(d.note||'')).trim();return p||'配件清单';}const base=(d.model||'其他设备')+(d.quantity?' · 数量 '+d.quantity:'');const extra=String(d.note||'').replace(/^整屏尺寸，数量按屏计[；;，,\s]*/,'').trim();return /(?:接收卡|电源|模组|备用模组)/.test(extra)?base+' · '+extra:base;};host.innerHTML=(isEmpty?'<span class="rc412EmptyBadge149">暂未录入</span>':'')+groups.map(g=>{const v=g.heads[0],c=g.heads.length===1?rc412Calc(v.data):null;return '<div class="rc412Card" data-key25="'+esc(g.versions[0].configId)+'"><b>'+esc(g.heads.length===1?v.data.name:'配置冲突 · 请核对历史版本')+'</b><div class="ghint">'+esc(g.heads.length!==1?'保留全部分支，不自动选取':v.archived?'已归档':c?c.width+' × '+c.height+' mm · '+c.px+' × '+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²':v.imageGroup149?rc149ImageLines(v.imageGroup149).join('；'):fmt149(v.data))+'</div>'+(c?.pitchMismatch?'<div class="ghint">注意：标称间距与箱体像素尺寸不一致，请核对规格。</div>':'')+(g.heads.length===1?'<button type="button" class="btn sm" data-rc412edit="'+esc(v.id)+'">编辑配置</button> <button type="button" class="btn sm ghost" data-rc412archive="'+esc(v.id)+'">'+(v.archived?'恢复配置':'归档配置')+'</button>':'')+card25(index25.get(g.versions[0].configId))+'<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.archived?'归档 · ':'')+x.data.name+' · '+JSON.stringify(x.data))+'</div>').join('')+'</details></div>';}).join('')+'<button type="button" class="btn sm" id="rc412Add">＋ 新增设备配置</button><div id="rc412Editor"></div>';host.querySelectorAll('[data-doc25]').forEach(b=>{b.dataset.config25=b.closest('[data-key25]').dataset.key25;b.onclick=()=>go25.call(b,r,b.dataset.doc25);});host.querySelector('#rc412Add').onclick=()=>rc412Edit(r,null);host.querySelectorAll('[data-rc412edit]').forEach(b=>b.onclick=()=>rc412Edit(r,store.rc412Configs[b.dataset.rc412edit]));host.querySelectorAll('[data-rc412archive]').forEach(b=>b.onclick=async()=>{if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前操作');const v=store.rc412Configs[b.dataset.rc412archive];if(!await uiConfirm(v.archived?'恢复此配置？':'归档此配置？历史仍保留。',{title:'设备配置',okText:'确认'}))return;if(curKey!==r.k||rc45FormActive()||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return;try{rc412Append(r,v.data,v,!v.archived);rc412Render(r);}catch(e){toast(e.message);}});if(rc412Draft?.key===r.k)rc412Editor(r);}
 function rc412Edit(r,prior){return false;if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前编辑或同步');rc412Draft={key:r.k,prior:prior?.id||null,data:prior?{...prior.data}:{name:'',type:'LED'}};rc412Editor(r);}
 function rc412Editor(r){return false;const host=document.getElementById('rc412Editor'),draft=rc412Draft;if(!host||!draft||draft.key!==r.k)return;const fields=[['name','设备名称'],['model','品牌 / 型号'],['pitch','像素间距 mm'],['width','箱体宽 mm'],['height','箱体高 mm'],['px','箱体横向像素'],['py','箱体纵向像素'],['cols','横向箱体数'],['rows','纵向箱体数'],['quantity','其他设备数量'],['note','备注']];host.innerHTML='<div class="form rc412Form"><div class="grid2"><label class="fld"><span>设备类型</span><select data-rc412field="type"><option value="LED">LED 显示屏</option><option value="其他">其他设备</option></select></label>'+fields.map(([k,l])=>'<label class="fld '+(k==='note'?'span2':'')+'" data-rc412wrap="'+k+'"><span>'+l+'</span><input data-rc412field="'+k+'" maxlength="'+(k==='note'?2000:160)+'"></label>').join('')+'</div><div class="ghint" id="rc412Preview"></div><div class="rowBtns"><button type="button" class="btn primary sm" id="rc412Save">保存配置</button><button type="button" class="btn sm" id="rc412Cancel">取消</button></div></div>';const refresh=()=>{const led=draft.data.type==='LED';host.querySelectorAll('[data-rc412wrap]').forEach(w=>{const k=w.dataset.rc412wrap;w.hidden=led?k==='quantity':['pitch','width','height','px','py','cols','rows'].includes(k);});const preview=host.querySelector('#rc412Preview');try{const v=rc412Normalize(draft.data),c=rc412Calc(v);preview.textContent=c?'自动计算：'+c.width+'×'+c.height+' mm · '+c.px+'×'+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²'+(c.pitchMismatch?' · 间距需核对':''):'设备参数已就绪';}catch(e){preview.textContent=e.message;}};host.querySelectorAll('[data-rc412field]').forEach(el=>{el.value=draft.data[el.dataset.rc412field]||'';el.oninput=()=>{draft.data[el.dataset.rc412field]=el.value;refresh();};el.onchange=el.oninput;});refresh();host.querySelector('#rc412Cancel').onclick=()=>{rc412Draft=null;rc412Render(r);};host.querySelector('#rc412Save').onclick=()=>{if(curKey!==r.k||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前操作');try{const prior=draft.prior?store.rc412Configs?.[draft.prior]:null;if(draft.prior&&!prior)throw Error('原配置版本已不存在');rc412Append(r,draft.data,prior,prior?.archived||false);rc412Draft=null;rc412Render(r);toast('设备配置已保存');}catch(e){toast(e.message);}};}
 
@@ -8317,11 +8413,11 @@ function wbWorkbenchHTML(){
  const today=todayStr(), devRows=lgMerge('devices'), model=liteWbModel(DATA,devRows,today), {counts,scopes,unlinked}=model;
  const open=model.rows.filter(scopes[liteWbScope]||scopes.all), visible=liteWbAllProjects?open:open.slice(0,6);
  const rows=visible.map(x=>liteWbProjectHTML(x,today)).join('');
- const filters='<div class="liteWbFilters" aria-label="项目跟进筛选">'+scopes27.map(([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
+ const filters='<div class="liteWbFilters" role="group" aria-label="项目跟进筛选">'+scopes27.map(([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
  const unlinkedHTML=unlinked.length?'<div class="wbCard liteWbUnlinked"><div class="wbCardH"><h3>独立设备跟进</h3><span class="wbSub">'+unlinked.length+' 条到期 · 未确认项目关联</span></div><div class="wbTodo">'+unlinked.map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.model||d.kind)+'</span><span class="wbTdS">'+esc((liteLink(d).state==='candidate'?'待确认关联 · ':'')+(d.nextAction||liteLatestText(d)||'跟进'))+'</span><span class="wbTdD '+(d.nextDate<today?'over':'today')+'">'+esc(d.nextDate)+'</span></button>').join('')+'</div></div>':'';
  const rpBal=typeof computeRepairBalances149==='function'?computeRepairBalances149(devRows,today):{openItems:[],openCount:0,anomalyCount:0};
  const repairBalHTML=rpBal.openCount?'<div class="wbCard rp149WbCard" id="wbRepair149"><div class="wbCardH"><h3>返修未清余额</h3><span class="wbSub">'+rpBal.openCount+' 笔未清'+(rpBal.anomalyCount?' · '+rpBal.anomalyCount+' 笔待核对':'')+'</span></div><div class="wbTodo">'+rpBal.openItems.slice(0,6).map(x=>'<button type="button" class="wbTd" data-lite-device="'+esc(x.id)+'"><span class="wbTdN">'+esc(x.d.proj||x.d.party||'返修单')+'</span><span class="wbTdS">'+esc(x.summaryText)+'</span><span class="wbTdD '+(x.anomalies.length?'over':'today')+'">'+esc(x.status==='pending_close'?'待结案':x.anomalies.length?'待核对':(x.days!==null?x.days+'天':'未清'))+'</span></button>').join('')+'</div></div>':'';
- return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<div class="hint27">'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</div><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+repairBalHTML+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
+ return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<div class="hint27">'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及<span style="white-space:nowrap">台账跟进日。</span>')+'</div><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+repairBalHTML+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
 }
 
 /* 待办：未完结项目按「计划完成」远近排，逾期置顶。只读 meta.planEnd，不改数据结构 */
@@ -8398,6 +8494,18 @@ function wbPaintRisk(){
 function wbBind(scope){
   const box = scope || document.getElementById('workbench');
   if(!box) return;
+ const track149=box.querySelector('.liteWbFilters');
+ if(track149){
+   const mark=()=>{
+     const span=track149.scrollWidth-track149.clientWidth;
+     track149.style.setProperty('--rail-size',span>0?(100*track149.clientWidth/track149.scrollWidth)+'%':'0%');
+     track149.style.setProperty('--rail-pos',span>0?Math.min(100,Math.max(0,track149.scrollLeft*100/span))+'%':'0%');
+   };
+   track149.addEventListener('scroll',mark,{passive:true});
+   if(window.ResizeObserver)new ResizeObserver(mark).observe(track149);
+   mark();
+ }
+
   box.querySelectorAll('[data-open]').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); rc45Navigate(el.dataset.open); };
   });
@@ -8407,8 +8515,8 @@ function wbBind(scope){
     el.onclick = ev=>{
       ev.preventDefault(); ev.stopPropagation();
       const k = el.dataset.wb;
-      if(k.startsWith('lite-scope-')){const next=k.slice(11);if(scopes27.some(([key])=>key===next)){const y=window.scrollY;liteWbScope=next;liteWbAllProjects=false;const w=document.getElementById('workbench');w.innerHTML=wbWorkbenchHTML();wbBind(w);window.scrollTo(0,y);w.querySelector('[data-wb="'+k+'"]')?.focus({preventScroll:true});}return;}
-      if(k === 'lite-project-toggle'){const y=window.scrollY;liteWbAllProjects=!liteWbAllProjects;const w=document.getElementById('workbench');w.innerHTML=wbWorkbenchHTML();wbBind(w);if(!liteWbAllProjects){document.getElementById('wbTodoBox').scrollIntoView({block:'nearest'});}else window.scrollTo(0,y);return;}
+      if(k.startsWith('lite-scope-')){const next=k.slice(11);if(scopes27.some(([key])=>key===next)){const y=window.scrollY,w=document.getElementById('workbench'),x=w.querySelector('.liteWbFilters')?.scrollLeft||0;liteWbScope=next;liteWbAllProjects=false;w.innerHTML=wbWorkbenchHTML();wbBind(w);const rail=w.querySelector('.liteWbFilters'),active=w.querySelector('[data-wb="'+k+'"]');if(rail){rail.scrollLeft=x;if(active){const a=active.getBoundingClientRect(),b=rail.getBoundingClientRect();if(a.left<b.left)rail.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)rail.scrollLeft+=a.right-b.right+4;}}window.scrollTo(0,y);active?.focus({preventScroll:true});}return;}
+      if(k === 'lite-project-toggle'){const y=window.scrollY,w=document.getElementById('workbench'),x=w.querySelector('.liteWbFilters')?.scrollLeft||0;liteWbAllProjects=!liteWbAllProjects;w.innerHTML=wbWorkbenchHTML();wbBind(w);const rail=w.querySelector('.liteWbFilters');if(rail)rail.scrollLeft=x;if(!liteWbAllProjects){document.getElementById('wbTodoBox').scrollIntoView({block:'nearest'});}else window.scrollTo(0,y);return;}
       if(k === 'risk-more'){ wbRiskOpen = true; wbPaintRisk(); return; }
       if(k === 'risk-less'){ wbRiskOpen = false; wbSleepOpen = false; wbPaintRisk(); return; }
       /* 「全部风险」= riskLevel 命中的并集（74），不能用 warnOnly：那是停滞口径（72） */
@@ -14685,7 +14793,7 @@ async function initAll(){
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
-    {"ver": "v149","date": "2026-12-26","title": "项目界面、设备识别与编辑体验","groups": [{"label": "已上线测试","items": ["项目列表顶栏：移除菜单按钮边缘露出的装饰色条；项目卡片的状态色条和筛选颜色保留。","进入页面：冷白墨蓝加载卡以霞鹜文楷突出居中的设备本地时间，日期紧随其下，加载状态保留清晰的系统字；支持浅色、暗黑和减少动效，不改变登录流程。","手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
+    {"ver":"v149","date":"2026-12-26","title":"项目界面、设备识别与编辑体验","groups":[{"label":"工作台与对齐优化 1226B","items":["工作台筛选单行横滑，保留位置与计数。手机搜索统一 16 px，调整列表、进展、返修和台账对齐。","项目列表、项目详情、设备配置、台账和编辑弹窗统一冷白墨蓝卡片视觉；保留现有密度、状态色和暗黑模式。"]},{"label":"已上线测试","items":["设备配置清单：可单独删除屏幕、配件或同图成组配置，再从本项目「已删除配置」恢复；历史、原图和已关联台账保留。","项目列表顶栏：移除菜单按钮边缘露出的装饰色条；项目卡片的状态色条和筛选颜色保留。","进入页面：冷白墨蓝加载卡以霞鹜文楷突出居中的设备本地时间，日期紧随其下，加载状态保留清晰的系统字；支持浅色、暗黑和减少动效，不改变登录流程。","手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
     {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
       items: [

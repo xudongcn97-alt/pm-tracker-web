@@ -1284,7 +1284,7 @@ function legacyOcrRows149(r){
  const groups=rc412Groups(r),rows=[];
  for(const g of groups){
   if(g.heads.length!==1||g.versions.some(v=>v.imageGroup149)||!g.versions.some(v=>v.screen137===true||v.data?.note==='整屏尺寸，数量按屏计'))continue;
-  const v=g.heads[0];if(v.projectKey!==r.k)continue;
+  const v=g.heads[0];if(v.deleted149||v.projectKey!==r.k)continue;
   const origins=[...new Set(g.versions.map(x=>x.origin137).filter(Boolean))];
   const prev=v.parents.length===1?g.versions.find(p=>p.id===v.parents[0]):null;
   const noteParts=legacyOcrNoteParts149(v);
