@@ -2547,7 +2547,6 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 
 /* v149: editorial typography only in the project overview. */
 #drawer[data-rc44-tab="overview"] #dBody {
- --ov-read149:var(--pm-ui-type);
  --ov-label149:#52677e;
  --ov-type149:#18304d;
 }
@@ -2555,41 +2554,37 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
  #drawer[data-rc44-tab="overview"] #dBody {--ov-label149:#aebed0;--ov-type149:#ecf2fa}
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(#infoSec .secHead h4,#rc412Equip .rc412Top149 > h4,#rc412Equip .flow130 > header > strong) {
- font-family:var(--ov-read149)!important;font-size:clamp(16px,1.3vw,20px)!important;
- font-weight:700!important;letter-spacing:.03em;line-height:1.42!important;color:var(--ov-type149)!important;
+ 
+ color:var(--ov-type149)!important;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .secHead h4 .pm136Stage {
- font-family:system-ui,sans-serif!important;font-size:11px!important;font-weight:550!important;letter-spacing:normal;
+ 
  vertical-align:middle;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec :is(.ov150AddrLbl,.ov150PartsLbl,.ov150NoteLbl,.pm136Field dt,.ov151MediaLabel,.ov151MediaLbl) {
- font-family:var(--ov-read149)!important;font-size:12px!important;line-height:1.4!important;font-weight:400!important;
- letter-spacing:.02em;color:var(--ov-label149)!important;
+ 
+ color:var(--ov-label149)!important;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec :is(.ov150AddrVal,.ov150NoteVal,.pm136Field dd) {
- font-family:var(--ov-read149)!important;font-size:clamp(13px,1.1vw,14.5px)!important;line-height:1.6!important;
- font-weight:400!important;letter-spacing:.005em;min-width:0;overflow-wrap:anywhere;
+ 
+ min-width:0;overflow-wrap:anywhere;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec :is(.pm136Date dd,.ov150PartPill b,.ov151MediaCount) {
- font-family:system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0;
+ font-variant-numeric:tabular-nums;
 }
-#drawer[data-rc44-tab="overview"] #dBody #infoSec :is(button,.telLink,.ov150PersonActs) {
- font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:0;
-}
+
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .ov150Core{gap:8px!important}
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .ov150Body{gap:9px!important}
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .ov151MediaStrip{margin-top:0!important}
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card > b {
- font-family:var(--ov-read149)!important;font-size:15px!important;font-weight:700!important;
- line-height:1.4!important;letter-spacing:.015em;color:var(--ov-type149)!important;
+ 
+ color:var(--ov-type149)!important;
 }
 #drawer[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card > .ghint {
- font-size:12px!important;line-height:1.5!important;
+ 
  color:var(--ov-label149)!important;margin-block:3px 7px!important;
 }
-#drawer[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card :is(button,summary) {
- font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;font-weight:450;
-}
+
 @media(min-width:1180px) {
  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left {align-items:start!important}
  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(.pm136Overview,#rc412Equip){height:auto!important}
@@ -2610,8 +2605,8 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
   padding-top:10px!important; padding-bottom:6px!important; row-gap:6px!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(#infoSec .secHead h4,#rc412Equip .rc412Top149 > h4,#rc412Equip .flow130 > header > strong) {
-  font-size:clamp(18px,1.55vw,23px)!important;font-weight:400!important;
-  line-height:1.24!important;letter-spacing:.02em;text-wrap:balance;
+  
+  text-wrap:balance;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .ov150Body {
   display:flex!important;flex-direction:column!important;gap:0!important;
@@ -2639,7 +2634,7 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec :is(.ov150AddrVal,.ov150NoteVal,.pm136Field dd) {
   max-inline-size:var(--ov-b-reading);
-  line-height:1.56!important;letter-spacing:0;text-wrap:pretty;
+  text-wrap:pretty;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card:not(:has(input:checked)) {
   padding:4px 0 2px!important;
@@ -2648,10 +2643,7 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card + .rc412Card {
   margin-top:9px!important;
 }
-#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card > b {
-  font-size:16px!important;line-height:1.25!important;font-weight:400!important;
-  letter-spacing:0;
-}
+
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card > .ghint {
   margin-block:var(--ov-b-pair) 5px!important;text-wrap:pretty;
 }
@@ -2719,8 +2711,8 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
   background:transparent!important;border:0!important;padding:1px 0!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .ov150PartPill :is(em,b) {
-  font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;
-  font-size:13px!important;font-weight:450!important;line-height:1.45!important;
+  
+  
   margin:0!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .ov150PartPill em {
@@ -2735,14 +2727,14 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipTop149 > b {
   min-width:0;overflow-wrap:anywhere;
-  color:var(--ov-type149)!important;font:400 16px/1.25 var(--ov-read149)!important;
+  color:var(--ov-type149)!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipActions149 {
   display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px 5px;flex-shrink:0;max-width:65%;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipActions149 > button {
   background:transparent!important;border:1px solid transparent!important;
-  box-shadow:none!important;font-size:12px!important;min-height:28px;
+  box-shadow:none!important;min-height:28px;
   padding:0 5px!important;margin:0!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipActions149 > button:hover {
@@ -2804,28 +2796,11 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 
 
 /* v149 list shell: one operations rail and reading roles, not a global type reset. */
-:root{
-  --pm-list-main:"Source Han Sans SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
-  --pm-list-read:var(--pm-ui-type);
-}
 #btnNewTop,#btnCsv{display:none!important}
 #side .sideActs #btnNew:not([hidden]){
   display:flex!important;align-items:center;justify-content:flex-start;
   min-height:36px;padding:6px 10px!important;
   background:#2d5285;color:#f4f8ff;border-color:#426898;
-}
-body:has(#viewSeg [data-v="list"].on) .main :is(#rows .pn .t,#rows .c-stage .badge),
-#side :is(.sbTx b,.sideNav button,#btnNew){
-  font-family:var(--pm-list-main)!important;
-}
-body:has(#viewSeg [data-v="list"].on) .main #rows .row :is(.pn .s,.c-upd,.ownsub){
-  font-family:var(--pm-list-read)!important;font-weight:400;
-}
-body:has(#viewSeg [data-v="list"].on) .main #rows .row .ldT{
-  font-family:Georgia,"Times New Roman",serif!important;font-style:italic!important;font-variant-numeric:tabular-nums;
-}
-body:has(#viewSeg [data-v="list"].on) .main #rows .row .updH{
-  font-variant-numeric:tabular-nums;
 }
 @media(max-width:760px){
   #side .sideActs #btnNew:not([hidden]),#side .pmSideTools149 > button:not([hidden]){min-height:44px}
@@ -2845,7 +2820,7 @@ body:has(#viewSeg [data-v="list"].on) .main #rows .row .updH{
   position:relative;display:inline-flex;justify-content:center;align-items:center;gap:6px;
   min-width:44px;min-height:34px;margin:0;padding:0 9px;
   border:0;border-radius:7px;background:transparent;color:var(--tool-ink);
-  font:500 12px/1.25 var(--pm-list-main);cursor:pointer;white-space:nowrap;
+  font-family:inherit;font-weight:500;font-size:12px;line-height:1.25;cursor:pointer;white-space:nowrap;
 }
 .main .topbar .pmTopTools149 > button + button::before{
   content:"";height:52%;width:1px;background:var(--tool-line);position:absolute;inset-inline-start:-1px;
@@ -2870,52 +2845,4 @@ body:has(#viewSeg [data-v="list"].on) .main #rows .row .updH{
   .main .topbar .pmTopTools149 > button{min-height:44px;width:44px;padding:0}
   .main .topbar .pmTopTools149 .pmToolText149{display:none}
   .main .topbar .pmTopTools149 #trashN{position:absolute;inset-block-start:2px;inset-inline-end:2px}
-}
-
-/* v149 typography: dense product UI in DengXian, Song only for major headings. */
-:root{
-  --pm-ui-type:"DengXian","等线","Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --pm-heading-type:"STZhongsong","华文中宋","Source Han Serif SC","Noto Serif CJK SC","Songti SC","SimSun","宋体",serif;
-  --pm-time-type:Georgia,"Times New Roman",serif;
-  --pm-text-regular:400;--pm-text-medium:600;--pm-text-strong:700;
-  --pm-list-main:var(--pm-ui-type);--pm-list-read:var(--pm-ui-type);
-}
-body{font-family:var(--pm-ui-type)!important;font-weight:var(--pm-text-regular)}
-body :is(button,input,select,textarea,summary){font-family:var(--pm-ui-type)!important}
-body :is(.side,.main,.modal){font-family:var(--pm-ui-type)}
-/* Major landmarks use Song. Project names, tab labels and badges remain easy to scan. */
-body .main .topbar .brand #viewTitle,
-body .main .wbCardH > h3,
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(#infoSec .secHead h4,#rc412Equip .rc412Top149 > h4,#rc412Equip .flow130 > header > strong),
-body :is(.modal .mh h3,.modal .mh h2){
-  font-family:var(--pm-heading-type)!important;font-weight:var(--pm-text-medium)!important;
-  letter-spacing:.015em;line-height:1.36!important;
-}
-body .main .topbar .brand #viewTitle{font-size:19px}
-body .main .wbCardH > h3{font-size:17px!important}
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody{
-  --ov-read149:var(--pm-ui-type);
-}
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .secHead h4 .pm136Stage,
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec :is(.pm136Date dd,.ov150PartPill em,.ov150PartPill b,.ov151MediaCount){
-  font-family:var(--pm-ui-type)!important;
-}
-body :is(#rows .pn .t,#side .sbTx b,#side .sideNav .on,#ledger .rc415Project,#ledger .rc415Device,.wbTdN,.liteWbProject .liteWbHead b){
-  font-weight:var(--pm-text-strong)!important;
-}
-body :is(#rows .stagePick,#side .sideNav button:not(.on),#ieForm .ieGroupTitle,.rc43Tab[aria-selected="true"],.rc44Tab[aria-selected="true"]){
-  font-weight:var(--pm-text-medium);
-}
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipTop149 > b,
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card > b{
-  font-family:var(--pm-ui-type)!important;font-weight:var(--pm-text-medium)!important;
-}
-body .main #rows .row :is(.pn .s,.c-upd,.ownsub){line-height:1.45}
-body .main #rows .row .ldT{font-family:var(--pm-time-type)!important;font-style:italic!important}
-body :is(#rows .row .updH,.ldT,#kpis .val,#ledger .rc415Date,#drawer .pm136Date){
-  font-variant-numeric:tabular-nums;
-}
-@media(max-width:760px){
-  body .main .topbar .brand #viewTitle{font-size:17px}
-  body .main .wbCardH > h3{font-size:16px!important}
 }

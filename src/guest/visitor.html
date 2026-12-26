@@ -6566,7 +6566,6 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
 
 /* v149: editorial typography only in the project overview. */
 #drawer[data-rc44-tab="overview"] #dBody {
- --ov-read149:var(--pm-ui-type);
  --ov-label149:#52677e;
  --ov-type149:#18304d;
 }
@@ -6574,41 +6573,37 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
  #drawer[data-rc44-tab="overview"] #dBody {--ov-label149:#aebed0;--ov-type149:#ecf2fa}
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(#infoSec .secHead h4,#rc412Equip .rc412Top149 > h4,#rc412Equip .flow130 > header > strong) {
- font-family:var(--ov-read149)!important;font-size:clamp(16px,1.3vw,20px)!important;
- font-weight:700!important;letter-spacing:.03em;line-height:1.42!important;color:var(--ov-type149)!important;
+ 
+ color:var(--ov-type149)!important;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .secHead h4 .pm136Stage {
- font-family:system-ui,sans-serif!important;font-size:11px!important;font-weight:550!important;letter-spacing:normal;
+ 
  vertical-align:middle;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec :is(.ov150AddrLbl,.ov150PartsLbl,.ov150NoteLbl,.pm136Field dt,.ov151MediaLabel,.ov151MediaLbl) {
- font-family:var(--ov-read149)!important;font-size:12px!important;line-height:1.4!important;font-weight:400!important;
- letter-spacing:.02em;color:var(--ov-label149)!important;
+ 
+ color:var(--ov-label149)!important;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec :is(.ov150AddrVal,.ov150NoteVal,.pm136Field dd) {
- font-family:var(--ov-read149)!important;font-size:clamp(13px,1.1vw,14.5px)!important;line-height:1.6!important;
- font-weight:400!important;letter-spacing:.005em;min-width:0;overflow-wrap:anywhere;
+ 
+ min-width:0;overflow-wrap:anywhere;
 }
 #drawer[data-rc44-tab="overview"] #dBody #infoSec :is(.pm136Date dd,.ov150PartPill b,.ov151MediaCount) {
- font-family:system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0;
+ font-variant-numeric:tabular-nums;
 }
-#drawer[data-rc44-tab="overview"] #dBody #infoSec :is(button,.telLink,.ov150PersonActs) {
- font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;letter-spacing:0;
-}
+
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .ov150Core{gap:8px!important}
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .ov150Body{gap:9px!important}
 #drawer[data-rc44-tab="overview"] #dBody #infoSec .ov151MediaStrip{margin-top:0!important}
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card > b {
- font-family:var(--ov-read149)!important;font-size:15px!important;font-weight:700!important;
- line-height:1.4!important;letter-spacing:.015em;color:var(--ov-type149)!important;
+ 
+ color:var(--ov-type149)!important;
 }
 #drawer[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card > .ghint {
- font-size:12px!important;line-height:1.5!important;
+ 
  color:var(--ov-label149)!important;margin-block:3px 7px!important;
 }
-#drawer[data-rc44-tab="overview"] #dBody #rc412Equip .rc412Card :is(button,summary) {
- font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;font-weight:450;
-}
+
 @media(min-width:1180px) {
  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .rc44Left {align-items:start!important}
  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(.pm136Overview,#rc412Equip){height:auto!important}
@@ -6629,8 +6624,8 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
   padding-top:10px!important; padding-bottom:6px!important; row-gap:6px!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(#infoSec .secHead h4,#rc412Equip .rc412Top149 > h4,#rc412Equip .flow130 > header > strong) {
-  font-size:clamp(18px,1.55vw,23px)!important;font-weight:400!important;
-  line-height:1.24!important;letter-spacing:.02em;text-wrap:balance;
+  
+  text-wrap:balance;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .ov150Body {
   display:flex!important;flex-direction:column!important;gap:0!important;
@@ -6658,7 +6653,7 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec :is(.ov150AddrVal,.ov150NoteVal,.pm136Field dd) {
   max-inline-size:var(--ov-b-reading);
-  line-height:1.56!important;letter-spacing:0;text-wrap:pretty;
+  text-wrap:pretty;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card:not(:has(input:checked)) {
   padding:4px 0 2px!important;
@@ -6667,10 +6662,7 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card + .rc412Card {
   margin-top:9px!important;
 }
-#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card > b {
-  font-size:16px!important;line-height:1.25!important;font-weight:400!important;
-  letter-spacing:0;
-}
+
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card > .ghint {
   margin-block:var(--ov-b-pair) 5px!important;text-wrap:pretty;
 }
@@ -6738,8 +6730,8 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
   background:transparent!important;border:0!important;padding:1px 0!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .ov150PartPill :is(em,b) {
-  font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;
-  font-size:13px!important;font-weight:450!important;line-height:1.45!important;
+  
+  
   margin:0!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .ov150PartPill em {
@@ -6754,14 +6746,14 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipTop149 > b {
   min-width:0;overflow-wrap:anywhere;
-  color:var(--ov-type149)!important;font:400 16px/1.25 var(--ov-read149)!important;
+  color:var(--ov-type149)!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipActions149 {
   display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1px 5px;flex-shrink:0;max-width:65%;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipActions149 > button {
   background:transparent!important;border:1px solid transparent!important;
-  box-shadow:none!important;font-size:12px!important;min-height:28px;
+  box-shadow:none!important;min-height:28px;
   padding:0 5px!important;margin:0!important;
 }
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipActions149 > button:hover {
@@ -6823,28 +6815,11 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
 
 
 /* v149 list shell: one operations rail and reading roles, not a global type reset. */
-:root{
-  --pm-list-main:"Source Han Sans SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
-  --pm-list-read:var(--pm-ui-type);
-}
 #btnNewTop,#btnCsv{display:none!important}
 #side .sideActs #btnNew:not([hidden]){
   display:flex!important;align-items:center;justify-content:flex-start;
   min-height:36px;padding:6px 10px!important;
   background:#2d5285;color:#f4f8ff;border-color:#426898;
-}
-body:has(#viewSeg [data-v="list"].on) .main :is(#rows .pn .t,#rows .c-stage .badge),
-#side :is(.sbTx b,.sideNav button,#btnNew){
-  font-family:var(--pm-list-main)!important;
-}
-body:has(#viewSeg [data-v="list"].on) .main #rows .row :is(.pn .s,.c-upd,.ownsub){
-  font-family:var(--pm-list-read)!important;font-weight:400;
-}
-body:has(#viewSeg [data-v="list"].on) .main #rows .row .ldT{
-  font-family:Georgia,"Times New Roman",serif!important;font-style:italic!important;font-variant-numeric:tabular-nums;
-}
-body:has(#viewSeg [data-v="list"].on) .main #rows .row .updH{
-  font-variant-numeric:tabular-nums;
 }
 @media(max-width:760px){
   #side .sideActs #btnNew:not([hidden]),#side .pmSideTools149 > button:not([hidden]){min-height:44px}
@@ -6866,7 +6841,7 @@ body #side .sideActs #btnNew[hidden],body #side .sideActs .pmSideTools149[hidden
   position:relative;display:inline-flex;justify-content:center;align-items:center;gap:6px;
   min-width:44px;min-height:34px;margin:0;padding:0 9px;
   border:0;border-radius:7px;background:transparent;color:var(--tool-ink);
-  font:500 12px/1.25 var(--pm-list-main);cursor:pointer;white-space:nowrap;
+  font-family:inherit;font-weight:500;font-size:12px;line-height:1.25;cursor:pointer;white-space:nowrap;
 }
 .main .topbar .pmTopTools149 > button + button::before{
   content:"";height:52%;width:1px;background:var(--tool-line);position:absolute;inset-inline-start:-1px;
@@ -6893,55 +6868,7 @@ body #side .sideActs #btnNew[hidden],body #side .sideActs .pmSideTools149[hidden
   .main .topbar .pmTopTools149 #trashN{position:absolute;inset-block-start:2px;inset-inline-end:2px}
 }
 </style>
-<style id="pm149-type-system">
-/* v149 typography: dense product UI in DengXian, Song only for major headings. */
-:root{
-  --pm-ui-type:"DengXian","等线","Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --pm-heading-type:"STZhongsong","华文中宋","Source Han Serif SC","Noto Serif CJK SC","Songti SC","SimSun","宋体",serif;
-  --pm-time-type:Georgia,"Times New Roman",serif;
-  --pm-text-regular:400;--pm-text-medium:600;--pm-text-strong:700;
-  --pm-list-main:var(--pm-ui-type);--pm-list-read:var(--pm-ui-type);
-}
-body{font-family:var(--pm-ui-type)!important;font-weight:var(--pm-text-regular)}
-body :is(button,input,select,textarea,summary){font-family:var(--pm-ui-type)!important}
-body :is(.side,.main,.modal){font-family:var(--pm-ui-type)}
-/* Major landmarks use Song. Project names, tab labels and badges remain easy to scan. */
-body .main .topbar .brand #viewTitle,
-body .main .wbCardH > h3,
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody :is(#infoSec .secHead h4,#rc412Equip .rc412Top149 > h4,#rc412Equip .flow130 > header > strong),
-body :is(.modal .mh h3,.modal .mh h2){
-  font-family:var(--pm-heading-type)!important;font-weight:var(--pm-text-medium)!important;
-  letter-spacing:.015em;line-height:1.36!important;
-}
-body .main .topbar .brand #viewTitle{font-size:19px}
-body .main .wbCardH > h3{font-size:17px!important}
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody{
-  --ov-read149:var(--pm-ui-type);
-}
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec .secHead h4 .pm136Stage,
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #infoSec :is(.pm136Date dd,.ov150PartPill em,.ov150PartPill b,.ov151MediaCount){
-  font-family:var(--pm-ui-type)!important;
-}
-body :is(#rows .pn .t,#side .sbTx b,#side .sideNav .on,#ledger .rc415Project,#ledger .rc415Device,.wbTdN,.liteWbProject .liteWbHead b){
-  font-weight:var(--pm-text-strong)!important;
-}
-body :is(#rows .stagePick,#side .sideNav button:not(.on),#ieForm .ieGroupTitle,.rc43Tab[aria-selected="true"],.rc44Tab[aria-selected="true"]){
-  font-weight:var(--pm-text-medium);
-}
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .ovEquipTop149 > b,
-body #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content .rc412Card > b{
-  font-family:var(--pm-ui-type)!important;font-weight:var(--pm-text-medium)!important;
-}
-body .main #rows .row :is(.pn .s,.c-upd,.ownsub){line-height:1.45}
-body .main #rows .row .ldT{font-family:var(--pm-time-type)!important;font-style:italic!important}
-body :is(#rows .row .updH,.ldT,#kpis .val,#ledger .rc415Date,#drawer .pm136Date){
-  font-variant-numeric:tabular-nums;
-}
-@media(max-width:760px){
-  body .main .topbar .brand #viewTitle{font-size:17px}
-  body .main .wbCardH > h3{font-size:16px!important}
-}
-</style>
+
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 
@@ -15206,7 +15133,7 @@ async function initAll(){
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
-    {"ver":"v149","date":"2026-12-26","title":"项目界面、设备识别与编辑体验","groups":[{"label":"工作台与对齐优化 1226B","items":["工作台筛选单行横滑，保留位置与计数。手机搜索统一 16 px，调整列表、进展、返修和台账对齐。","项目列表、项目详情、设备配置、台账和编辑弹窗统一冷白墨蓝卡片视觉；保留现有密度、状态色和暗黑模式。"]},{"label":"已上线测试","items":["全站字体：正文、表格、详情与控件优先用等线，Noto Sans 作为备用；主要标题优先用华文中宋。保留进展时刻斜体和启动页文楷时钟。","编辑项目：桌面表单限制最大宽度，名称、阶段、负责人和排期优先显示；短字段并排，备注按内容调整高度；手机窄屏适配，保留全部字段与原有保存逻辑。","项目列表：项目名与主控件用黑体，补充文字改用宋体，保留进展时刻斜体；定位和回收站改为右上角成组图标，新建只留左侧；去掉「有验收单」「维修过」独立筛选入口，保留相关状态和记录；隐藏列表 CSV 导出入口。","项目概览排版：采用霞鹜文楷和浅灰蓝分区，配件名称与数量统一字号；普通设备卡只保留编辑、删除，取消「更多」、常规归档和历史入口。保留已有归档的恢复、删除回收与冲突核对。","工作台筛选：默认显示全部跟进、项目逾期、待验收，其余八项在「更多」。选择后自动收起并显示当前筛选名。主界面字体和背景不变。","设备配置清单：支持多选后一次确认、一次保存；已删除配置可清除单条或清空。清除后不可在界面恢复，原图、历史及台账引用保留。","设备配置清单：可单独删除屏幕、配件或同图成组配置，再从本项目「已删除配置」恢复；历史、原图和已关联台账保留。","项目列表顶栏：移除菜单按钮边缘露出的装饰色条；项目卡片的状态色条和筛选颜色保留。","进入页面：冷白墨蓝加载卡以霞鹜文楷突出居中的设备本地时间，日期紧随其下，加载状态保留清晰的系统字；支持浅色、暗黑和减少动效，不改变登录流程。","手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
+    {"ver":"v149","date":"2026-12-26","title":"项目界面、设备识别与编辑体验","groups":[{"label":"工作台与对齐优化 1226B","items":["工作台筛选单行横滑，保留位置与计数。手机搜索统一 16 px，调整列表、进展、返修和台账对齐。","项目列表、项目详情、设备配置、台账和编辑弹窗统一冷白墨蓝卡片视觉；保留现有密度、状态色和暗黑模式。"]},{"label":"已上线测试","items":["字体：主界面与项目详情恢复原有系统字体，不再混用宋体、等线或文楷；保留新版布局、功能和启动页原有时钟。","全站字体：正文、表格、详情与控件优先用等线，Noto Sans 作为备用；主要标题优先用华文中宋。保留进展时刻斜体和启动页文楷时钟。","编辑项目：桌面表单限制最大宽度，名称、阶段、负责人和排期优先显示；短字段并排，备注按内容调整高度；手机窄屏适配，保留全部字段与原有保存逻辑。","项目列表：项目名与主控件用黑体，补充文字改用宋体，保留进展时刻斜体；定位和回收站改为右上角成组图标，新建只留左侧；去掉「有验收单」「维修过」独立筛选入口，保留相关状态和记录；隐藏列表 CSV 导出入口。","项目概览排版：采用霞鹜文楷和浅灰蓝分区，配件名称与数量统一字号；普通设备卡只保留编辑、删除，取消「更多」、常规归档和历史入口。保留已有归档的恢复、删除回收与冲突核对。","工作台筛选：默认显示全部跟进、项目逾期、待验收，其余八项在「更多」。选择后自动收起并显示当前筛选名。主界面字体和背景不变。","设备配置清单：支持多选后一次确认、一次保存；已删除配置可清除单条或清空。清除后不可在界面恢复，原图、历史及台账引用保留。","设备配置清单：可单独删除屏幕、配件或同图成组配置，再从本项目「已删除配置」恢复；历史、原图和已关联台账保留。","项目列表顶栏：移除菜单按钮边缘露出的装饰色条；项目卡片的状态色条和筛选颜色保留。","进入页面：冷白墨蓝加载卡以霞鹜文楷突出居中的设备本地时间，日期紧随其下，加载状态保留清晰的系统字；支持浅色、暗黑和减少动效，不改变登录流程。","手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
     {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
       items: [
