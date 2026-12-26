@@ -6402,6 +6402,45 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
     box-sizing:border-box;
   }
 }
+
+body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
+/* Mobile project search keep readable typing size, without a viewport zoom lock. */
+@media screen and (max-width:760px), screen and (any-pointer:coarse) {
+  body.focus109 .main .toolbar .search input#q {font-size:16px!important;min-width:0;box-sizing:border-box}
+}
+@media screen and (max-width:760px) {
+  /* Project progress: reserve real, non-overlapping cells for the native date and actions. */
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow {
+    display:grid!important;grid-template-columns:minmax(0,1fr) max-content max-content;
+    grid-template-areas:"note note note" "day repair save";align-items:stretch;gap:7px;
+    min-width:0;
+  }
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow #nText {
+    grid-area:note;min-width:0;width:100%;max-width:100%;box-sizing:border-box;
+  }
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow .qaDateField {
+    grid-area:day;display:block;min-width:0;max-width:100%;overflow:hidden;align-self:stretch;
+  }
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow #nDate {
+    display:block;box-sizing:border-box;margin:0;outline-offset:-2px;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    min-height:40px;height:100%;padding-inline:7px;
+    font-size:16px!important;overflow:hidden;
+  }
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow #nDate::-webkit-date-and-time-value {
+    margin:0;min-width:0;max-width:100%;text-align:start;
+  }
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow .fixChk {
+    grid-area:repair;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+    gap:4px;margin:0;padding-inline:7px;min-height:40px;white-space:nowrap;
+  }
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow #nFix {
+    margin:0;flex:none;
+  }
+  body #drawer.rc44Embedded[data-rc44-tab="progress"] #dBody .qaRow #nSave {
+    grid-area:save;margin:0;min-height:40px;min-width:44px;white-space:nowrap;
+  }
+}
 </style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
@@ -10928,7 +10967,7 @@ function openDrawer(idx, focus){
           <span class="qaH">回车即保存 · Shift+回车换行 · 日期可改</span>
         </div>
         <div class="qaRow">
-          <input type="date" id="nDate" value="${todayStr()}" title="日期">
+          <div class="qaDateField"><input type="date" id="nDate" value="${todayStr()}" title="日期"></div>
           <textarea id="nText" rows="2" placeholder="例：与总包确认 11/22 进场" title="进展内容"></textarea>
           <label class="fixChk" title="勾选后这条标记为维修记录"><input type="checkbox" id="nFix"><span class="fixChkTxt">维修</span></label>
           <button class="btn primary sm" id="nSave">保存</button>
@@ -14645,7 +14684,7 @@ async function initAll(){
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
-    {"ver": "v149","date": "2026-12-26","title": "项目界面、设备识别与编辑体验","groups": [{"label": "已上线测试","items": ["手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
+    {"ver": "v149","date": "2026-12-26","title": "项目界面、设备识别与编辑体验","groups": [{"label": "已上线测试","items": ["手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
     {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
       items: [
