@@ -184,7 +184,7 @@ function rc149CheckImage(g){
  }
  for(const [k,v] of Object.entries(g.parts))if(!['rxCard','psu','mod','spareMod'].includes(k)||typeof v!=='string'||!/^\d{1,6}$/.test(v))throw Error('同图配件明细异常');
 }
-function rc412Validate(map){if(!l5Obj(map))throw Error('设备配置数据格式异常');for(const [id,v] of Object.entries(map)){if(!/^cfgv_[a-f0-9]{32}$/.test(id)||!l5Obj(v)||v.id!==id||!/^cfg_[a-f0-9]{32}$/.test(v.configId)||typeof v.projectKey!=='string'||!v.projectKey||!Number.isSafeInteger(v.ts)||v.ts<=0||typeof v.archived!=='boolean'||!Array.isArray(v.parents)||v.parents.length>64||new Set(v.parents).size!==v.parents.length||!l5Obj(v.data)||!rc412Equal(v.data,rc412Normalize(v.data)))throw Error('设备配置版本格式异常');if('imageGroup149' in v)rc149CheckImage(v.imageGroup149);for(const p of v.parents){const prev=map[p];if(!prev||p===id||prev.configId!==v.configId||prev.projectKey!==v.projectKey||prev.ts>=v.ts)throw Error('设备配置历史链异常');}}const owners=new Map();for(const v of Object.values(map)){if(owners.has(v.configId)&&owners.get(v.configId)!==v.projectKey)throw Error('设备配置跨项目冲突');owners.set(v.configId,v.projectKey);}return map;}
+function rc412Validate(map){if(!l5Obj(map))throw Error('设备配置数据格式异常');for(const [id,v] of Object.entries(map)){if(!/^cfgv_[a-f0-9]{32}$/.test(id)||!l5Obj(v)||v.id!==id||!/^cfg_[a-f0-9]{32}$/.test(v.configId)||typeof v.projectKey!=='string'||!v.projectKey||!Number.isSafeInteger(v.ts)||v.ts<=0||typeof v.archived!=='boolean'||!Array.isArray(v.parents)||v.parents.length>64||new Set(v.parents).size!==v.parents.length||!l5Obj(v.data)||!rc412Equal(v.data,rc412Normalize(v.data)))throw Error('设备配置版本格式异常');if('deleted149' in v&&(v.deleted149!==true||!v.archived||v.parents.length!==1))throw Error('设备配置删除标记异常');if('imageGroup149' in v)rc149CheckImage(v.imageGroup149);for(const p of v.parents){const prev=map[p];if(!prev||p===id||prev.configId!==v.configId||prev.projectKey!==v.projectKey||prev.ts>=v.ts)throw Error('设备配置历史链异常');}}const owners=new Map();for(const v of Object.values(map)){if(owners.has(v.configId)&&owners.get(v.configId)!==v.projectKey)throw Error('设备配置跨项目冲突');owners.set(v.configId,v.projectKey);}return map;}
 function rc412Equal(a,b){return JSON.stringify(scCanon(a))===JSON.stringify(scCanon(b));}
 function rc412Merge(a,b){const next={...(a||{})};for(const [id,v] of Object.entries(b||{})){if(Object.hasOwn(next,id)&&!rc412Equal(next[id],v))throw Error('设备配置版本ID内容冲突，停止合并');next[id]=l5Clone(v);}return rc412Validate(next);}
 
@@ -224,7 +224,7 @@ function rc415AttachConfigManifest(payload,strict=false){
 function rc412Groups(r,map=store.rc412Configs||{}){const keys=new Set([r.k,...(r.aliasKeys||[])]);const groups=new Map();for(const v of Object.values(map)){if(!keys.has(v.projectKey)||liteByRef(v.projectKey)!==r)continue;if(!groups.has(v.configId))groups.set(v.configId,[]);groups.get(v.configId).push(v);}return [...groups.values()].map(versions=>{const parents=new Set(versions.flatMap(v=>v.parents));return {versions:versions.slice().sort((a,b)=>b.ts-a.ts),heads:versions.filter(v=>!parents.has(v.id))};});}
 function rc412Summary(r){return rc412Groups(r).map(g=>{if(g.heads.length!==1)return '配置存在并行修改（待核对）';const v=g.heads[0];if(v.archived)return '';if(v.imageGroup149)return v.data.name+' · '+rc149ImageLines(v.imageGroup149).join('；');const c=rc412Calc(v.data);return v.data.name+' · '+(c?c.width+'×'+c.height+' mm / '+c.px+'×'+c.py+' px':v.data.model||'其他设备');}).filter(Boolean);}
 function rc412Id(prefix){return prefix+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
-function rc412Append(r,input,prior,archived=false,editedGroup149=null){if(liteByRef(r.k)!==r)throw Error('项目关联不唯一');const old=store.rc412Configs||{},gr=prior?.imageGroup149&&(editedGroup149||prior.imageGroup149),data=rc412Normalize(gr?{...input,type:"其他",model:"同图设备配置",quantity:"",note:rc149ImageNote(gr)}:input);const parents=prior?[prior.id]:[];if(prior){const g=rc412Groups(r,old).find(x=>x.versions.some(v=>v.id===prior.id));if(!g||g.heads.length!==1||g.heads[0].id!==prior.id)throw Error('配置已变更或存在冲突，请重新核对');}const id=rc412Id('cfgv_'),v={id,configId:prior?.configId||rc412Id('cfg_'),projectKey:prior?.projectKey||r.k,ts:Math.max(Date.now(),(prior?.ts||0)+1),archived,parents,data,...(prior?.imageGroup149?{imageGroup149:editedGroup149||prior.imageGroup149,screen137:true,origin137:prior.origin137||prior.imageGroup149.stamp+':group'}:{})};const next={...old,[id]:v};rc412Validate(next);store.rc412Configs=next;if(!saveStore()){store.rc412Configs=old;throw Error('设备配置未能保存；请保留原记录并核对存储');}return v;}
+function rc412Append(r,input,prior,archived=false,editedGroup149=null,deleted149=false){if(liteByRef(r.k)!==r)throw Error('项目关联不唯一');const old=store.rc412Configs||{},gr=prior?.imageGroup149&&(editedGroup149||prior.imageGroup149),data=rc412Normalize(gr?{...input,type:"其他",model:"同图设备配置",quantity:"",note:rc149ImageNote(gr)}:input);const parents=prior?[prior.id]:[];if(prior){const g=rc412Groups(r,old).find(x=>x.versions.some(v=>v.id===prior.id));if(!g||g.heads.length!==1||g.heads[0].id!==prior.id)throw Error('配置已变更或存在冲突，请重新核对');}const id=rc412Id('cfgv_'),v={id,configId:prior?.configId||rc412Id('cfg_'),projectKey:prior?.projectKey||r.k,ts:Math.max(Date.now(),(prior?.ts||0)+1),archived,parents,data,...(deleted149?{deleted149:true}:{}),...(prior?.screen137?{screen137:true}:{}),...(prior?.origin137?{origin137:prior.origin137}:{}),...(prior?.imageGroup149?{imageGroup149:editedGroup149||prior.imageGroup149,screen137:true,origin137:prior.origin137||prior.imageGroup149.stamp+':group'}:{})};const next={...old,[id]:v};rc412Validate(next);store.rc412Configs=next;if(!saveStore()){store.rc412Configs=old;throw Error('设备配置未能保存；请保留原记录并核对存储');}return v;}
 function rc412PanelHTML(r){return '<div class="sec rc412Equip" id="rc412Equip" data-rc44-part="equipment"><div class="rc412Top149"><h4>设备配置 · 技术资料</h4><div class="ghint">每套设备只录一次；出货、维修引用此处，不登记逐件出库。原设备文字及图片保持原样。</div><div id="rc412Content"></div></div>'+actions130(r)+'</div>';}
 function links25(items){
  const index=new Map();
@@ -262,7 +262,56 @@ function go25(r,id){
  if(!rc414ConfigRefsFor(r).items.some(x=>x.chainState==='verified'&&String(x.record.id)===id&&x.ref.configId===this.dataset.config25))return toast('引用已变化，请重新打开项目核对');
  liteOpenProjectLedger(r,null,id);
 }
-function rc412Render(r){const host=document.getElementById('rc412Content');if(!host)return;const groups=rc412Groups(r),index25=groups.length?links25(rc414ConfigRefsFor(r).items):new Map();const isEmpty=!groups.length&&!(rc412Draft&&rc412Draft.key===r.k);const sec=document.getElementById('rc412Equip');if(sec){sec.classList.toggle('isEmpty149',isEmpty);const top=sec.querySelector('.rc412Top149');if(top)top.classList.toggle('isEmpty149',isEmpty);}const fmt149=d=>{if(d.name==='配件清单'||d.model==='接收卡/电源/模组'){const p=(d.model&&d.model!=='接收卡/电源/模组'?d.model:(d.note||'')).trim();return p||'配件清单';}const base=(d.model||'其他设备')+(d.quantity?' · 数量 '+d.quantity:'');const extra=String(d.note||'').replace(/^整屏尺寸，数量按屏计[；;，,\s]*/,'').trim();return /(?:接收卡|电源|模组|备用模组)/.test(extra)?base+' · '+extra:base;};host.innerHTML=(isEmpty?'<span class="rc412EmptyBadge149">暂未录入</span>':'')+groups.map(g=>{const v=g.heads[0],c=g.heads.length===1?rc412Calc(v.data):null;return '<div class="rc412Card" data-key25="'+esc(g.versions[0].configId)+'"><b>'+esc(g.heads.length===1?v.data.name:'配置冲突 · 请核对历史版本')+'</b><div class="ghint">'+esc(g.heads.length!==1?'保留全部分支，不自动选取':v.archived?'已归档':c?c.width+' × '+c.height+' mm · '+c.px+' × '+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²':v.imageGroup149?rc149ImageLines(v.imageGroup149).join('；'):fmt149(v.data))+'</div>'+(c?.pitchMismatch?'<div class="ghint">注意：标称间距与箱体像素尺寸不一致，请核对规格。</div>':'')+(g.heads.length===1?'<button type="button" class="btn sm" data-rc412edit="'+esc(v.id)+'">编辑配置</button> <button type="button" class="btn sm ghost" data-rc412archive="'+esc(v.id)+'">'+(v.archived?'恢复配置':'归档配置')+'</button>':'')+card25(index25.get(g.versions[0].configId))+'<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.archived?'归档 · ':'')+x.data.name+' · '+JSON.stringify(x.data))+'</div>').join('')+'</details></div>';}).join('')+'<button type="button" class="btn sm" id="rc412Add">＋ 新增设备配置</button><div id="rc412Editor"></div>';host.querySelectorAll('[data-doc25]').forEach(b=>{b.dataset.config25=b.closest('[data-key25]').dataset.key25;b.onclick=()=>go25.call(b,r,b.dataset.doc25);});host.querySelector('#rc412Add').onclick=()=>rc412Edit(r,null);host.querySelectorAll('[data-rc412edit]').forEach(b=>b.onclick=()=>rc412Edit(r,store.rc412Configs[b.dataset.rc412edit]));host.querySelectorAll('[data-rc412archive]').forEach(b=>b.onclick=async()=>{if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前操作');const v=store.rc412Configs[b.dataset.rc412archive];if(!await uiConfirm(v.archived?'恢复此配置？':'归档此配置？历史仍保留。',{title:'设备配置',okText:'确认'}))return;if(curKey!==r.k||rc45FormActive()||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return;try{rc412Append(r,v.data,v,!v.archived);rc412Render(r);}catch(e){toast(e.message);}});if(rc412Draft?.key===r.k)rc412Editor(r);}
+function rc412TrashGroups149(groups){
+ return groups.filter(g=>g.heads.length===1&&g.heads[0].deleted149===true);
+}
+async function rc412TrashChange149(r,id,restore=false){
+ const blocked=()=>!can130||curKey!==r.k||liteByRef(r.k)!==r||rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy;
+ if(blocked())return toast('请先结束当前编辑或同步');
+ const head=()=>rc412Groups(r).find(g=>g.heads.length===1&&g.heads[0].id===id)?.heads[0];
+ const v=head();if(!v||Boolean(v.deleted149)!==restore)return toast('配置已变化，请重新核对');
+ const groupInfo=v.imageGroup149?'\n同图屏幕和配件会作为一组处理。':'';
+ const message=restore?'恢复「'+v.data.name+'」？它会回到删除前的状态。':
+  '删除「'+v.data.name+'」？'+groupInfo+'\n只移出这一条配置，保留历史、原图和已关联台账，可从「已删除配置」恢复。';
+ if(!await uiConfirm(message,{title:restore?'恢复设备配置':'删除设备配置',okText:restore?'确认恢复':'确认删除',cancelText:'取消',danger:!restore}))return;
+ if(blocked()||head()!==v)return toast('配置已变化，请重新核对');
+ try {
+  const prior=restore?store.rc412Configs?.[v.parents[0]]:null;
+  if(restore&&!prior)throw Error('缺少删除前的版本，未恢复');
+  rc412Append(r,v.data,v,restore?prior.archived:true,null,!restore);
+  refresh();
+  if(restore){
+   const trash=document.querySelector('#rc412Content .rc412Trash149');if(trash)trash.open=true;
+  }
+  toast(restore?'已恢复这条配置':'已删除这条配置，可在「已删除配置」恢复');
+ }catch(e){toast(e.message)}
+}
+function rc412Render(r){
+ const host=document.getElementById('rc412Content');if(!host)return;
+ const all=rc412Groups(r),trash=rc412TrashGroups149(all),removed=new Set(trash);
+ const groups=all.filter(g=>!removed.has(g));
+ const index25=all.length?links25(rc414ConfigRefsFor(r).items):new Map();
+ const isEmpty=!all.length&&!(rc412Draft&&rc412Draft.key===r.k);
+ const sec=document.getElementById('rc412Equip');if(sec){sec.classList.toggle('isEmpty149',isEmpty);sec.querySelector('.rc412Top149')?.classList.toggle('isEmpty149',isEmpty);}
+ const fmt149=d=>{if(d.name==='配件清单'||d.model==='接收卡/电源/模组'){const p=(d.model&&d.model!=='接收卡/电源/模组'?d.model:(d.note||'')).trim();return p||'配件清单';}const base=(d.model||'其他设备')+(d.quantity?' · 数量 '+d.quantity:'');const extra=String(d.note||'').replace(/^整屏尺寸，数量按屏计[；;，,\s]*/,'').trim();return /(?:接收卡|电源|模组|备用模组)/.test(extra)?base+' · '+extra:base;};
+ const card=(g,trashed=false)=>{
+  const v=g.heads[0],single=g.heads.length===1,c=single?rc412Calc(v.data):null;
+  const spec=c?c.width+' × '+c.height+' mm · '+c.px+' × '+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²':v.imageGroup149?rc149ImageLines(v.imageGroup149).join('；'):fmt149(v.data);
+  const model=!single?'保留全部分支，不自动选取':trashed?'已删除 · '+spec:v.archived?'已归档':spec;
+  const controls=!single?'':trashed?
+   '<button type="button" class="btn sm" data-rc412restoretrash="'+esc(v.id)+'">恢复配置</button>':
+   '<button type="button" class="btn sm" data-rc412edit="'+esc(v.id)+'">编辑配置</button> <button type="button" class="btn sm ghost" data-rc412archive="'+esc(v.id)+'">'+(v.archived?'恢复配置':'归档配置')+'</button> <button type="button" class="btn sm ghost rc412TrashBtn149" data-rc412trash="'+esc(v.id)+'">删除</button>';
+  return '<div class="rc412Card" data-key25="'+esc(g.versions[0].configId)+'"><b>'+esc(single?v.data.name:'配置冲突 · 请核对历史版本')+'</b><div class="ghint">'+esc(model)+'</div>'+
+   (c?.pitchMismatch?'<div class="ghint">注意：标称间距与箱体像素尺寸不一致，请核对规格。</div>':'')+controls+card25(index25.get(g.versions[0].configId))+
+   '<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.deleted149?'删除 · ':x.archived?'归档 · ':'')+x.data.name+' · '+JSON.stringify(x.data))+'</div>').join('')+'</details></div>';
+ };
+ const wasOpen=host.querySelector('.rc412Trash149')?.open;
+ host.innerHTML=(!groups.length?'<span class="rc412EmptyBadge149">暂未录入在用配置</span>':'')+groups.map(g=>card(g)).join('')+
+  (trash.length?'<details class="rc412Trash149"'+(wasOpen?' open':'')+'><summary>已删除配置（'+trash.length+'）</summary>'+trash.map(g=>card(g,true)).join('')+'</details>':'')+
+  '<button type="button" class="btn sm" id="rc412Add">＋ 新增设备配置</button><div id="rc412Editor"></div>';
+ host.querySelectorAll('[data-rc412trash]').forEach(b=>b.onclick=()=>rc412TrashChange149(r,b.dataset.rc412trash));
+ host.querySelectorAll('[data-rc412restoretrash]').forEach(b=>b.onclick=()=>rc412TrashChange149(r,b.dataset.rc412restoretrash,true));
+ host.querySelectorAll('[data-doc25]').forEach(b=>{b.dataset.config25=b.closest('[data-key25]').dataset.key25;b.onclick=()=>go25.call(b,r,b.dataset.doc25);});host.querySelector('#rc412Add').onclick=()=>rc412Edit(r,null);host.querySelectorAll('[data-rc412edit]').forEach(b=>b.onclick=()=>rc412Edit(r,store.rc412Configs[b.dataset.rc412edit]));host.querySelectorAll('[data-rc412archive]').forEach(b=>b.onclick=async()=>{if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前操作');const v=store.rc412Configs[b.dataset.rc412archive];if(!await uiConfirm(v.archived?'恢复此配置？':'归档此配置？历史仍保留。',{title:'设备配置',okText:'确认'}))return;if(curKey!==r.k||rc45FormActive()||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return;try{rc412Append(r,v.data,v,!v.archived);rc412Render(r);}catch(e){toast(e.message);}});if(rc412Draft?.key===r.k)rc412Editor(r);}
 function rc412Edit(r,prior){if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前编辑或同步');rc412Draft={key:r.k,prior:prior?.id||null,data:prior?{...prior.data}:{name:'',type:'LED'},group149:prior?.imageGroup149?l5Clone(prior.imageGroup149):null};rc412Render(r);}
 function rc149EditGroup(host,g){
  const box=document.createElement('fieldset');box.className='form';box.innerHTML='<legend>同图设备明细 · '+esc(g.file)+'</legend>';
