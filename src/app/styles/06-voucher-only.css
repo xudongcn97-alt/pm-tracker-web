@@ -1977,6 +1977,7 @@ body.focus109 .main #listWrap #rows .row:has(+ #rc43Panel){
     border-radius:0 0 10px 10px;
   }
   body:has(#viewSeg [data-v="list"].on) .main .topbar::after,
+  body:has(#viewSeg [data-v="list"].on) .main .topbar .brand::before,
   body:has(#viewSeg [data-v="list"].on) .main .topbar .brand h1::before,
   body:has(#viewSeg [data-v="list"].on) .main .topbar .brand #viewTitle::before {
     content:none!important;display:none!important;
