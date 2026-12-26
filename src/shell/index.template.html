@@ -1,6 +1,174 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data: blob:; connect-src 'self' https://pm-tracker-09297.app.workbuddy.host; font-src data:; media-src data: blob:; form-action 'none'; base-uri 'none'"><title>项目跟踪终端</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=">
-<style>body{font:16px system-ui;color:#20385b;background:#f2f6fc}body>p{text-align:center;margin-top:25vh}</style>
-<p>正在连接项目跟踪终端…</p>
+<style id="entrySplashStyle125">
+/*
+Zhixu Kai Display is a renamed subset of LXGW WenKai Regular v1.530.
+Source: https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530
+Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'.
+Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'. [ADDITIONAL PERMISSION] The Reserved Font Names '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW' may continue to be used in Modified Versions recompiled from the Original Version, without modifications to the font source code; or in Modified Versions subsetted or converted to other formats (e.g., WOFF/WOFF2) solely for web font delivery, provided such Modified Versions are not made available as installable desktop fonts (e.g., on mainstream platforms like Google Fonts, or third-party non-commercial platforms recognized by the author @lxgw; other web font platforms please contact the author @lxgw for confirmation).
+Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face {
+  font-family:"Zhixu Kai Display";
+  src:url("data:font/ttf;base64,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ACAAUgBlAHMAZQByAHYAZQBkACAARgBvAG4AdAAgAE4AYQBtAGUAIAAnlx6eXAAnACwAIAAnlx6dqQAnACwAIAAnhD2XHltknlwAJwAsACAAJ4Q9lx5bZJ2pACcAIABhAG4AZAAgACcATABYAEcAVwAnAC4ACgBDAG8AcAB5AHIAaQBnAGgAdAAgADIAMAAyADAAIABUAGgAZQAgAEsAbABlAGUAIABQAHIAbwBqAGUAYwB0ACAAQQB1AHQAaABvAHIAcwAgACgAaAB0AHQAcABzADoALwAvAGcAaQB0AGgAdQBiAC4AYwBvAG0ALwBmAG8AbgB0AHcAbwByAGsAcwAtAGYAbwBuAHQAcwAvAEsAbABlAGUAKQBaAGgAaQB4AHUAIABLAGEAaQAgAEQAaQBzAHAAbABhAHkAIABSAGUAZwB1AGwAYQByACAAdgAxAC4ANQAzADAAWgBoAGkAeAB1ACAASwBhAGkAIABEAGkAcwBwAGwAYQB5ACAAUgBlAGcAdQBsAGEAcgBWAGUAcgBzAGkAbwBuACAAMQAuADUAMwAwADsAIABPAGMAdABvAGIAZQByACAAMQA4ACwAIAAyADAAMgA2AFoAaABpAHgAdQBLAGEAaQBEAGkAcwBwAGwAYQB5AC0AUgBlAGcAdQBsAGEAcgBMAFgARwBXACAALwAgAEYAbwBuAHQAdwBvAHIAawBzACAASQBuAGMALgBoAHQAdABwAHMAOgAvAC8AZwBpAHQAaAB1AGIALgBjAG8AbQAvAGwAeABnAHcAVABoAGkAcwAgAEYAbwBuAHQAIABTAG8AZgB0AHcAYQByAGUAIABpAHMAIABsAGkAYwBlAG4AcwBlAGQAIAB1AG4AZABlAHIAIAB0AGgAZQAgAFMASQBMACAATwBwAGUAbgAgAEYAbwBuAHQAIABMAGkAYwBlAG4AcwBlACwAIABWAGUAcgBzAGkAbwBuACAAMQAuADEALgAgAFQAaABpAHMAIABsAGkAYwBlAG4AcwBlACAAaQBzACAAYQB2AGEAaQBsAGEAYgBsAGUAIAB3AGkAdABoACAAYQAgAEYAQQBRACAAYQB0ADoAIABoAHQAdABwAHMAOgAvAC8AbwBwAGUAbgBmAG8AbgB0AGwAaQBjAGUAbgBzAGUALgBvAHIAZwBoAHQAdABwAHMAOgAvAC8AbwBwAGUAbgBmAG8AbgB0AGwAaQBjAGUAbgBzAGUALgBvAHIAZ4Q9lx5ODltknlyfUJje/wx5y2w0UXGVf1kpTgCCcjACAAAAAwAAAAAAAP9RADIAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAH//wAPAAEAAAAKABwAHgABREZMVAAIAAQAAAAA//8AAAAAAAAAAQAAAAoAPABKAAZERkxUACZib3BvACZncmVrACZoYW5pACZrYW5hACZsYXRuACYABAAAAAD//wABAAAAAWNhbHQACAAAAAEAAQACAAYAFAABAAAAAQAIAAEAIgAPAAYAAAABAAgAAwABABoAAQAUAAEAGgABAAAAAAABAAEADAACAAEAAgALAAAAAAABEAAB9P4MAAAD6AA9AAsD3QAAAAEAAAAAAAAAAAAAAAAAAQPoACEDcACnAKoApwCnAKkAsgCmALIAqACoAZgBnwHCALkA+ACjAGUA1gA9AKAAdwCFAFoAUwBPAS0AAA==") format("truetype");
+  font-style:normal;font-weight:400;font-display:swap;
+}
+#entrySplash125 {
+  --es-bg:#ecf2f9;--es-halo:#fbfdff;--es-paper:#fbfdff;--es-ink:#172f50;--es-muted:#506581;
+  --es-line:#d8e4f0;--es-track:#dce7f4;--es-accent:#396cad;--es-glow:#e7f0fc;
+  --es-shadow:0 16px 42px rgba(29,62,105,.085),0 2px 6px rgba(29,62,105,.045);
+  position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
+  display:grid;align-items:center;justify-items:center;overflow:auto;overscroll-behavior:contain;
+  padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  color:var(--es-ink);background:radial-gradient(ellipse at 50% 38%,var(--es-halo),var(--es-bg) 72%);
+  font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+#entrySplash125[hidden]{display:none!important}
+#entrySplash125 .esCard125 {
+  box-sizing:border-box;width:min(100%,490px);padding:clamp(27px,7vw,42px) clamp(20px,6vw,40px);
+  text-align:center;
+  background:radial-gradient(ellipse 82% 57% at 50% 48%,var(--es-glow),transparent 90%),var(--es-paper);
+  border:1px solid var(--es-line);border-radius:26px;box-shadow:var(--es-shadow);
+}
+#entrySplash125 .esBrand125 {display:inline-flex;align-items:center;text-align:left;gap:10px;vertical-align:top}
+#entrySplash125 .esBrand125 img {width:39px;height:39px;display:block;flex:none;margin:0}
+#entrySplash125 .esBrandName125 {display:block;font-size:21px;line-height:1.15;font-weight:400;letter-spacing:.045em;font-family:"Zhixu Kai Display",system-ui,sans-serif}
+#entrySplash125 .esBrandText125 {display:block;margin-top:2px;color:var(--es-muted);font-size:11px;letter-spacing:.055em}
+#entrySplash125 .esTime125 {display:grid;justify-items:center;gap:5px;margin-top:clamp(21px,6.2vw,32px)}
+#entrySplash125 .esTime125:not([datetime]){display:none}
+#entrySplash125 .esDate125 {
+  color:var(--es-muted);font-size:15px;line-height:1.5;letter-spacing:.025em;font-family:"Zhixu Kai Display",system-ui,sans-serif
+}
+#entrySplash125 .esClock125 {
+  display:block;font-size:clamp(60px,17vw,92px);line-height:1.03;color:var(--es-ink);white-space:nowrap;
+  font-family:"Zhixu Kai Display",system-ui,sans-serif;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.03em;padding-inline:0 .03em;
+}
+#entrySplash125 .esNow125 {margin:clamp(24px,7vw,34px) 0 0}
+#entrySplash125 .esStatus125 {display:block;font-size:13px;line-height:1.42;font-weight:680}
+#entrySplash125 .esDesc125 {display:block;margin:4px 0 0;color:var(--es-muted);font-size:12px;min-height:1.5em}
+#entrySplash125 .esTrack125 {width:min(100%,106px);height:3px;background:var(--es-track);border-radius:10px;margin:15px auto 0;overflow:hidden}
+#entrySplash125 .esTrack125 span {
+  display:block;width:39%;height:100%;border-radius:10px;background:var(--es-accent);
+  animation:esFlow125 1.55s cubic-bezier(.43,0,.53,1) infinite alternate;
+}
+@keyframes esFlow125 {from{transform:translateX(0)}to{transform:translateX(156%)}}
+@media(prefers-color-scheme:dark){
+  #entrySplash125 {
+    --es-bg:#111b29;--es-halo:#1d2f47;--es-paper:#19283b;--es-ink:#ebf3ff;--es-muted:#b3c5de;
+    --es-line:#314863;--es-track:#354c67;--es-accent:#8dbcf1;--es-glow:#253c58;
+    --es-shadow:0 16px 46px rgba(0,0,0,.29),0 2px 8px rgba(0,0,0,.18);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #entrySplash125 .esTrack125 span{animation:none;margin-inline:auto}
+}
+</style>
+<div id="entrySplash125">
+  <div class="esCard125">
+    <div class="esBrand125"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><div><span class="esBrandName125">秩续</span><span class="esBrandText125">项目跟踪终端</span></div></div>
+    <time id="esTime125" class="esTime125">
+      <span id="esClock125" class="esClock125"></span>
+      <span id="esDate125" class="esDate125"></span>
+    </time>
+    <div class="esNow125" role="status" aria-live="polite" aria-atomic="true">
+      <span id="esStatus125" class="esStatus125">正在准备进入</span>
+      <span id="esDesc125" class="esDesc125">正在打开项目入口，请稍候。</span>
+    </div>
+    <div class="esTrack125" aria-hidden="true"><span></span></div>
+  </div>
+</div>
 <template id="old"><style>body{margin:0;background:linear-gradient(150deg,#e0ecff,#f5f8fc 65%);font:15px/1.7 system-ui;color:#122e53;min-height:100svh;display:grid;place-items:center}main{width:min(390px,82vw);padding:30px 6px}section{padding:26px;background:#ffffffed;border:1px solid white;box-shadow:0 14px 52px #15335612;border-radius:22px}img{width:58px;display:block}h1{font-size:25px;margin:14px 0 0}p{color:#526984}button{background:#205bb6;border:none;border-radius:10px;color:white;font:600 16px system-ui;width:100%;padding:14px}small{display:block;margin:12px 0;color:#536784}#msg{font-size:14px;color:#224e86}button:disabled{opacity:.6}#gate label{display:block;margin:16px 0;font-size:14px}#gate input[type=password]{width:100%;box-sizing:border-box;font-size:16px;border:1px solid #becde3;border-radius:10px;padding:12px;margin:8px 0}#gate button,#openBtn{margin-top:8px}#setup,#forget{background:#eef4fe;color:#17417e;font-size:14px;padding:10px}#gate [hidden],#gate[hidden]{display:none!important}#extra{margin-top:18px;color:#375575;font-size:14px}#extra summary{cursor:pointer;padding:6px 0}#extra button,#backLogin{background:#eef4fe;color:#16417e}#gate input{box-sizing:border-box}#gate label{font-size:14px}#gate button{cursor:pointer}</style>
 <main><section><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImluayIgeDI9Ii42NSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzNjdiZjAiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzE0NGNhOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA5Mjk1YyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iaWNlIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDI9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjNTBjNGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTVmOWZmIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIzIiBmaWxsPSJ1cmwoI2luaykiLz4KPHJlY3QgeD0iLjc1IiB5PSIuNzUiIHdpZHRoPSI5OC41IiBoZWlnaHQ9Ijk4LjUiIHJ4PSIyMi41IiBmaWxsPSJub25lIiBzdHJva2U9IiNiMGRjZmYiIHN0cm9rZS1vcGFjaXR5PSIuMzQiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGZpbGw9InVybCgjaWNlKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjAgODBWMjhRMjAgMTkgMjkgMTlINTRBMjAgMjAgMCAwIDEgNTQgNTlIMzRWNzNRMzQgODAgMjcgODBaTTM0IDMyVjQ2SDUzQTcgNyAwIDAgMCA1MyAzMloiLz4KPHBhdGggZD0iTTQ2IDY5TDU2IDc5TDgxIDU0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjc2t5KSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h1>项目跟踪终端</h1><small>个人工作区 · 自动保存</small><progress hidden max="100" style="width:100%;accent-color:#2165ba"></progress><small style="color:#88521d" id="status123">双身份服务尚未连接，当前使用原本机授权。暂时无法查看。</small><div id=msg role=status>正在打开项目…</div><div id="gate" hidden>
 <div id="login" hidden><input id="pw" type="password" placeholder="本机密码" autocomplete="current-password"><button id="enter">进入工作台</button></div>
@@ -23,7 +191,36 @@
  let useNew=Boolean(shareCode);
  try{useNew=useNew||localStorage.getItem('pm123-ready')==='yes'}catch{}
  const view=document.getElementById(useNew?'new':'old').content.cloneNode(true);
- document.body.replaceChildren(view);
+ const entrySplash125=document.getElementById('entrySplash125');
+ document.body.replaceChildren(view,entrySplash125);
+ const entryMain125=document.body.querySelector('main');
+ const entryStages125={
+  preparing:['正在准备进入','正在打开项目入口，请稍候。'],
+  checking:['正在验证设备','正在确认此设备的更新权限。'],
+  browsing:['正在读取项目','正在获取项目列表与资料索引。'],
+  opening:['正在准备工作台','正在打开项目界面。']
+ };
+ const entryTime125=entrySplash125.querySelector('#esTime125');
+ function updateEntryTime125(){
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  entryTime125.dateTime=d.toISOString();
+  const weekday=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][d.getDay()];
+  entryTime125.querySelector('#esDate125').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 · '+weekday;
+  entryTime125.querySelector('#esClock125').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+ }
+ function showLoading125(stage){
+  updateEntryTime125();
+  const [title,desc]=entryStages125[stage];
+  entrySplash125.querySelector('#esStatus125').textContent=title;
+  entrySplash125.querySelector('#esDesc125').textContent=desc;
+  entrySplash125.hidden=false;
+  if(entryMain125)entryMain125.inert=true;
+ }
+ function hideLoading125(){
+  entrySplash125.hidden=true;
+  if(entryMain125)entryMain125.inert=false;
+ }
+ showLoading125('preparing');
  if(useNew){
 
 (()=>{
@@ -120,7 +317,7 @@ const bytes122=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const sha122=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
 const decrypt122=(key,b)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},key,b.subarray(12));
 const unpack122=b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-if(!gh122&&!wb122){msg.textContent='请使用原办公域名。';return}
+if(!gh122&&!wb122){hideLoading125();msg.textContent='请使用原办公域名。';return}
 const by=id=>document.getElementById(id);
 const target=new URL('/access123','https://pm-tracker-09297.app.workbuddy.host');
 if(code122)target.searchParams.set('sharecode',code122);
@@ -133,10 +330,12 @@ let resume123=null;
 try{resume123=JSON.parse(sessionStorage.getItem('pm.nav126'));sessionStorage.removeItem('pm.nav126')}catch{}
 window.resumeProject123=resume123;
 async function showVisitor(result){
+ showLoading125('opening');
  const html=await unpack122(bytes122('__VISITOR_HTML_B64__'));
  const frame=document.createElement('iframe');
  frame.title='项目跟踪终端';frame.setAttribute('sandbox','allow-scripts');
- frame.style='position:fixed;inset:0;width:100%;height:100%;border:none;background:white;z-index:2147483647';
+ frame.style='position:fixed;inset:0;width:100%;height:100%;border:none;background:white;z-index:2147483647;visibility:hidden';
+ frame.addEventListener('load',()=>{frame.style.visibility='';hideLoading125()},{once:true});
  window.addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data?.manage){resume123=e.data.position;window.resumeProject123=resume123;frame.hidden=true;selectMode('login');by('pass').focus()}});
  let queue=Promise.resolve();
  let ids=new Set(result.view.ids);
@@ -194,11 +393,13 @@ by('entry').onclick=async()=>{
  const password=by('pass').value,op=mode;
  if(op!=='guest'&&!fits(password))return msg.textContent='请输入 3～6 位密码，不含空格。';
  const button=by('entry');button.disabled=true;msg.textContent='正在验证…';
+ showLoading125(op==='guest'?'browsing':'checking');
+ let visitorOpening125=false;
  try{
  if(op==='guest'){
  const result=await requestRole({op:'browse'});
  if(!result.view)throw Error('数据读取失败')
- await showVisitor(result);return}
+ await showVisitor(result);visitorOpening125=true;return}
  if(op==='login'){
  const {box,session}=await requestRole({op,password,remember:by('remember125').checked});
  const raw125=await box123(password,null,box),{key,bundle}=await unlock123(raw125);try{await keep125(raw125,session)}catch{forget125();alert('浏览器无法记住本次登录，仍可继续更新。')}by('pass').value='';
@@ -210,7 +411,7 @@ by('entry').onclick=async()=>{
  const raw=(await file.text()).trim(),{bundle}=await unlock123(raw);
  await requestRole({op,password,proof:await sha122(new TextEncoder().encode('pm123-enroll:'+raw)),box:await box123(password,raw)},bundle.token);
  forget125();button.disabled=false;selectMode('login');msg.textContent='设置成功，请输入新密码。'
- }catch(e){msg.textContent=e.message||'验证失败。'}finally{button.disabled=false;}
+ }catch(e){msg.textContent=e.message||'验证失败。'}finally{button.disabled=false;if(!visitorOpening125)hideLoading125();}
 };
 
 const deviceSlot='pm.update.v125';
@@ -232,7 +433,7 @@ async function restore125(){
  try{saved=JSON.parse(localStorage.getItem(deviceSlot))}catch{forget125()}
  if(!saved?.ticket)return false;
  try{
-  msg.textContent='正在打开项目…';
+  msg.textContent='正在打开项目…';showLoading125('checking');
   const r=await fetch(target,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:wb122?'same-origin':'omit',redirect:'error',signal:AbortSignal.timeout(10000),body:JSON.stringify({op:'resume',ticket:saved.ticket})});
   if(!r.ok){if(r.status===401)forget125();return false}
   const key=await wrap125((await r.json()).secret);
@@ -243,7 +444,7 @@ async function restore125(){
 }
 by('roles').style.display='none';by('entry').textContent='更新';
 by('modes').style.visibility='hidden';msg.textContent='正在打开项目…';
-restore125().then(ok=>{if(ok)return;return requestRole({op:'browse'}).then(showVisitor)}).catch(()=>{msg.textContent='暂时无法读取项目，请重试或进入更新。';by('roles').style.display='';by('visitor').textContent='重试'}).finally(()=>{if(by('modes'))by('modes').style.visibility='visible'});
+restore125().then(ok=>{if(ok)return;showLoading125('browsing');return requestRole({op:'browse'}).then(showVisitor)}).catch(()=>{hideLoading125();msg.textContent='暂时无法读取项目，请重试或进入更新。';by('roles').style.display='';by('visitor').textContent='重试'}).finally(()=>{if(by('modes'))by('modes').style.visibility='visible'});
 async function open123(key,bundle){
   const ids=new Set(bundle.ids);
   window.pmCatalog122=Object.freeze(bundle.catalog);
@@ -259,6 +460,7 @@ async function open123(key,bundle){
     if(!data.startsWith('data:image/')||await sha122(new TextEncoder().encode(data))!==(small?bundle.thumbs[id]:id))throw Error('图片校验失败');
     return data
   };
+  showLoading125('opening');
   await launch(bundle.html,bundle.token)
 
 }
@@ -387,6 +589,7 @@ async function unsealLocal(p,v){
 }
 let localBox;
 async function showAccess(){
+ hideLoading125();
  el('gate').hidden=false;btn.hidden=false;btn.textContent='使用授权文件进入';
  try{localBox=await accessStore(s=>s.get('box1'))}catch{msg.textContent='本机存储不可用。可用授权文件临时进入。';el('setup').hidden=true;el('trust').checked=false;el('trust').disabled=true}
  el('login').hidden=!localBox;
@@ -432,7 +635,7 @@ el('forget').onclick=async()=>{
 
 async function start122(pass,kind="auto",chosenPassword){
  if(busy122)return;
- busy122=true;btn.hidden=true;
+ busy122=true;btn.hidden=true;showLoading125('checking');
  let db;
  try{
   if(!gh122&&!wb122)throw Error('请使用原办公域名。');
@@ -480,6 +683,7 @@ async function start122(pass,kind="auto",chosenPassword){
     if(!data.startsWith('data:image/')||await sha122(new TextEncoder().encode(data))!==(small?bundle.thumbs[id]:id))throw Error('图片校验失败');
     return data
   };
+  showLoading125('opening');
   await launch(bundle.html,bundle.token)
  }catch(e){await showAccess();if(pass)msg.textContent=kind==='setup'?'设置未完成，请核对授权码和本机存储。':e.message;btn.disabled=false}
  finally{db?.close();busy122=false}
