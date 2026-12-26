@@ -97,6 +97,65 @@ function extract135(text){
  }
  return {input:lines.join('\n'),extra,uncertain,implied}
 }
+// Use positions only when the image has a recognizable physical-size and resolution header.
+function maskResolutionColumns149(text,blocks){
+ const rows=(blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[]))
+  .filter(l=>l.bbox&&l.words?.length).sort((a,b)=>a.bbox.y0-b.bbox.y0||a.bbox.x0-b.bbox.x0);
+ const raw=String(text||'').normalize('NFKC').split(/\r?\n/);
+ const squeeze=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'');
+ const pair=/\d+(?:\.\d+)?\s*[xX×*✕✖]\s*\d+(?:\.\d+)?/g;
+ const size=/(?:屏幕|屏体|整屏|成品|显示屏?|大屏|净显示)尺寸(?:\((?:mm|cm|m|毫米|厘米|米)\))?/gi;
+ const other=/(?:屏幕|屏体|整屏|显示屏?)?分辨率|像素(?:间距|点距)|点间距|像素(?:数|点数)|resolution|pixelpitch/gi;
+ let columns=null, cursor=0;
+ for(const l of rows){
+  const line=squeeze(l.text);
+  if(!line)continue;
+  const i=raw.findIndex((s,n)=>n>=cursor&&squeeze(s)===line);
+  if(i<0)continue;
+  cursor=i+1;
+  let stream='';
+  const spans=l.words.map(w=>{const a=stream.length;stream+=squeeze(w.text);return {a,b:stream.length,box:w.bbox}});
+  if(line!==stream)continue;
+  const center=(a,b)=>{
+   const boxes=spans.filter(s=>s.box&&s.a<b&&s.b>a).map(s=>s.box);
+   return boxes.length?(Math.min(...boxes.map(x=>x.x0))+Math.max(...boxes.map(x=>x.x1)))/2:NaN
+  };
+  const d=[...raw[i].matchAll(pair)];
+  const tags=[...line.matchAll(size)].map(m=>({m,physical:true})).concat([...line.matchAll(other)].map(m=>({m,physical:false})));
+  if(!d.length&&tags.some(t=>t.physical)&&tags.some(t=>!t.physical&&/分辨率|resolution|像素(?:数|点数)/i.test(t.m[0]))){
+   columns={fields:tags.map(t=>({...t,x:center(t.m.index,t.m.index+t.m[0].length)})).filter(t=>Number.isFinite(t.x)),end:l.bbox.y1,h:l.bbox.y1-l.bbox.y0};continue
+  }
+  if(!columns)continue;
+  if(!d.length||tags.length||l.bbox.y0-columns.end>columns.h*4){columns=null;continue}
+  columns.end=l.bbox.y1;
+  const remove=[];
+  d.forEach(m=>{
+   const at=squeeze(raw[i].slice(0,m.index)).length;
+   const x=center(at,at+squeeze(m[0]).length);
+   if(!Number.isFinite(x)||columns.fields.length<2)return;
+   const near=[...columns.fields].sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
+   if(Math.abs(near[0].x-x)===Math.abs(near[1].x-x))return;
+   if(!near[0].physical){remove.push(m);return}
+   const units=near[0].m[0].match(/\((mm|cm|m|毫米|厘米|米)\)$/i);
+   if(units&&!/^\s*(?:mm\b|cm\b|m\b|毫米|厘米|米)/i.test(raw[i].slice(m.index+m[0].length)))remove.push({index:m.index+m[0].length,0:'',insert:' '+units[1]});
+  });
+  for(const m of remove.sort((a,b)=>b.index-a.index))raw[i]=raw[i].slice(0,m.index)+(m.insert||' ')+raw[i].slice(m.index+m[0].length);
+ }
+ return raw.join('\n')
+}
+function explicitSingleScreenCount149(text,rows){
+ if(rows.length!==1||rows[0].qty&&!rows[0].assumed)return rows;
+ const digits={一:1,两:2,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10};
+ const counts=new Set();
+ for(const line of String(text||'').normalize('NFKC').split(/[\r\n;；]/)){
+  const m=line.replace(/\s+/g,'').match(/^(?:屏幕数量|屏体数量|整屏数量|屏幕块数|屏数|整屏块数)[:=]?(\d{1,4}|[一两二三四五六七八九十])(?:块|面|台|套|屏)?[。.]?$/);
+  if(m&&Number(digits[m[1]]??m[1])>0)counts.add(String(Number(digits[m[1]]??m[1])));
+ }
+ if(counts.size===1){rows[0].qty=[...counts][0];rows[0].assumed=false}
+ else if(counts.size>1&&rows[0].assumed){rows[0].qty='';rows[0].assumed=false}
+ return rows
+}
+
 function sizes135(raw){
  const clean=s=>s.normalize('NFKC').replace(/毫米/gi,'mm').replace(/厘米|公分/g,'cm').replace(/公尺|米/g,'m').replace(/\bM\s+M\b/gi,'mm').replace(/[＊✕✖乘]/g,'×').replace(/[xX*]/g,'×').replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/(\d)\s*[.。]\s*(\d)/g,'$1.$2').replace(/\s+/g,' ').trim();
  const pre=String(raw||'').normalize('NFKC').replace(/(分辨率|像素|刷新率|亮度|尺寸|规格|宽度?|高度?)\s*[;；]/g,'$1：');
@@ -867,14 +926,18 @@ async function recognize136(w,src,fallback){
   const led=ledRows136(r.data.text);
   if(led.length===prepared.count136)return {text:r.data.text,rows:led,parts150:extractParts150(r.data.text)};
  }
- const result=await w.recognize(prepared||c);
+ const result=await w.recognize(prepared||c,{},{text:true,blocks:true});
  const text=result.data.text,led=ledRows136(text);
  if(led.length){
   if(prepared?.count136>led.length)for(let n=led.length;n<prepared.count136;n++)led.push({name:'缺失行待核对',w:'',h:'',unit:'mm',qty:'',kind136:'分屏表',review:true});
+  if(result.data.confidence>=60)explicitSingleScreenCount149(text,led);
   return {text,rows:led,parts150:extractParts150(text)}
  }
  if(/采购成本分析|水平模组|垂直模组|LED\s*S[I1l]Z[E3]/i.test(text))return {text,rows:[],parts150:extractParts150(text)};
- const rows=sizes135(text);if(result.data.confidence<60)rows.forEach(r=>r.qty='');
+ const physical=maskResolutionColumns149(text,result.data.blocks);
+ const rows=sizes135(physical);
+ if(result.data.confidence<60)rows.forEach(r=>r.qty='');
+ else explicitSingleScreenCount149(text,rows);
  return {text,rows,parts150:extractParts150(text)}
 }
 // One local worker for new projects and the equipment photos on existing projects.
