@@ -2882,3 +2882,62 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody #rc412Content :is(.ovEquipTop149 > b,.rc412Card > b) {
   font-size:16px!important;font-weight:600!important;line-height:1.25;
 }
+
+/* v149: distinguish project facts from labels without widening the project seams. */
+@media screen {
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body {
+    --ov-read-primary:#17283c;
+    --ov-read-secondary:#293e55;
+    --ov-read-muted:#53677e;
+    --ov-read-note:#5f471b;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body :is(.ov150AddrLbl,.pm136Field dt,.ov150NoteLbl,.ov150PartsLbl,.ov151MediaLbl) {
+    font-size:12px!important;line-height:1.4!important;
+    font-weight:500!important;color:var(--ov-read-muted)!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body :is(.ov150AddrVal,.ov150Grid .pm136Field dd:not(.pm136Empty)) {
+    font-size:15px!important;line-height:1.5!important;
+    color:var(--ov-read-primary)!important;font-weight:600!important;
+    min-width:0;overflow-wrap:anywhere!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body .pm136Field dd.pm136Empty {
+    color:var(--ov-read-muted)!important;font-weight:400!important;font-size:13px!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body :is(.ov150Meta .pm136Field dd,.ov150NoteVal,.ov150PartPill :is(em,b),.ov151MediaSum) {
+    font-size:14px!important;line-height:1.5!important;color:var(--ov-read-secondary)!important;
+    min-width:0;overflow-wrap:anywhere!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body .ov150PartPill b {
+    color:var(--ov-read-primary)!important;font-weight:600!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body .ov150NoteVal {
+    color:var(--ov-read-note)!important;
+  }
+}
+@media screen and (min-width:761px) {
+  body .main #listWrap #rows > .row.row[data-open] {
+    padding-block:11px!important;
+  }
+  body .main #listWrap #rows > .row.row[data-open] .pn {gap:3px}
+  body .main #listWrap #rows > .row.row[data-open] .pn .t {font-size:14px;line-height:1.4}
+  body .main #listWrap #rows > .row.row[data-open] .c-upd .ldLine {line-height:1.55}
+}
+@media screen and (min-width:1600px) {
+  body .main #listWrap #rows > .row.row[data-open] {padding-block:12px!important}
+}
+@media screen and (max-width:760px) {
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body :is(.ov150AddrVal,.ov150Grid .pm136Field dd:not(.pm136Empty)) {
+    font-size:14px!important;
+  }
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body :is(.ov150Meta .pm136Field dd,.ov150NoteVal,.ov150PartPill :is(em,b),.ov151MediaSum) {
+    font-size:13px!important;
+  }
+}
+@media screen and (prefers-color-scheme:dark) {
+  #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body {
+    --ov-read-primary:#f0f5fc;
+    --ov-read-secondary:#d7e4f2;
+    --ov-read-muted:#adbed3;
+    --ov-read-note:#f0d69e;
+  }
+}
