@@ -336,10 +336,15 @@ function rc412Render(r){
   const controls=!single?'':trashed?
    '<button type="button" class="btn sm" data-rc412restoretrash="'+esc(v.id)+'">恢复配置</button> <button type="button" class="btn sm ghost rc412TrashBtn149" data-cfg-clear="'+esc(v.id)+'">清除</button>':batch?
    '<label class="rc412BatchPick149"><input type="checkbox" data-cfg-pick="'+esc(v.id)+'" aria-label="选择 '+esc(v.data.name)+'" '+(batch.has(v.id)?'checked':'')+'> 选中此配置</label>':
-   '<button type="button" class="btn sm" data-rc412edit="'+esc(v.id)+'">编辑配置</button> <button type="button" class="btn sm ghost" data-rc412archive="'+esc(v.id)+'">'+(v.archived?'恢复配置':'归档配置')+'</button> <button type="button" class="btn sm ghost rc412TrashBtn149" data-rc412trash="'+esc(v.id)+'">删除</button>';
-  return '<div class="rc412Card" data-key25="'+esc(g.versions[0].configId)+'"><b>'+esc(single?v.data.name:'配置冲突 · 请核对历史版本')+'</b><div class="ghint">'+esc(model)+'</div>'+
-   (c?.pitchMismatch?'<div class="ghint">注意：标称间距与箱体像素尺寸不一致，请核对规格。</div>':'')+controls+card25(index25.get(g.versions[0].configId))+
-   '<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.deleted149?'删除 · ':x.archived?'归档 · ':'')+x.data.name+' · '+JSON.stringify(x.data))+'</div>').join('')+'</details></div>';
+   '<button type="button" class="btn sm" data-rc412edit="'+esc(v.id)+'">编辑</button>'+(v.archived?'<button type="button" class="btn sm ghost" data-rc412archive="'+esc(v.id)+'">恢复归档</button>':'')+'<button type="button" class="btn sm ghost rc412TrashBtn149" data-rc412trash="'+esc(v.id)+'">删除</button>';
+  const history='<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.deleted149?'删除 · ':x.archived?'归档 · ':'')+x.data.name+' · '+JSON.stringify(x.data))+'</div>').join('')+'</details>';
+  const linked=card25(index25.get(g.versions[0].configId));
+  const inline=single&&!trashed&&!batch;
+  const name='<b>'+esc(single?v.data.name:'配置冲突 · 请核对历史版本')+'</b>';
+  const heading=inline?'<div class="ovEquipTop149">'+name+'<div class="ovEquipActions149">'+controls+'</div></div>':name;
+  const details=(inline?'':controls)+linked+(single?'':history);
+  return '<div class="rc412Card" data-key25="'+esc(g.versions[0].configId)+'">'+heading+'<div class="ghint">'+esc(model)+'</div>'+
+   (c?.pitchMismatch?'<div class="ghint">注意：标称间距与箱体像素尺寸不一致，请核对规格。</div>':'')+details+'</div>';
  };
  const wasOpen=host.querySelector('.rc412Trash149')?.open;
  host.innerHTML=bar+(!groups.length?'<span class="rc412EmptyBadge149">暂无配置</span>':'')+groups.map(g=>card(g)).join('')+
