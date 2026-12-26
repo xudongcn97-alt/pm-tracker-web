@@ -6539,6 +6539,29 @@ body .main .toolbar #stageChips#stageChips button.chip[data-s]{height:30px!impor
 #ledger .lgCompact146 .rc415Header .rc415Type{min-width:74px;text-align:left}
 }
 </style>
+<style id="pm149-workbench-b">
+#workbench .liteWbFilters {
+  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;
+  scrollbar-width:thin;padding:5px 12px;border-bottom:0;
+}
+#workbench .liteWbFilter {
+  flex:0 0 auto;min-height:36px;white-space:nowrap;padding:4px 8px;font-size:12px;line-height:1.35;
+}
+#workbench .liteWbFilter:focus-visible {outline:2px solid #2e5192;outline-offset:-2px}
+#workbench .liteWbMoreFilter {margin-inline-start:auto}
+#workbench .liteWbMoreOptions {
+  display:flex;flex-wrap:wrap;gap:5px;padding:3px 12px 9px;border-bottom:1px solid var(--essential-line);
+}
+#workbench .liteWbMoreOptions[hidden]{display:none!important}
+@media(max-width:420px){
+  #workbench .liteWbFilters {padding-inline:8px;gap:4px}
+  #workbench .liteWbFilter {padding-inline:5px}
+}
+@media(prefers-color-scheme:dark){
+  #workbench .liteWbFilter.on {border-color:#83a3d4!important}
+  #workbench .liteWbFilter:focus-visible {outline-color:#a5c2ef}
+}
+</style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 
@@ -8413,7 +8436,13 @@ function wbWorkbenchHTML(){
  const today=todayStr(), devRows=lgMerge('devices'), model=liteWbModel(DATA,devRows,today), {counts,scopes,unlinked}=model;
  const open=model.rows.filter(scopes[liteWbScope]||scopes.all), visible=liteWbAllProjects?open:open.slice(0,6);
  const rows=visible.map(x=>liteWbProjectHTML(x,today)).join('');
- const filters='<div class="liteWbFilters" role="group" aria-label="项目跟进筛选">'+scopes27.map(([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
+ const favorites=['all','late','accept'];
+ const scopeButton=([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>';
+ const extraScopes=scopes27.filter(([k])=>!favorites.includes(k));
+ const selectedExtra=extraScopes.find(([k])=>k===liteWbScope);
+ const filters='<div class="liteWbFilters" role="group" aria-label="常用项目跟进筛选">'+favorites.map(k=>scopeButton(scopes27.find(s=>s[0]===k))).join('')+
+  '<button type="button" class="liteWbFilter liteWbMoreFilter'+(selectedExtra?' on':'')+'" data-wb="lite-filter-more" aria-controls="liteWbMoreOptions" aria-expanded="false"'+(selectedExtra?' aria-label="更多筛选，当前：'+esc(selectedExtra[1])+'"':'')+'>'+(selectedExtra?esc(selectedExtra[1]):'更多 '+extraScopes.length)+' <span aria-hidden="true">▾</span></button></div>'+
+  '<div class="liteWbMoreOptions" id="liteWbMoreOptions" role="group" aria-label="更多项目跟进筛选" hidden>'+extraScopes.map(scopeButton).join('')+'</div>';
  const unlinkedHTML=unlinked.length?'<div class="wbCard liteWbUnlinked"><div class="wbCardH"><h3>独立设备跟进</h3><span class="wbSub">'+unlinked.length+' 条到期 · 未确认项目关联</span></div><div class="wbTodo">'+unlinked.map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.model||d.kind)+'</span><span class="wbTdS">'+esc((liteLink(d).state==='candidate'?'待确认关联 · ':'')+(d.nextAction||liteLatestText(d)||'跟进'))+'</span><span class="wbTdD '+(d.nextDate<today?'over':'today')+'">'+esc(d.nextDate)+'</span></button>').join('')+'</div></div>':'';
  const rpBal=typeof computeRepairBalances149==='function'?computeRepairBalances149(devRows,today):{openItems:[],openCount:0,anomalyCount:0};
  const repairBalHTML=rpBal.openCount?'<div class="wbCard rp149WbCard" id="wbRepair149"><div class="wbCardH"><h3>返修未清余额</h3><span class="wbSub">'+rpBal.openCount+' 笔未清'+(rpBal.anomalyCount?' · '+rpBal.anomalyCount+' 笔待核对':'')+'</span></div><div class="wbTodo">'+rpBal.openItems.slice(0,6).map(x=>'<button type="button" class="wbTd" data-lite-device="'+esc(x.id)+'"><span class="wbTdN">'+esc(x.d.proj||x.d.party||'返修单')+'</span><span class="wbTdS">'+esc(x.summaryText)+'</span><span class="wbTdD '+(x.anomalies.length?'over':'today')+'">'+esc(x.status==='pending_close'?'待结案':x.anomalies.length?'待核对':(x.days!==null?x.days+'天':'未清'))+'</span></button>').join('')+'</div></div>':'';
@@ -8515,8 +8544,22 @@ function wbBind(scope){
     el.onclick = ev=>{
       ev.preventDefault(); ev.stopPropagation();
       const k = el.dataset.wb;
-      if(k.startsWith('lite-scope-')){const next=k.slice(11);if(scopes27.some(([key])=>key===next)){const y=window.scrollY,w=document.getElementById('workbench'),x=w.querySelector('.liteWbFilters')?.scrollLeft||0;liteWbScope=next;liteWbAllProjects=false;w.innerHTML=wbWorkbenchHTML();wbBind(w);const rail=w.querySelector('.liteWbFilters'),active=w.querySelector('[data-wb="'+k+'"]');if(rail){rail.scrollLeft=x;if(active){const a=active.getBoundingClientRect(),b=rail.getBoundingClientRect();if(a.left<b.left)rail.scrollLeft+=a.left-b.left-4;else if(a.right>b.right)rail.scrollLeft+=a.right-b.right+4;}}window.scrollTo(0,y);active?.focus({preventScroll:true});}return;}
-      if(k === 'lite-project-toggle'){const y=window.scrollY,w=document.getElementById('workbench'),x=w.querySelector('.liteWbFilters')?.scrollLeft||0;liteWbAllProjects=!liteWbAllProjects;w.innerHTML=wbWorkbenchHTML();wbBind(w);const rail=w.querySelector('.liteWbFilters');if(rail)rail.scrollLeft=x;if(!liteWbAllProjects){document.getElementById('wbTodoBox').scrollIntoView({block:'nearest'});}else window.scrollTo(0,y);return;}
+      if(k==='lite-filter-more'){
+        const extras=box.querySelector('#liteWbMoreOptions');if(!extras)return;
+        extras.hidden=!extras.hidden;el.setAttribute('aria-expanded',String(!extras.hidden));return;
+      }
+      if(k.startsWith('lite-scope-')){
+        const next=k.slice(11);if(!scopes27.some(([key])=>key===next))return;
+        const y=window.scrollY,w=document.getElementById('workbench');
+        liteWbScope=next;liteWbAllProjects=false;w.innerHTML=wbWorkbenchHTML();wbBind(w);
+        const active=w.querySelector('.liteWbFilters [data-wb="'+k+'"]')||w.querySelector('[data-wb="lite-filter-more"]');
+        window.scrollTo(0,y);active?.focus({preventScroll:true});return;
+      }
+      if(k==='lite-project-toggle'){
+        const y=window.scrollY,w=document.getElementById('workbench');liteWbAllProjects=!liteWbAllProjects;
+        w.innerHTML=wbWorkbenchHTML();wbBind(w);
+        if(!liteWbAllProjects)document.getElementById('wbTodoBox').scrollIntoView({block:'nearest'});else window.scrollTo(0,y);return;
+      }
       if(k === 'risk-more'){ wbRiskOpen = true; wbPaintRisk(); return; }
       if(k === 'risk-less'){ wbRiskOpen = false; wbSleepOpen = false; wbPaintRisk(); return; }
       /* 「全部风险」= riskLevel 命中的并集（74），不能用 warnOnly：那是停滞口径（72） */
@@ -14793,7 +14836,7 @@ async function initAll(){
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
-    {"ver":"v149","date":"2026-12-26","title":"项目界面、设备识别与编辑体验","groups":[{"label":"工作台与对齐优化 1226B","items":["工作台筛选单行横滑，保留位置与计数。手机搜索统一 16 px，调整列表、进展、返修和台账对齐。","项目列表、项目详情、设备配置、台账和编辑弹窗统一冷白墨蓝卡片视觉；保留现有密度、状态色和暗黑模式。"]},{"label":"已上线测试","items":["设备配置清单：支持多选后一次确认、一次保存；已删除配置可清除单条或清空。清除后不可在界面恢复，原图、历史及台账引用保留。","设备配置清单：可单独删除屏幕、配件或同图成组配置，再从本项目「已删除配置」恢复；历史、原图和已关联台账保留。","项目列表顶栏：移除菜单按钮边缘露出的装饰色条；项目卡片的状态色条和筛选颜色保留。","进入页面：冷白墨蓝加载卡以霞鹜文楷突出居中的设备本地时间，日期紧随其下，加载状态保留清晰的系统字；支持浅色、暗黑和减少动效，不改变登录流程。","手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
+    {"ver":"v149","date":"2026-12-26","title":"项目界面、设备识别与编辑体验","groups":[{"label":"工作台与对齐优化 1226B","items":["工作台筛选单行横滑，保留位置与计数。手机搜索统一 16 px，调整列表、进展、返修和台账对齐。","项目列表、项目详情、设备配置、台账和编辑弹窗统一冷白墨蓝卡片视觉；保留现有密度、状态色和暗黑模式。"]},{"label":"已上线测试","items":["工作台筛选：默认显示全部跟进、项目逾期、待验收，其余八项在「更多」。选择后自动收起并显示当前筛选名。主界面字体和背景不变。","设备配置清单：支持多选后一次确认、一次保存；已删除配置可清除单条或清空。清除后不可在界面恢复，原图、历史及台账引用保留。","设备配置清单：可单独删除屏幕、配件或同图成组配置，再从本项目「已删除配置」恢复；历史、原图和已关联台账保留。","项目列表顶栏：移除菜单按钮边缘露出的装饰色条；项目卡片的状态色条和筛选颜色保留。","进入页面：冷白墨蓝加载卡以霞鹜文楷突出居中的设备本地时间，日期紧随其下，加载状态保留清晰的系统字；支持浅色、暗黑和减少动效，不改变登录流程。","手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
     {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
       items: [

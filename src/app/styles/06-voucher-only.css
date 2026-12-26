@@ -2520,3 +2520,26 @@ body #drawer.rc44Embedded #dBody .qaRow .qaDateField {display:contents}
 @media(max-width:640px){
  #rc412Content :is([data-cfg-batchenter],[data-cfg-batchapply],[data-cfg-batchcancel],[data-cfg-clear],[data-cfg-clearall]){min-height:38px}
 }
+
+/* v149: workbench common and more filters. */
+#workbench .liteWbFilters {
+  display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;
+  scrollbar-width:thin;padding:5px 12px;border-bottom:0;
+}
+#workbench .liteWbFilter {
+  flex:0 0 auto;min-height:36px;white-space:nowrap;padding:4px 8px;font-size:12px;line-height:1.35;
+}
+#workbench .liteWbFilter:focus-visible {outline:2px solid #2e5192;outline-offset:-2px}
+#workbench .liteWbMoreFilter {margin-inline-start:auto}
+#workbench .liteWbMoreOptions {
+  display:flex;flex-wrap:wrap;gap:5px;padding:3px 12px 9px;border-bottom:1px solid var(--essential-line);
+}
+#workbench .liteWbMoreOptions[hidden]{display:none!important}
+@media(max-width:420px){
+  #workbench .liteWbFilters {padding-inline:8px;gap:4px}
+  #workbench .liteWbFilter {padding-inline:5px}
+}
+@media(prefers-color-scheme:dark){
+  #workbench .liteWbFilter.on {border-color:#83a3d4!important}
+  #workbench .liteWbFilter:focus-visible {outline-color:#a5c2ef}
+}

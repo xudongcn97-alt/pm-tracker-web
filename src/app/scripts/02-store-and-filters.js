@@ -1035,7 +1035,13 @@ function wbWorkbenchHTML(){
  const today=todayStr(), devRows=lgMerge('devices'), model=liteWbModel(DATA,devRows,today), {counts,scopes,unlinked}=model;
  const open=model.rows.filter(scopes[liteWbScope]||scopes.all), visible=liteWbAllProjects?open:open.slice(0,6);
  const rows=visible.map(x=>liteWbProjectHTML(x,today)).join('');
- const filters='<div class="liteWbFilters" aria-label="项目跟进筛选">'+scopes27.map(([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>').join('')+'</div>';
+ const favorites=['all','late','accept'];
+ const scopeButton=([k,label])=>'<button type="button" class="liteWbFilter'+(liteWbScope===k?' on':'')+'" data-wb="lite-scope-'+k+'" aria-pressed="'+String(liteWbScope===k)+'">'+label+' <b>'+counts[k]+'</b></button>';
+ const extraScopes=scopes27.filter(([k])=>!favorites.includes(k));
+ const selectedExtra=extraScopes.find(([k])=>k===liteWbScope);
+ const filters='<div class="liteWbFilters" role="group" aria-label="常用项目跟进筛选">'+favorites.map(k=>scopeButton(scopes27.find(s=>s[0]===k))).join('')+
+  '<button type="button" class="liteWbFilter liteWbMoreFilter'+(selectedExtra?' on':'')+'" data-wb="lite-filter-more" aria-controls="liteWbMoreOptions" aria-expanded="false"'+(selectedExtra?' aria-label="更多筛选，当前：'+esc(selectedExtra[1])+'"':'')+'>'+(selectedExtra?esc(selectedExtra[1]):'更多 '+extraScopes.length)+' <span aria-hidden="true">▾</span></button></div>'+
+  '<div class="liteWbMoreOptions" id="liteWbMoreOptions" role="group" aria-label="更多项目跟进筛选" hidden>'+extraScopes.map(scopeButton).join('')+'</div>';
  const unlinkedHTML=unlinked.length?'<div class="wbCard liteWbUnlinked"><div class="wbCardH"><h3>独立设备跟进</h3><span class="wbSub">'+unlinked.length+' 条到期 · 未确认项目关联</span></div><div class="wbTodo">'+unlinked.map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.model||d.kind)+'</span><span class="wbTdS">'+esc((liteLink(d).state==='candidate'?'待确认关联 · ':'')+(d.nextAction||liteLatestText(d)||'跟进'))+'</span><span class="wbTdD '+(d.nextDate<today?'over':'today')+'">'+esc(d.nextDate)+'</span></button>').join('')+'</div></div>':'';
  const rpBal=typeof computeRepairBalances149==='function'?computeRepairBalances149(devRows,today):{openItems:[],openCount:0,anomalyCount:0};
  const repairBalHTML=rpBal.openCount?'<div class="wbCard rp149WbCard" id="wbRepair149"><div class="wbCardH"><h3>返修未清余额</h3><span class="wbSub">'+rpBal.openCount+' 笔未清'+(rpBal.anomalyCount?' · '+rpBal.anomalyCount+' 笔待核对':'')+'</span></div><div class="wbTodo">'+rpBal.openItems.slice(0,6).map(x=>'<button type="button" class="wbTd" data-lite-device="'+esc(x.id)+'"><span class="wbTdN">'+esc(x.d.proj||x.d.party||'返修单')+'</span><span class="wbTdS">'+esc(x.summaryText)+'</span><span class="wbTdD '+(x.anomalies.length?'over':'today')+'">'+esc(x.status==='pending_close'?'待结案':x.anomalies.length?'待核对':(x.days!==null?x.days+'天':'未清'))+'</span></button>').join('')+'</div></div>':'';
@@ -1125,8 +1131,22 @@ function wbBind(scope){
     el.onclick = ev=>{
       ev.preventDefault(); ev.stopPropagation();
       const k = el.dataset.wb;
-      if(k.startsWith('lite-scope-')){const next=k.slice(11);if(scopes27.some(([key])=>key===next)){const y=window.scrollY;liteWbScope=next;liteWbAllProjects=false;const w=document.getElementById('workbench');w.innerHTML=wbWorkbenchHTML();wbBind(w);window.scrollTo(0,y);w.querySelector('[data-wb="'+k+'"]')?.focus({preventScroll:true});}return;}
-      if(k === 'lite-project-toggle'){const y=window.scrollY;liteWbAllProjects=!liteWbAllProjects;const w=document.getElementById('workbench');w.innerHTML=wbWorkbenchHTML();wbBind(w);if(!liteWbAllProjects){document.getElementById('wbTodoBox').scrollIntoView({block:'nearest'});}else window.scrollTo(0,y);return;}
+      if(k==='lite-filter-more'){
+        const extras=box.querySelector('#liteWbMoreOptions');if(!extras)return;
+        extras.hidden=!extras.hidden;el.setAttribute('aria-expanded',String(!extras.hidden));return;
+      }
+      if(k.startsWith('lite-scope-')){
+        const next=k.slice(11);if(!scopes27.some(([key])=>key===next))return;
+        const y=window.scrollY,w=document.getElementById('workbench');
+        liteWbScope=next;liteWbAllProjects=false;w.innerHTML=wbWorkbenchHTML();wbBind(w);
+        const active=w.querySelector('.liteWbFilters [data-wb="'+k+'"]')||w.querySelector('[data-wb="lite-filter-more"]');
+        window.scrollTo(0,y);active?.focus({preventScroll:true});return;
+      }
+      if(k==='lite-project-toggle'){
+        const y=window.scrollY,w=document.getElementById('workbench');liteWbAllProjects=!liteWbAllProjects;
+        w.innerHTML=wbWorkbenchHTML();wbBind(w);
+        if(!liteWbAllProjects)document.getElementById('wbTodoBox').scrollIntoView({block:'nearest'});else window.scrollTo(0,y);return;
+      }
       if(k === 'risk-more'){ wbRiskOpen = true; wbPaintRisk(); return; }
       if(k === 'risk-less'){ wbRiskOpen = false; wbSleepOpen = false; wbPaintRisk(); return; }
       /* 「全部风险」= riskLevel 命中的并集（74），不能用 warnOnly：那是停滞口径（72） */
