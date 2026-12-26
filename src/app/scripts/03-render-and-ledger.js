@@ -2123,7 +2123,7 @@ function rowHTML(r){
           style="${col?'background:'+esc(col):''}"></button>
         <span class="t" data-rename="${r.idx}" title="单击打开详情">${esc(r.proj)}</span>
       </span>
-      <span class="s">${badge135(r)}${r.pin?'<i class="pinTag">置顶</i>':''}${esc(r.city||'—')} · ${esc(r.ptype||'—')}${r.repairTag?` · <span class="signTag fix">维修过</span>`:''}${r.mergedCount>1?` · <span class="signTag" style="background:var(--amber-soft);color:var(--amber)">合并${r.mergedCount}条</span>`:''}${sN?` · <span class="signTag">验收单×${sN}</span>`:''}${r.isNew?' · <i class="tagNew">新建</i>':''}${r.newCount?` · <i class="tagLocal">本地+${r.newCount}</i>`:''}</span></div>
+      <span class="s">${badge135(r)}${r.pin?'<i class="pinTag">置顶</i>':''}${esc(r.city||'—')} · ${esc(r.ptype||'—')}${r.repairTag?` · <span class="signTag fix">维修过</span>`:''}${r.mergedCount>1?` · <span class="signTag" style="background:var(--amber-soft);color:var(--amber)">合并${r.mergedCount}条</span>`:''}${sN?` · <span class="signTag">验收单×${sN}</span>`:''}${r.newCount?` · <i class="tagLocal">本地+${r.newCount}</i>`:''}</span></div>
     <div class="brand c-brand" data-brand="${r.idx}" title="双击改品牌">${esc(r.brand||'—')}</div>
     <div class="c-type"><span class="type">${esc(r.biz||r.ptype||'—')}</span></div>
     <div class="c-stage"><span class="badge ${STAGE_CLASS[r.stage]||'b-work'} stagePick" data-stage="${r.idx}" title="点击改阶段${r.override?' · 当前阶段为人工设定':''}">${esc(r.stage)}${r.sub?' · '+esc(r.sub):''}${r.override?'<i class="ovr" title="人工设定">✎</i>':''}</span></div>
