@@ -532,7 +532,9 @@ function commitProjectEdit(k, data){
 function autosizeIe(){
   document.querySelectorAll('.ieForm textarea').forEach(el=>{
     el.style.height = 'auto';
-    el.style.height = Math.min(260, Math.max(54, el.scrollHeight + 2)) + 'px';
+    const compact = el.closest('#ieForm');
+    const floor = compact ? (matchMedia('(max-width:740px)').matches ? 38 : 34) : 54;
+    el.style.height = Math.ceil(Math.min(260, Math.max(floor, compact && !el.value ? floor : el.scrollHeight + 2))) + 'px';
   });
 }
 
@@ -553,32 +555,33 @@ function inlineEditHTML(r){
     const el = document.querySelector('#newModal ' + sel);
     return el ? [...el.options].map(o=>o.value) : [];
   };
-  const f = (id, label, val, ph, wide, tag) => `<label class="ieF${wide?' fw':''}"><span>${label}</span>${
-    tag==='ta' ? `<textarea id="${id}" placeholder="${ph||''}">${esc(val||'')}</textarea>`
+  const f = (id, label, val, ph, wide, tag) => `<label class="ieF${wide?' '+wide:''}"><span>${label}</span>${
+    tag==='ta' ? `<textarea id="${id}" placeholder="${ph||''}" rows="1">${esc(val||'')}</textarea>`
     : `<input id="${id}" value="${esc(val||'')}" placeholder="${ph||''}" autocomplete="off">`}</label>`;
   const m = r.meta || {};
   return `<div class="ieForm" id="ieForm">
     <div class="ieGrid">
-      ${f('ie_proj','项目名称', r.proj, '品牌 + 门店 / 商场', true)}
-      <label class="ieF"><span>安排时间</span><input type="date" id="ie_date" value="${esc(r.date||'')}"></label>
+      <div class="ieGroupTitle fw">项目与排期</div>
+      ${f('ie_proj','项目名称', r.proj, '品牌 + 门店 / 商场', 'ieWide ieMobileFull')}
       <label class="ieF"><span>当前阶段</span><select id="ie_stage">${opt(STAGES, r.stage)}</select></label>
-      <label class="ieF"><span>产品类型</span><select id="ie_ptype">${opt(listOf('#fPtype'), r.ptype)}</select></label>
-      <label class="ieF"><span>业务类型</span><select id="ie_biz">${opt(listOf('#fBiz'), r.biz)}</select></label>
-      ${f('ie_brand','品牌', r.brand, '品牌名')}
-      ${f('ie_city','城市', r.city, '如：上海')}
-      <div class="ieGroupTitle fw">施工与排期</div>
-      <label class="ieF"><span>安装负责人</span><input id="ie_owner" placeholder="未指派" value="${esc(r.owner||'')}" autocomplete="off"></label>
       <label class="ieF"><span>子状态</span><select id="ie_sub" ${r.stage==='跟进施工'?'':'disabled title="仅「跟进施工」阶段可用"'}>${SUB_STAGES.map(v=>`<option value="${v}"${(r.sub||'跟进')===v?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="ieF ieMobileFull"><span>安装负责人</span><input id="ie_owner" placeholder="未指派" value="${esc(r.owner||'')}" autocomplete="off"></label>
       <label class="ieF"><span>计划进场</span><input type="date" id="ie_planStart" value="${esc(m.planStart||'')}"></label>
       <label class="ieF"><span>计划完成</span><input type="date" id="ie_planEnd" value="${esc(m.planEnd||'')}"></label>
-      <label class="ieF fw"><span>流程备注</span><textarea id="ie_flowNote" placeholder="卡点、甲方要求、待确认事项…">${esc(m.note||'')}</textarea></label>
-      <div class="ieGroupTitle fw">现场与设备资料</div>
-      ${f('ie_sup','总包联系人', r.sup, '姓名 电话；可多行', true, 'ta')}
-      ${f('ie_addr','施工地址', r.addr, '省市区 + 商场 + 铺位号', true, 'ta')}
-      ${f('ie_equip','设备清单', r.equip, '品牌型号 / 尺寸 / 屏体数量 / 音响 / 播放盒…', true, 'ta')}
-      ${f('ie_fault','售后/故障', r.fault, '故障现象、更换记录…', true, 'ta')}
-      ${f('ie_spare','备品', r.spare, '留在门店的备用件', false, 'ta')}
-      ${f('ie_info','项目信息', r.info, '屏体规格、开业时间等', true, 'ta')}
+      <label class="ieF"><span>安排时间</span><input type="date" id="ie_date" value="${esc(r.date||'')}"></label>
+      <label class="ieF fw"><span>流程备注</span><textarea id="ie_flowNote" rows="1" placeholder="待确认事项、施工备注">${esc(m.note||'')}</textarea></label>
+      <div class="ieGroupTitle fw">现场与联系</div>
+      ${f('ie_sup','总包联系人', r.sup, '姓名 电话；可多行', 'ieThird ieMobileFull', 'ta')}
+      ${f('ie_addr','施工地址', r.addr, '省市区 + 商场 + 铺位号', 'ieTwoThirds ieMobileFull', 'ta')}
+      <div class="ieGroupTitle fw">其他项目资料</div>
+      ${f('ie_brand','品牌', r.brand, '品牌名')}
+      ${f('ie_city','城市', r.city, '如：上海')}
+      <label class="ieF"><span>产品类型</span><select id="ie_ptype">${opt(listOf('#fPtype'), r.ptype)}</select></label>
+      <label class="ieF"><span>业务类型</span><select id="ie_biz">${opt(listOf('#fBiz'), r.biz)}</select></label>
+      ${f('ie_equip','设备清单', r.equip, '品牌型号 / 尺寸 / 屏体数量 / 音响 / 播放盒…', 'ieWide ieMobileFull', 'ta')}
+      ${f('ie_fault','售后/故障', r.fault, '故障现象、更换记录…', 'ieWide ieMobileFull', 'ta')}
+      ${f('ie_spare','备品', r.spare, '留在门店的备用件', 'ieThird ieMobileFull', 'ta')}
+      ${f('ie_info','项目信息', r.info, '屏体规格、开业时间等', 'ieTwoThirds ieMobileFull', 'ta')}
     </div>
     <div class="ieActs">
       <button class="btn primary sm" id="ieSave">保存修改</button>
@@ -2022,7 +2025,13 @@ function fmtTime(iso){
 }
 function updateTrashBadge(){
   const el = document.getElementById('trashN');
-  if(el) el.textContent = (store.trash||[]).length;
+  if(el){
+    const n=(store.trash||[]).length;
+    el.textContent=n>99?'99+':String(n);
+    el.hidden=n===0;
+    const button=document.getElementById('btnTrash');
+    if(button)button.setAttribute('aria-label',n?'项目回收站，'+n+' 个项目':'项目回收站');
+  }
 }
 
 function openDelModal(k){
