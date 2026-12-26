@@ -245,33 +245,12 @@ function choose136(k){
  }
  render()
 }
-function history136(sign,fix){
- let box=document.getElementById('hist136');
- if(!box){
-  box=document.createElement('div');box.id='hist136';
-  document.querySelector('.toolbar').after(box);
-  box.innerHTML='<button type="button" class="btn" id="signed136"></button><button type="button" class="btn" id="fixed136"></button>';
-  const more=document.createElement('button');more.type='button';more.className='btn';more.id='desk136';
-  document.getElementById('btnSign').before(more);
-  more.onclick=()=>{box.classList.toggle('shown');update()};
-  function update(){const on=box.classList.contains('shown');more.textContent=on?'收起 −':'更多 ＋';more.setAttribute('aria-expanded',String(on))}
-  update();
-  box.children[0].onclick=()=>choose136('signed');
-  box.children[1].onclick=()=>choose136('history');
- }
- box.children[0].textContent='有验收单 '+sign;
- box.children[1].textContent='维修过 '+fix;
- box.children[0].setAttribute('aria-pressed',String(!!ui.signOnly));
- box.children[1].setAttribute('aria-pressed',String(!!ui.repairOnly));
-}
-
 function renderKPI(){
   const by = s => DATA.filter(r=>r.stage===s).length;
   const subN = v => DATA.filter(r=>r.stage==='跟进施工' && r.sub===v).length;
   const warn = DATA.filter(r=>!isClosed(r) && r.silent!==null && r.silent>45).length;
   const week = DATA.reduce((a,r)=>a+(store.logs[r.k]||[]).filter(e=>e.date && daysBetween(e.date,todayStr())<=7 && daysBetween(e.date,todayStr())>=0).length,0);
   const signN = DATA.filter(r=>imgList(r,'sign').length).length;
-  const fixN2 = DATA.filter(r=>r.repairTag).length;
   /* 只放「异常类」指标：阶段的数量交给下面的阶段筛选条，避免同一个数字在一屏里出现两次 */
   const items = [
     {id:'warn', lab:'停滞预警', val:warn, sub:'>45 天无更新', c:'#b3261e'},
@@ -294,7 +273,7 @@ function renderKPI(){
   document.getElementById('srcCount').textContent = DATA.length;
   document.getElementById('signN').textContent = signN;
   const fixN = DATA.filter(r=>r.repairTag).length;
-  document.getElementById('fixN').textContent = fixN;history136(signN,fixN2);
+  document.getElementById('fixN').textContent = fixN;
 }
 
 /* ============ 筛选 ============ */

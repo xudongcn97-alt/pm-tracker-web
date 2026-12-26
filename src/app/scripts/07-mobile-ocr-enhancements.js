@@ -1,13 +1,11 @@
-(()=>{const m=matchMedia('(max-width:1090px)');for(const [id,label] of Object.entries({btnQuick:'定位',btnFix:'维修过',btnCsv:'导出'})){const e=document.getElementById(id),n=e&&Array.from(e.childNodes).find(x=>x.nodeType===3&&x.textContent.trim());if(!n)continue;const full=n.textContent;e.title=full.trim();const adapt=()=>n.textContent=m.matches?label:full;adapt();m.addEventListener('change',adapt)}const bar=document.querySelector('.toolbar'),toggle=document.createElement('button'),mq=matchMedia('(max-width:1090px)');
+(()=>{const bar=document.querySelector('.toolbar'),toggle=document.createElement('button'),mq=matchMedia('(max-width:1090px)');
 toggle.id='more109';toggle.className='btn';toggle.type='button';bar.append(toggle);
-const items=['btnQuick','btnTrash','btnCsv'].map(id=>{const el=document.getElementById(id),anchor=document.createComment(id);el.before(anchor);return {el,anchor}});
-function show109(on){bar.classList.toggle('expanded109',on);toggle.textContent=on?'收起 −':'更多 ＋';toggle.setAttribute('aria-expanded',String(on))}
+function show109(on){bar.classList.toggle('expanded109',on);toggle.textContent=on?'收起筛选':'筛选';toggle.setAttribute('aria-expanded',String(on))}
 toggle.onclick=()=>show109(!bar.classList.contains('expanded109'));
 function adapt109(){
 const active=mq.matches&&ui.view==='list';
-if(active===document.body.classList.contains('focus109'))return;
+if(active===document.body.classList.contains('focus109')&&toggle.textContent)return;
 document.body.classList.toggle('focus109',active);show109(false);
-for(const {el,anchor} of items)active?bar.append(el):anchor.after(el)
 }
 window.adapt109=adapt109;mq.addEventListener('change',adapt109);adapt109();
 const glyphs={warn:['#b74739','M12 3 2 21h20Z M12 9v5m0 3v.2'],sign:['#6157aa','M6 2h12v20H6Z M9 7h6m-6 6 2 2 4-4'],fix:['#9060a6','M21 5a6 6 0 0 1-7 8L6 21a2.2 2.2 0 0 1-3-3l8-8a6 6 0 0 1 8-7l-4 4 2 2Z'],open:['#285790','M12 3a9 9 0 1 0 9 9M12 7v5l3 2m1-10 1 .5M20 7l.4 1']};
