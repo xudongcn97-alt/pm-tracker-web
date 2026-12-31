@@ -233,7 +233,15 @@ function rc149FigureLabels(r,groups=rc412Groups(r)){
   .sort((a,b)=>a.ts-b.ts||a.configId.localeCompare(b.configId));
  return new Map(order.map((v,i)=>[v.configId,rc149FigureLabel(i+1)]));
 }
-function rc412Summary(r,includeImages=true){const groups=rc412Groups(r),labels=rc149FigureLabels(r,groups);return groups.map(g=>{if(g.heads.length!==1)return '配置存在并行修改（待核对）';const v=g.heads[0];if(v.archived)return '';if(v.imageGroup149)return includeImages?(labels.get(v.configId)||'图')+' · '+rc149ImageLines(v.imageGroup149).join('；'):'';const c=rc412Calc(v.data);return v.data.name+' · '+(c?c.width+'×'+c.height+' mm / '+c.px+'×'+c.py+' px':v.data.model||'其他设备');}).filter(Boolean);}
+// Sync may reconstruct maps in key order. Keep non-image slots untouched.
+function rc150OrderedFigures(groups,labels){
+ const rank=new Map([...labels.keys()].map((id,i)=>[id,i]));
+ const image=g=>rank.has(g.versions.at(-1).configId);
+ const ordered=groups.filter(image).sort((a,b)=>rank.get(a.versions.at(-1).configId)-rank.get(b.versions.at(-1).configId));
+ let i=0;
+ return groups.map(g=>image(g)?ordered[i++]:g);
+}
+function rc412Summary(r,includeImages=true){const groups=rc412Groups(r),labels=rc149FigureLabels(r,groups);return rc150OrderedFigures(groups,labels).map(g=>{if(g.heads.length!==1)return '配置存在并行修改（待核对）';const v=g.heads[0];if(v.archived)return '';if(v.imageGroup149)return includeImages?(labels.get(v.configId)||'图')+' · '+rc149ImageLines(v.imageGroup149).join('；'):'';const c=rc412Calc(v.data);return v.data.name+' · '+(c?c.width+'×'+c.height+' mm / '+c.px+'×'+c.py+' px':v.data.model||'其他设备');}).filter(Boolean);}
 function rc412Id(prefix){return prefix+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
 function rc412AppendTo149(old,r,input,prior,archived=false,editedGroup149=null,deleted149=false,cleared149=false){if(liteByRef(r.k)!==r)throw Error('项目关联不唯一');const gr=prior?.imageGroup149&&(editedGroup149||prior.imageGroup149),data=rc412Normalize(gr?{...input,type:"其他",model:"同图设备配置",quantity:"",note:rc149ImageNote(gr)}:input);const parents=prior?[prior.id]:[];if(prior){const g=rc412Groups(r,old).find(x=>x.versions.some(v=>v.id===prior.id));if(!g||g.heads.length!==1||g.heads[0].id!==prior.id)throw Error('配置已变更或存在冲突，请重新核对');}const id=rc412Id('cfgv_'),v={id,configId:prior?.configId||rc412Id('cfg_'),projectKey:prior?.projectKey||r.k,ts:Math.max(Date.now(),(prior?.ts||0)+1),archived,parents,data,...(deleted149?{deleted149:true}:{}),...(cleared149?{cleared149:true}:{}),...(prior?.screen137?{screen137:true}:{}),...(prior?.origin137?{origin137:prior.origin137}:{}),...(prior?.imageGroup149?{imageGroup149:editedGroup149||prior.imageGroup149,screen137:true,origin137:prior.origin137||prior.imageGroup149.stamp+':group'}:{})};old[id]=v;return v;}
 
