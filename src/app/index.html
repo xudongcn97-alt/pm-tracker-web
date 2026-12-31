@@ -1357,6 +1357,118 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  #equipGallery137 .ov150GallerySpecs .ov150Specs {--spec-paper:#202c3b;--spec-divider:#36475a}
 }
 </style>
+<style id="projectDetail152">
+/* v150 project detail only: deliberately excludes global #ledger. */
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body .ov152Address{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-areas:"label action" "value value"!important;align-items:center!important;
+ gap:0 8px!important;padding:2px 4px 7px!important;background:transparent!important;border:0!important;border-radius:0!important;
+ border-block-end:1px solid var(--line)!important;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov152Address .ov150AddrLbl{grid-area:label}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov152Address .ov150AddrVal{
+ grid-area:value;max-inline-size:none!important;min-width:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;line-height:1.45!important;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov152Address .ov150MiniCopy{
+ grid-area:action;min-height:30px!important;padding:3px 8px!important;margin:0!important;justify-self:end;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Grid .pm136Field.ov152Contact{
+ grid-column:1/-1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;align-items:start!important;margin:0!important;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Grid .pm136Field.ov152Contact dd{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:3px 6px!important;max-inline-size:none!important;margin:0!important;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov152PersonValue{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Grid .ov152Contact .ov150PersonActs{
+ display:inline-flex!important;align-items:center;justify-content:flex-end;gap:4px!important;white-space:nowrap!important;max-width:none!important;margin:0!important;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov152Contact .ov150PersonActs > :is(.telLink,.ov150MiniCopy){min-height:32px!important;margin:0!important}
+#drawer.rc44Embedded .pr152Ledger{
+ --pr152-surface:var(--panel-2,#f4f7fa);--pr152-fg:var(--tx,#1f3045);--pr152-muted:var(--tx-2,#566b83);--pr152-border:var(--line,#dce4ee);
+ display:grid;gap:10px;padding:10px!important;min-width:0;overflow:hidden;
+}
+#drawer.rc44Embedded .pr152Ledger > h4{margin:0!important}
+#drawer.rc44Embedded .pr152Summary,#drawer.rc44Embedded .pr152Install,#drawer.rc44Embedded .pr152Flow{min-width:0;padding:9px 10px;border:1px solid var(--pr152-border);border-radius:9px;background:var(--panel,#fff)}
+#drawer.rc44Embedded .pr152Facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px}
+#drawer.rc44Embedded .pr152Fact{display:grid;gap:2px;min-width:0}
+#drawer.rc44Embedded .pr152Fact span,.pr152Ledger .pr152SectionHead small,.pr152Ledger .pr152Metrics span{font-size:11.5px;color:var(--pr152-muted)}
+#drawer.rc44Embedded .pr152Fact b{font-size:13px;font-weight:600;line-height:1.35;min-width:0;overflow-wrap:anywhere;color:var(--pr152-fg)}
+#drawer.rc44Embedded .pr152SectionHead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:6px}
+#drawer.rc44Embedded .pr152SectionHead strong{font-size:14px;color:var(--pr152-fg);font-weight:600}
+#drawer.rc44Embedded .pr152Configs,#drawer.rc44Embedded .pr152Rows{display:grid;gap:6px;min-width:0}
+#drawer.rc44Embedded .pr152Config{min-width:0;padding:7px 9px;border-radius:7px;background:var(--pr152-surface);border:1px solid var(--pr152-border)}
+#drawer.rc44Embedded .pr152ConfigHead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-bottom:4px}
+#drawer.rc44Embedded .pr152ConfigHead b{font-size:13px;color:var(--tx,#25384d)}
+#drawer.rc44Embedded .pr152ConfigHead span,.pr152Ledger .pr152Screen span,.pr152Ledger .pr152Parts small,.pr152Ledger .pr152Sub{font-size:11.5px;color:var(--pr152-muted);overflow-wrap:anywhere}
+#drawer.rc44Embedded .pr152Screen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;align-items:baseline;padding:3px 0}
+#drawer.rc44Embedded .pr152Screen span{grid-column:1/-1}
+#drawer.rc44Embedded .pr152Screen strong{font-size:14px;line-height:1.35;color:var(--pr152-fg);font-weight:600;overflow-wrap:anywhere;min-width:0}
+#drawer.rc44Embedded .pr152Screen b{font-size:13px;font-weight:600;white-space:nowrap;color:var(--pr152-fg)}
+#drawer.rc44Embedded .pr152Parts{display:flex;gap:3px 12px;flex-wrap:wrap;border-top:1px solid var(--pr152-border);padding-top:5px;margin-top:3px}
+#drawer.rc44Embedded .pr152Parts span{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
+#drawer.rc44Embedded .pr152Parts b{font-size:13px;font-weight:650;color:var(--pr152-fg)}
+#drawer.rc44Embedded .pr152Warning{color:var(--amber,#9b5d11)}
+#drawer.rc44Embedded .pr152Metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 8px;padding:6px 0 4px;border-top:1px solid var(--pr152-border);border-bottom:1px solid var(--pr152-border)}
+#drawer.rc44Embedded .pr152Metrics div{display:grid;gap:1px;min-width:0}
+#drawer.rc44Embedded .pr152Metrics b{font-size:16px;color:var(--pr152-fg);font-weight:650}
+#drawer.rc44Embedded .pr152Empty{display:grid;gap:3px;background:var(--pr152-surface);border-radius:6px;padding:9px 10px;color:var(--pr152-muted);font-size:12px;line-height:1.45}
+#drawer.rc44Embedded .pr152Empty b{font-size:13px;color:var(--pr152-fg)}
+#drawer.rc44Embedded .pr152Empty small{font-size:11.5px}
+#drawer.rc44Embedded .pr152Row{display:grid;grid-template-columns:minmax(0,1fr) auto;text-align:left;gap:6px;align-items:start;padding:6px 8px!important;min-height:0!important;width:100%;max-width:100%}
+#drawer.rc44Embedded .pr152RowMain,#drawer.rc44Embedded .pr152RowDevices{display:grid;gap:3px;min-width:0}
+#drawer.rc44Embedded .pr152RowTop{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+#drawer.rc44Embedded .pr152RowTop time,.pr152Ledger .pr152RowMain small{font-size:11.5px;color:var(--pr152-muted);overflow-wrap:anywhere;white-space:normal}
+#drawer.rc44Embedded .pr152RowItem{display:flex;gap:5px;align-items:baseline;flex-wrap:wrap;overflow-wrap:anywhere}
+#drawer.rc44Embedded .pr152Row .liteRowState{max-width:100%;font-size:11px;white-space:normal}
+@media(max-width:760px){
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Body{padding:2px 5px 6px!important;gap:4px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Core{padding:4px 6px!important;gap:2px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Grid{gap:2px 8px!important;padding-bottom:1px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec .ov150Meta{gap:2px 9px!important;margin-block-start:4px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec :is(.ov150NoteStrip,.ov151MediaStrip){margin-block-start:4px!important;padding-block:5px!important}
+ #drawer.rc44Embedded .pr152Ledger{padding:6px!important;gap:7px}
+ #drawer.rc44Embedded .pr152Summary,#drawer.rc44Embedded .pr152Install,#drawer.rc44Embedded .pr152Flow{padding:7px 8px}
+ #drawer.rc44Embedded .pr152Facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+ #drawer.rc44Embedded .pr152Facts b{font-size:13px}
+ #drawer.rc44Embedded .pr152SectionHead small{font-size:11px}
+ #drawer.rc44Embedded .pr152Config{padding:6px 7px}
+ #drawer.rc44Embedded .pr152Ledger .liteProjectActions .btn{min-height:34px!important;padding:4px 6px!important;font-size:11.5px!important}
+}
+@media(prefers-color-scheme:dark){
+ #drawer.rc44Embedded .pr152Ledger{--pr152-surface:#202c3c;--pr152-fg:#edf4fd;--pr152-muted:#a9bdd3;--pr152-border:#3a4b60}
+ #drawer.rc44Embedded .pr152Summary,#drawer.rc44Embedded .pr152Install,#drawer.rc44Embedded .pr152Flow{background:#1c2735}
+}
+/* Compact controls and column geometry only in individual project details. */
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Core .ov152Address > .ov150MiniCopy{min-height:30px!important;height:30px!important}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Core .ov150Grid .pm136Field.ov152Contact{
+ grid-template-columns:auto minmax(0,1fr)!important;gap:3px 6px!important;align-items:center!important;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Core .ov152Contact .ov150PersonActs > :is(.telLink,.ov150MiniCopy){
+ min-height:36px!important;height:36px!important;min-width:40px!important;padding:0 5px!important;
+}
+#drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Core .ov152Contact .ov150PersonActs > :is(.telLink,.ov150MiniCopy)::before{inset:3px 0!important}
+@media(max-width:760px){
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card{padding-inline:7px!important;padding-bottom:6px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Core .ov150AddrVal{line-height:1.38!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Core .ov152Address{padding-bottom:4px!important;padding-inline:2px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Specs{margin-top:4px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150Specs .ov150SpecGroup{padding-block:5px!important}
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov150SpecsHead > .ov150MiniCopy,
+ #drawer.rc44Embedded[data-rc44-tab="overview"] #dBody .pm136Overview #infoSec.ov150Card .ov150Body .ov151MediaStrip > .ov151GoPhotos{min-height:34px!important;height:34px!important}
+ #drawer.rc44Embedded .pr152Ledger .pr152Config .pr152Screen{grid-template-columns:minmax(0,1fr) auto;gap:1px 5px}
+ #drawer.rc44Embedded .pr152Ledger .pr152Config .pr152Screen span{font-size:11px;line-height:1.2}
+}
+
+@media(min-width:1000px){
+ #drawer.rc44Embedded .pr152Ledger{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:10px}
+ #drawer.rc44Embedded .pr152Ledger > h4{grid-column:1/-1;grid-row:1}
+ #drawer.rc44Embedded .pr152Summary{grid-column:1;grid-row:2}
+ #drawer.rc44Embedded .pr152Install{grid-column:1;grid-row:3}
+ #drawer.rc44Embedded .pr152Flow{grid-column:2;grid-row:2 / span 2}
+ #drawer.rc44Embedded .pr152Ledger > :is(.flow130,.rc414Trace){grid-column:1/-1}
+ #drawer.rc44Embedded .pr152Ledger .pr152Facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 

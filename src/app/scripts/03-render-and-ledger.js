@@ -186,7 +186,22 @@ function liteDrawerDraft(){return !!(rc412Draft||document.getElementById('drawer
 function liteRememberDraft(){const t=document.getElementById('nText');if(curKey&&t&&document.getElementById('drawer')?.classList.contains('on')){if(t.value.trim())liteProgressDrafts.set(curKey,{text:t.value,date:document.getElementById('nDate')?.value,fix:!!document.getElementById('nFix')?.checked});else liteProgressDrafts.delete(curKey);}}
 function liteScrollSnapshot(){return {view:ui.view,y:window.scrollY,x:document.getElementById('board')?.scrollLeft||0};}
 function liteScrollRestore(s){if(!s)return;const token=++liteNavSeq;const apply=()=>{if(ui.view!==s.view||token!==liteNavSeq)return;window.scrollTo(0,s.y||0);if(s.view==='board')document.getElementById('board').scrollLeft=s.x||0;};requestAnimationFrame(apply);}
-function liteProjectLedgerHTML(r){const rows=liteProjectRows(r);return '<section class="sec liteProjectLedger">'+(entries130(r).length?actions130(r):'')+'<h4><span class="hT">设备往来台账</span><i class="hRule"></i><span class="secN">'+rows.length+' 笔</span></h4>'+rc419Install(r)+'<div class="r20hint">'+esc(rc420Hint(r,rows))+'</div><div class="liteProjectActions"><button class="btn sm primary" data-lite-addkind="出货">＋ 记录出货</button><button class="btn sm ghost" data-lite-addkind="进货">＋ 记录进货</button><button class="btn sm ghost" data-lite-addkind="维修">＋ 记录维修</button><button class="btn sm ghost" id="liteProjectAll">查看全部</button></div>'+rows.slice(0,3).map(d=>'<button class="liteProjectRow" data-lite-case="'+esc(d.id)+'"><span><b>'+esc([d.kind,d.model,d.qty].filter(Boolean).join(' · '))+'</b><small>'+esc([d.date,d.waybill,d.party].filter(Boolean).join(' · '))+'</small></span><span class="liteRowState">'+esc(rc420State(d).label||"查看")+' ›</span></button>').join('')+rc414TraceHTML(r)+'</section>';}
+function liteProjectLedgerHTML(r){
+ const rows=liteRef(r)?liteProjectRows(r):[],m=r.meta||{};
+ const fact=(label,value)=>'<div class="pr152Fact"><span>'+esc(label)+'</span><b>'+esc(value||'未填写')+'</b></div>';
+ const metrics=[['已关联',rows.length],['出货',rows.filter(d=>lgKindGroup(d.kind)==='out').length],['进货 / 收货',rows.filter(d=>lgKindGroup(d.kind)==='in').length],['维修 / 返修',rows.filter(d=>['ret','fix'].includes(lgKindGroup(d.kind))).length]];
+ const summary='<div class="pr152Summary"><div class="pr152Facts">'+fact('当前阶段',r.stage)+fact('安装负责人',r.owner)+fact('计划进场',m.planStart||'待定')+fact('计划完成',m.planEnd||'待定')+fact('现场记录',imgList(r,'site').length+' 张')+fact('验收单',imgList(r,'sign').length+' 张')+'</div></div>';
+ const cards=rows.map(d=>{
+  const devices=rc414Items(d).map(i=>'<span class="pr152RowItem">'+esc(i.name||'设备未填')+'<b>'+esc(i.qty||'数量未填')+'</b></span>').join('');
+  const bits=[d.waybill?'寄出 '+d.waybill:'',d.returnWaybill?'寄回 '+d.returnWaybill:'',d.party?'往来方 '+d.party:''].filter(Boolean);
+  const status=rc420State(d).label||'查看';
+  return '<button type="button" class="liteProjectRow pr152Row" data-lite-case="'+esc(d.id)+'"><span class="pr152RowMain"><span class="pr152RowTop"><b>'+esc(d.kind||'设备往来')+'</b><time>'+esc(d.date||'日期未填')+'</time></span><span class="pr152RowDevices">'+devices+'</span>'+(bits.length?'<small>'+esc(bits.join(' · '))+'</small>':'')+(d.note?'<small>'+esc(d.note)+'</small>':'')+'</span><span class="liteRowState">'+esc(status)+' ›</span></button>';
+ }).join('');
+ return '<section class="sec liteProjectLedger pr152Ledger"><h4><span class="hT">项目业务台账</span><i class="hRule"></i><span class="secN">'+rows.length+' 笔</span></h4>'+summary+rc419Install(r)
+ +'<div class="pr152Flow"><div class="pr152SectionHead"><strong>设备往来记录</strong><small>仅已确认关联</small></div><div class="pr152Metrics">'+metrics.map(([label,n])=>'<div><span>'+esc(label)+'</span><b>'+n+'</b></div>').join('')+'</div><div class="liteProjectActions"><button class="btn sm primary" data-lite-addkind="出货">＋ 记录出货</button><button class="btn sm ghost" data-lite-addkind="进货">＋ 记录进货</button><button class="btn sm ghost" data-lite-addkind="维修">＋ 记录维修</button><button class="btn sm ghost" id="liteProjectAll">查看全部</button></div>'
+ +'<div class="pr152Rows">'+(cards||'<div class="pr152Empty"><b>暂无已关联的设备往来</b><small>上方安装安排和配置仍可核对；独立台账不会自动归入本项目。</small></div>')+'</div></div>'
+ +(entries130(r).length?actions130(r):'')+(rows.length?rc414TraceHTML(r):'')+'</section>';
+}
 function liteOpenProjectLedger(r,kind,id){if(lgEdit||liteDrawerDraft()){toast('请先保存或取消当前编辑');return;}liteReturn={snapshot:liteScrollSnapshot(),tab:rc43Tab,ref:liteRef(r),drawerY:document.getElementById('dBody')?.scrollTop||0};closeDrawer(true);liteProjectFilter=liteRef(r);ui.view='ledger';lgTab='devices';lgFilter='';lgDone='all';lgQ='';lgDateFrom='';lgDateTo='';liteDueOnly=false;lgOpen.clear();render();window.scrollTo(0,0);if(kind)lgStartAdd({date:todayStr(),kind,proj:r.proj,projectKey:liteRef(r)});else if(id)rc411LedgerOpen(id,false);}
 function liteReturnProject(){if(lgEdit){toast('请先保存或取消台账编辑');return;}const s=liteReturn;liteReturn=null;liteProjectFilter='';if(!s){lgRenderBody();return;}ui.view=s.snapshot.view;render();liteScrollRestore(s.snapshot);const r=liteByRef(s.ref);if(r){rc45Navigate(r.idx,false,s.tab||'records');liteScrollRestore(s.snapshot);requestAnimationFrame(()=>{const d=document.getElementById('dBody');if(d)d.scrollTop=s.drawerY;});}}
 
@@ -1185,15 +1200,30 @@ function rc419Suggest(form,host,sel,remember,recap){
  sel.addEventListener('change',apply);type?.addEventListener('change',apply);apply();
 }
 function rc419Install(r){
- const parts=[];
- for(const g of rc412Groups(r)){
-  if(g.heads.length!==1){parts.push('<div>配置存在并行版本，请先核对</div>');continue}
+ const groups=rc412Groups(r),labels=rc149FigureLabels(r,groups);
+ const order=rc150OrderedFigures(groups,labels),parts=[];
+ const units=[['rxCard','接收卡','张'],['psu','电源','个'],['mod','模组','张'],['spareMod','备用模组','张']];
+ for(const g of order){
+  if(g.heads.length!==1){parts.push('<div class="pr152Config pr152Warning">配置存在并行版本，请核对</div>');continue;}
   const v=g.heads[0];if(v.archived)continue;
-  const d=v.data,c=rc412Calc(d);
-  const details=v.imageGroup149?rc149ImageLines(v.imageGroup149):c?[d.cols+' × '+d.rows+' 箱',c.width+' × '+c.height+' mm',c.px+' × '+c.py+' px',c.pitchMismatch?'点间距待核对':'']:[d.quantity?'配置数量 '+d.quantity:''];
-  parts.push('<div><b>'+esc([d.name,d.model].filter(Boolean).join(' · '))+'</b> '+esc(details.filter(Boolean).join(' · '))+'</div>');
+  const d=v.data,c=rc412Calc(d),image=v.imageGroup149;
+  const label=image?(labels.get(v.configId)||'图'):(d.name||'设备配置');
+  const title='<div class="pr152ConfigHead"><b>'+esc(label)+'</b>'+(image?'':'<span>'+esc(d.model||d.type||'')+'</span>')+'</div>';
+  let body='';
+  if(image){
+   const single=image.screens.length===1&&/^屏幕\s*[1１一]$/.test(String(image.screens[0].name).trim());
+   body=image.screens.map(x=>'<div class="pr152Screen">'+(single?'':'<span>'+esc(x.name)+'</span>')+'<strong>'+esc(x.model)+'</strong><b>× '+esc(x.quantity)+' 块</b></div>').join('');
+   const cells=units.filter(([k])=>Object.hasOwn(image.parts,k)).map(([k,n,u])=>'<span><small>'+n+'</small><b>'+esc(image.parts[k])+'</b><small>'+u+'</small></span>').join('');
+   if(cells)body+='<div class="pr152Parts">'+cells+'</div>';
+  }else if(c){
+   body='<div class="pr152Screen"><span>总尺寸</span><strong>'+esc(c.width+' × '+c.height+' mm')+'</strong><b>'+esc(d.cols+' × '+d.rows+' 箱')+'</b></div><div class="pr152Sub">'+esc(c.px+' × '+c.py+' px'+(c.pitchMismatch?' · 点间距待核对':''))+'</div>';
+  }else {
+   body='<div class="pr152Screen"><span>配置数量</span><strong>'+esc(d.quantity||'未填')+'</strong></div>'+(d.note?'<div class="pr152Sub">'+esc(d.note)+'</div>':'');
+  }
+  parts.push('<article class="pr152Config">'+title+body+'</article>');
  }
- return parts.length?'<details class="r19install"><summary>安装核对 · 当前配置 '+parts.length+' 组</summary>'+parts.join('')+'<small>仅供现场核对，实际安装和验收请按进展记录。</small></details>':'';
+ if(!parts.length&&String(r.equip||'').trim())parts.push('<article class="pr152Config"><div class="pr152ConfigHead"><b>原设备规格</b><span>尚未结构化</span></div><div class="pr152Sub">'+esc(r.equip)+'</div></article>');
+ return '<section class="pr152Install"><div class="pr152SectionHead"><strong>安装核对</strong><small>仅供施工核对，不等同实际安装数量</small></div><div class="pr152Configs">'+(parts.join('')||'<div class="pr152Empty">暂无设备配置，可在项目资料中查看或完善。</div>')+'</div></section>';
 }
 
 function rc414Bind(form){const host=form.querySelector('#rc414Rows');if(!host)return;const remember=()=>{if(lgEdit)lgEdit.draft=lgReadForm();};const picker=form.querySelector('#rc414ConfigPicker'),sel=form.querySelector('#liteProjectSelect');const refresh=()=>{if(!picker)return;const p=liteByRef(sel?.value);const list=p?rc412Groups(p).filter(g=>g.heads.length===1&&!g.heads[0].archived&&g.heads[0].projectKey===liteRef(p)).map(g=>g.heads[0]):[];picker.replaceChildren();if(!p)return;if(!list.length){const note=document.createElement('small');note.className='ghint';note.textContent='当前项目暂无可引用的有效设备配置';picker.appendChild(note);}else{const label=document.createElement('label');label.className='lgFld';label.textContent='从当前项目配置引用（实际数量自行填写）';const choose=document.createElement('select');choose.add(new Option('选择设备…',''));choices25(list).forEach((label,i)=>choose.add(new Option(label,list[i].id)));label.appendChild(choose);picker.appendChild(label);choose.onchange=()=>{const v=list.find(x=>x.id===choose.value);if(!v)return;const ref={configId:v.configId,versionId:v.id,projectKey:liteRef(p),ts:v.ts,snapshot:l5Clone(v.data)};const first=Array.from(host.children).find(r=>!r.querySelector('[data-rc414-name]').value.trim()&&!r.querySelector('[data-rc414-qty]').value.trim()&&!r.dataset.rc412Ref);const name=[v.data.name,v.data.model].filter(Boolean).join(' · ');if(first){first.querySelector('[data-rc414-name]').value=name;rc414SetRef(first,ref);}else if(host.children.length<100)host.insertAdjacentHTML('beforeend',rc414ItemHTML({name,qty:'',rc412Ref:ref}));else return toast('最多100项');choose.value='';remember();recap();};}host.querySelectorAll('.rc414EditItem').forEach(row=>{const raw=row.dataset.rc412Ref;if(!raw)return;try{const ref=JSON.parse(raw),line=row.querySelector('.rc414RefLine small');if(line&&ref.projectKey!==liteRef(p))line.textContent='原配置来自其他项目，请解除引用后再保存';}catch(e){}});};sel?.addEventListener('change',()=>{refresh();remember();});refresh();form.querySelector('[data-rc414-add]').onclick=()=>{if(host.children.length>=100)return toast('最多100项');host.insertAdjacentHTML('beforeend',rc414ItemHTML({name:'',qty:''}));remember();};host.addEventListener('click',e=>{const unlink=e.target.closest('[data-rc414-unlink]');if(unlink){const row=unlink.closest('.rc414EditItem');if(row)rc414SetRef(row,null);remember();recap();return;}const b=e.target.closest('[data-rc414-remove]');if(!b)return;if(host.children.length<=1)return toast('至少保留一项');b.closest('.rc414EditItem').remove();remember();});const recap=()=>{const val=k=>form.querySelector('[data-f="'+k+'"]')?.value||'—';const write=(q,v)=>{const e=form.querySelector(q);if(e)e.textContent=v;};write('.rc418No','NO. '+val('waybill'));write('[data-rc418-summary]',Array.from(host.children).map(r=>[r.querySelector('[data-rc414-name]')?.value,r.querySelector('[data-rc414-qty]')?.value].filter(Boolean).join(' × ')).filter(Boolean).join('；')||'—');write('[data-rc418-party]',val('party'));write('[data-rc418-bill]',val('waybill'));write('[data-rc418-addr]',val('addr'));};form.addEventListener('input',e=>{const target=e.target;if(target.matches?.('[data-rc414-name]')){const row=target.closest('.rc414EditItem'),raw=row?.dataset.rc412Ref;if(raw){try{const ref=JSON.parse(raw),expected=[ref.snapshot?.name,ref.snapshot?.model].filter(Boolean).join(' · ');if(target.value.trim()!==expected)rc414SetRef(row,null);}catch(e){rc414SetRef(row,null);}}}recap();});form.addEventListener('change',()=>{recap();});new MutationObserver(recap).observe(host,{childList:true});recap();rc419Suggest(form,host,sel,remember,recap);}
@@ -2180,7 +2210,7 @@ function rowHTML(r){
           style="${col?'background:'+esc(col):''}"></button>
         <span class="t" data-rename="${r.idx}" title="单击打开详情">${esc(r.proj)}</span>
       </span>
-      <span class="s">${badge135(r)}${r.pin?'<i class="pinTag">置顶</i>':''}${esc(r.city||'—')} · ${esc(r.ptype||'—')}${r.repairTag?` · <span class="signTag fix">维修过</span>`:''}${r.mergedCount>1?` · <span class="signTag" style="background:var(--amber-soft);color:var(--amber)">合并${r.mergedCount}条</span>`:''}${sN?` · <span class="signTag">验收单×${sN}</span>`:''}${r.newCount?` · <i class="tagLocal">本地+${r.newCount}</i>`:''}</span></div>
+      <span class="s">${badge135(r)}${r.pin?'<i class="pinTag">置顶</i>':''}${esc(r.city||'—')} · ${esc(r.ptype||'—')}${r.repairTag?` · <span class="signTag fix">维修过</span>`:''}${r.mergedCount>1?` · <span class="signTag" style="background:var(--amber-soft);color:var(--amber)">合并${r.mergedCount}条</span>`:''}${sN?` · <span class="signTag">验收单×${sN}</span>`:''}${r.newCount?` · <i class="tagLocal">更新+${r.newCount}</i>`:''}</span></div>
     <div class="brand c-brand" data-brand="${r.idx}" title="双击改品牌">${esc(r.brand||'—')}</div>
     <div class="c-type"><span class="type">${esc(r.biz||r.ptype||'—')}</span></div>
     <div class="c-stage"><span class="badge ${STAGE_CLASS[r.stage]||'b-work'} stagePick" data-stage="${r.idx}" title="点击改阶段${r.override?' · 当前阶段为人工设定':''}">${esc(r.stage)}${r.sub?' · '+esc(r.sub):''}${r.override?'<i class="ovr" title="人工设定">✎</i>':''}</span></div>
