@@ -13,4 +13,11 @@ for(const html of [app,guest]){
   assert.match(html,/\.pn \.trow \.t\s*\{\s*font-family:"Zhixu Kai Text",[^;]+;\s*font-weight:400!important/);
   assert.match(html,/\.ov150ModuleGrid\{[^}]*font-style:normal;font-size:12px/);
 }
+// Menu styling is scoped to the mobile project list; the legacy glyph remains elsewhere.
+const menuStyle=html=>html.match(/<style id="listMenuPolish150">([\s\S]*?)<\/style>/)[1];
+assert.equal(menuStyle(app),menuStyle(guest));
+for(const html of [app,guest]){
+  assert.match(html,/<button[^>]*id="navToggle"[^>]*aria-label="菜单"[^>]*>[\s\S]*?class="pmMenuIcon150"/);
+  assert.match(menuStyle(html),/body:has\(#viewSeg \[data-v="list"\]\.on\) \.main #navToggle/);
+}
 console.log('v150 font policy and scoped typography passed');

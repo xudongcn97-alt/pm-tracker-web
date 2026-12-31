@@ -30,7 +30,7 @@ __APP_STYLES__
 @media(max-width:700px){.qaOcrPair{grid-template-columns:minmax(0,1fr)}.qaOcrSource img{max-height:220px}.qaOcrFields input,.qaOcrFields select{font-size:16px}.topbar #btnSync{padding:3px 6px}}
 
 .ov150ModuleGrid{display:inline-block;margin-inline-start:12px;font-family:Georgia,"Times New Roman","Noto Serif",serif;font-style:normal;font-size:12px;letter-spacing:.15px;font-variant-numeric:lining-nums tabular-nums;color:var(--ov-spec-label,currentColor);line-height:1.35;white-space:nowrap;vertical-align:baseline}
-.ov150ModuleGrid b{font-family:inherit;font-style:inherit;font-weight:500;color:inherit}
+.ov150ModuleGrid b{font-family:inherit;font-style:inherit;font-weight:600;color:inherit}
 </style><style id="progressContrast149">
 /* v149: project-progress controls share a dark surface with their native date text. */
 @media (prefers-color-scheme:dark) {
@@ -1472,6 +1472,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  #drawer.rc44Embedded .pr152Ledger .pr152Facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+<style id="listMenuPolish150">
+#navToggle .pmMenuIcon150{display:none}
+@media (max-width:1090px){
+ body:has(#viewSeg [data-v="list"].on) .main #navToggle{
+  background:var(--pmArc-control,var(--field))!important;
+  color:var(--pmArc-control-text,var(--sub))!important;
+  border:1px solid var(--pmArc-toolbar-stroke,var(--edge,var(--line)))!important;
+  border-radius:9px!important;box-shadow:0 1px 2px #122f5012!important;
+  transition:background-color .15s ease,transform .15s ease;box-sizing:border-box;
+ }
+ body:has(#viewSeg [data-v="list"].on) .main #navToggle .pmMenuGlyph150{display:none}
+ body:has(#viewSeg [data-v="list"].on) .main #navToggle .pmMenuIcon150{display:block;width:20px;height:20px;flex:none}
+ body:has(#viewSeg [data-v="list"].on) .main #navToggle:active{transform:scale(.96)}
+ body:has(#viewSeg [data-v="list"].on) .main #navToggle:focus-visible{outline:2px solid var(--pm149-blue,currentColor);outline-offset:2px}
+}
+@media (max-width:1090px) and (prefers-color-scheme:dark){
+ body:has(#viewSeg [data-v="list"].on) .main #navToggle{
+  background:#263449!important;color:#d6e4f7!important;border-color:#43546b!important;box-shadow:none!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){#navToggle{transition:none!important}}
+</style>
 </head>
 <body data-page-node-id="kTWJlkW7oXe7GB8W7I2G7j" class="" style="opacity:1">
 
@@ -1558,7 +1580,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 </aside>
 <main data-page-node-id="infnem9TFeuzG66ljYjVuR" class="main">
-<button data-page-node-id="nKuYPNnAp2KnKjt1NvOxSe" class="navToggle" id="navToggle" title="菜单"><!--pnid:3rfIEY3EaS4CmsyRQsdbRq-->☰</button>
+<button data-page-node-id="nKuYPNnAp2KnKjt1NvOxSe" class="navToggle" id="navToggle" title="菜单" aria-label="菜单"><!--pnid:3rfIEY3EaS4CmsyRQsdbRq--><span class="pmMenuGlyph150" aria-hidden="true">☰</span><svg class="pmMenuIcon150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M5 6.5h14M5 12h14M5 17.5h10"/></svg></button>
 <div data-page-node-id="n3SNH9V6EckUpb1x7yApKH" class="topbar">
   <div data-page-node-id="qlbwHRmg2bxRZ1bZJULWKj" class="brand">
     <h1 data-page-node-id="PqTsYWY85K7jqbufZJx2ed"><span data-page-node-id="hcJ7bhmwPDBT5k82MBhvMg" id="viewTitle"><!--pnid:G9GGyOARmolNmjLvluhhgQ-->项目列表</span> <span data-page-node-id="3D6SCPpeiUuUXfd9CnEyXM" class="totalPill" id="totalPill"><!--pnid:6hxkvUE0pzYY5bloPYGcnl-->共 <b data-page-node-id="nSaf4il7u21kthZNddvGmk" id="srcCount"><!--pnid:ohbRTYXKoCyRntlSrClNl1-->135</b><!--pnid:m4bxVMWWp1iuvjNRq9jQps--> 个项目</span></h1>
