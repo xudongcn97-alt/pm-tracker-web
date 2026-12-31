@@ -17,3 +17,8 @@ assert.equal(c.extractParts150('横向模组 3 张').mod,'');
 assert.match(get('async function recognize136(','// One local worker'),/rows\[j\]\.moduleH=String\(info\.hm\)/);
 assert.match(get('async function recognize136(','// One local worker'),/rows\[j\]\.moduleV=String\(info\.vm\)/);
 console.log('PASS explicit module axes, ambiguity, grid vs total, per-column binding, unknowns and single screen review');
+
+for(const file of ['../src/app/index.html','../src/guest/visitor.html']){
+ const html=fs.readFileSync(new URL(file,import.meta.url),'utf8');
+ assert.match(html,/\.ov150ModuleGrid\{[^}]*font-family:Georgia,[^}]*font-style:italic/);
+}
