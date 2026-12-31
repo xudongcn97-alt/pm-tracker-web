@@ -1299,7 +1299,7 @@ function ov150ImageSpecsHTML(groups,copyText,extraSpecs='',extraParts=[]){
   const parts=[['rxCard','接收卡','张'],['psu','电源','个'],['mod','模组','张'],['spareMod','备用模组','张']];
   const cards=groups.map(({label,image})=>{
     const standardScreen=image.screens.length===1&&/^屏幕\s*[1１一]$/.test(String(image.screens[0].name).trim());
-    const screens=image.screens.map(s=>'<div class="ov150SpecScreen'+(standardScreen?' ov150SpecStandard':'')+'"><span class="ov150SpecScreenName">'+esc(s.name)+'</span><strong>'+esc(s.model)+'</strong><b class="ov150SpecQty">× '+esc(s.quantity)+' 块</b>'+((s.moduleH||s.moduleV)?'<small class="ov150ModuleGrid" style="grid-column:1/-1">'+'模组排列 <b title="水平×垂直">'+esc(s.moduleH||'—')+'×'+esc(s.moduleV||'—')+'</b>'+'</small>':'')+'</div>').join('');
+    const screens=image.screens.map(s=>'<div class="ov150SpecScreen'+(standardScreen?' ov150SpecStandard':'')+'"><span class="ov150SpecScreenName">'+esc(s.name)+'</span><strong>'+esc(s.model)+'</strong><b class="ov150SpecQty">× '+esc(s.quantity)+' 块</b>'+((s.moduleH||s.moduleV)?'<small class="ov150ModuleGrid" style="grid-column:1/-1">'+'<b title="模组水平×垂直">'+esc(s.moduleH||'—')+'×'+esc(s.moduleV||'—')+'</b>'+'</small>':'')+'</div>').join('');
     const cells=parts.filter(([k])=>Object.hasOwn(image.parts,k)).map(([k,name,unit])=>
       '<span class="ov150SpecPart"><span>'+name+'</span><b>'+esc(image.parts[k])+'</b><span>'+unit+'</span></span>').join('');
     return '<div class="ov150SpecGroup"><div class="ov150SpecTop"><b class="ov150SpecFigure">'+esc(label)+'</b><div class="ov150SpecScreens">'+(screens||'<span class="ov150SpecNoScreen">仅配件</span>')+'</div></div>'
