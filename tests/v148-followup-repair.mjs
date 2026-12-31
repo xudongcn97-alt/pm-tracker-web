@@ -44,6 +44,9 @@ for(const src of [js02,visitor]){
   assert.equal(c.missingSign(DATA[6]),true);
   assert.match(src,/const warn = DATA\.filter\(isStall\)\.length/);
   assert.match(src,/const stall = DATA\.filter\(isStall\)\.length/);
+  const acts=src.match(/function wbActsHTML\(\)\{[\s\S]*?\n\}/);assert.ok(acts);
+  c.esc=String;vm.runInContext(acts[0],c);const actHTML=c.wbActsHTML();
+  assert.ok(actHTML.includes('缺单或停滞 ≥45 天') && actHTML.includes('全部跟进施工 · 超线＝停滞 ≥45 天'));
 }
 // 3. 在 VM 中测试 unclosedRepairs148（v149 已修复：填寄回单号与同店其他维修出货不再静默误消警）
 const engM = js02.match(/\/\* ===== v149 返修单据逐行余额[\s\S]*?function unclosedRepairs148\(rows\)\{[\s\S]*?\n\}/);
