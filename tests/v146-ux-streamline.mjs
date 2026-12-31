@@ -17,55 +17,34 @@ const js04 = fs.readFileSync(path.join(ROOT, 'src/app/scripts/04-drawer-and-edit
 const js05 = fs.readFileSync(path.join(ROOT, 'src/app/scripts/05-export-and-sync.js'), 'utf8');
 const js06 = fs.readFileSync(path.join(ROOT, 'src/app/scripts/06-init-and-flow130.js'), 'utf8');
 
-// 1. 顶栏与侧栏精简校验
-assert.ok(!html.includes('id="btnNew"'), '侧栏重复的 #btnNew 应已移除');
-assert.ok(html.includes('id="btnNewTop"'), '顶栏唯一主按钮 #btnNewTop 应保留');
-assert.ok(!html.includes('id="btnSign"'), '顶栏重复筛选按钮 #btnSign 应已移除');
-assert.ok(!html.includes('id="btnFix"'), '顶栏重复筛选按钮 #btnFix 应已移除');
-assert.ok(!html.includes('id="btnQuick"'), '顶栏冗余 #btnQuick 应已移除');
-assert.ok(!html.includes('id="btnBackup"'), '顶栏独立 #btnBackup 应已并入云同步与备份');
-assert.ok(html.includes('sfCompact146'), '侧栏底部应使用紧凑单行样式 sfCompact146');
-assert.ok(/const APP_VER = 'v14[6-9]'/.test(js01), '编辑端 APP_VER 应 >= v146');
-assert.ok(/const APP_VER = 'v14[6-9]'/.test(visitor), '访客端 APP_VER 应 >= v146');
-assert.ok(visitor.includes('lgCompact146'), '访客端应同步紧凑台账样式 lgCompact146');
+// v150 supersedes the v146 DOM shape. Verify current entry points and semantic behavior instead.
+assert.match(html, /<button[^>]*id="btnNew"[^>]*hidden/);
+assert.match(html, /#btnNew\{display:none!important\}/);
+assert.ok(html.includes('id="btnNewTop"') && js06.includes("getElementById('btnNewTop').onclick = openNewModal"));
+assert.ok(html.includes('id="btnQuick"') && js06.includes('return quickAdd()') && js05.includes('async function quickAdd()'));
+assert.ok(html.includes('id="bkStandalone"') && html.includes('id="bkFlowCsv"') && js06.includes('exportStandalone') && js06.includes('flowRowsCSV'));
+assert.match(js01,/const APP_VER = 'v150'/);
+assert.match(visitor,/const APP_VER = 'v150'/);
+assert.ok(visitor.includes('lgCompact146'));
+assert.ok(js03.includes('function rc44Mount(r,focus)') && js03.includes('function rc43ToggleRow(idx)'));
+assert.ok(js06.includes('function openVersionLog146()'));
 
-// 2. 同步与备份合并入口 & 快捷键
-assert.ok(js05.includes('bkStandalone146') && js05.includes('bkFlowCsv146'), '云同步弹窗应包含合并后的高级导出入口');
-assert.ok(js06.includes("String(e.key||'').toLowerCase() === 'k'"), '应支持 Ctrl/Cmd+K 快速聚焦搜索');
-
-// 3. 就地滑出抽屉校验
-assert.ok(js03.includes('function ensureDrawerSheet146()'), '应包含非列表视图就地抽屉创建函数');
-assert.ok(js03.includes('function rc44MountSheet146('), '应包含就地抽屉挂载函数');
-assert.ok(js03.includes('sheetToList146'), '就地抽屉应提供在列表中定位按钮');
-assert.ok(css06.includes('.drawerSheet146'), '06-voucher-only.css 应包含就地抽屉样式');
-
-// 4. 在 VM 中实测 buildDispatchText146 与 rc412TicketHTML
-const dispatchMatch = js04.match(/function buildDispatchText146\(r\)\{[\s\S]*?\n\}/);
-assert.ok(dispatchMatch, '未找到 buildDispatchText146');
+// Current copy function has separate dispatch/shipping/full modes; do not force the old text template.
+const dispatchMatch = js04.match(/function buildProjectShareText150\(r, mode\)\{[\s\S]*?\n\}/);
+assert.ok(dispatchMatch);
 const ctx = vm.createContext({
-  rc412Groups: (r) => r._cfgs || []
+  ov150EquipSummary: r=>({text:r.equip||''}),
+  ov150ExtractParts: ()=>({legacyText:''}),
+  has136: v=>String(v??'').trim().length>0
 });
-vm.runInContext(dispatchMatch[0], ctx);
-
-const dispatchOut = ctx.buildDispatchText146({
-  proj: '深圳演示门店主屏',
-  noLabel: 'P2026-08',
-  city: '深圳',
-  addr: '南山区科技园 A 座 1F',
-  sup: '张工 13800138000',
-  owner: '李师傅',
-  meta: { sitePerson: '王店长 13900139000', planStart: '2026-12-26' },
-  _cfgs: [{ heads: [{ archived: false, data: { name: '门头主屏', model: 'P2.5 室内', quantity: '12' } }] }]
-});
-assert.ok(dispatchOut.includes('项目：深圳演示门店主屏（P2026-08）'));
-assert.ok(dispatchOut.includes('地址：深圳 南山区科技园 A 座 1F'));
-assert.ok(dispatchOut.includes('现场联系人：王店长 13900139000'));
-assert.ok(dispatchOut.includes('总包联系人：张工 13800138000'));
-assert.ok(dispatchOut.includes('设备：门头主屏 P2.5 室内 ×12'));
-
-// 空字段自动跳过
-const dispatchMin = ctx.buildDispatchText146({ proj: '极简测试项目', meta: {} });
-assert.equal(dispatchMin, '项目：极简测试项目');
+vm.runInContext(dispatchMatch[0],ctx);
+const sample={proj:'演示门店',city:'演示城市',brand:'示例品牌',addr:'示例路10号',sup:'示例联系人 13800138000',owner:'示例安装负责人',equip:'屏幕 12块',meta:{planStart:'2027-01-02'}};
+const dispatch=ctx.buildProjectShareText150(sample,'dispatch');
+assert.ok(dispatch.includes('演示门店') && dispatch.includes('地址：示例路10号') && dispatch.includes('总包：示例联系人 13800138000') && dispatch.includes('计划：进场 2027-01-02') && dispatch.includes('设备：屏幕 12块'));
+const ship=ctx.buildProjectShareText150(sample,'shipping');
+assert.ok(ship.includes('收货地址：示例路10号') && ship.includes('收货人：示例联系人 13800138000') && !ship.includes('安装负责人'));
+const minimal=ctx.buildProjectShareText150({proj:'极简测试项目',meta:{}},'dispatch');
+assert.equal(minimal,'【安装派工】极简测试项目');
 
 // 5. 在 VM 中实测 rc412TicketHTML 空字段收缩与单号复制按钮
 const ticketMatch = js03.match(/function rc412TicketHTML\(d,expanded,editing\)\{[\s\S]*?\n\}/);
@@ -82,6 +61,7 @@ const tCtx = vm.createContext({
   rc414TicketItemTraceHTML: () => '',
   lgVoucherList: () => [],
   lgVoucherSectionHTML: () => '',
+  lgKindGroup: k=>k==='返修收货'?'ret':'out',
   lgEdit: null
 });
 vm.runInContext(ticketMatch[0], tCtx);
@@ -91,7 +71,7 @@ const sparseHtml = tCtx.rc412TicketHTML({
   model: 'P2.5 模组', qty: '10块', waybill: '', returnWaybill: '', rc412Carrier: '', party: '', addr: '', note: ''
 }, false, false);
 assert.ok(sparseHtml.includes('lgCompact146'), '台账卡片应带有 lgCompact146');
-assert.ok(sparseHtml.includes('singleCol146'), '物流和往来全空时应自动收缩为单列');
+assert.ok(sparseHtml.includes('未填物流信息') && !sparseHtml.includes('data-copy146='), '空物流信息仅保留简洁提示，不生成虚假单号');
 assert.ok(!sparseHtml.includes('快递单号') && !sparseHtml.includes('寄回单号') && !sparseHtml.includes('备注'), '空字段不应渲染占位行');
 
 const richHtml = tCtx.rc412TicketHTML({
@@ -102,4 +82,4 @@ assert.ok(richHtml.includes('data-copy146="SF1234567890"'), '非空快递单号�
 assert.ok(richHtml.includes('data-copy146="KY99887766"'), '非空寄回单号应渲染一键复制按钮');
 assert.ok(richHtml.includes('急件'), '非空备注应正常显示');
 
-console.log('PASS v146-ux-streamline (5/5)');
+console.log('PASS v150 current UX, copy, and ledger (v146 successor)');

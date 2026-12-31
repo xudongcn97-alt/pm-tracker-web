@@ -14,27 +14,37 @@ const js04 = fs.readFileSync(path.join(ROOT, 'src/app/scripts/04-drawer-and-edit
 const js06 = fs.readFileSync(path.join(ROOT, 'src/app/scripts/06-init-and-flow130.js'), 'utf8');
 const visitor = fs.readFileSync(path.join(ROOT, 'src/guest/visitor.html'), 'utf8');
 
-// 1. 版本号与内置更新摘要
-assert.ok(/const APP_VER = 'v14[89]'/.test(js01), '编辑端 APP_VER 应 >= v148');
-assert.ok(js01.includes('APP_CHANGELOG_148') && js01.includes('NEXT_VERSION_PLAN_148'), '应内置版本更新清单与下版方向');
-assert.ok(js06.includes('function openChangelogModal148()'), '应包含版本更新弹窗函数');
-assert.ok(/const APP_VER = 'v14[89]'/.test(visitor), '访客端应同步 >= v148');
-
-// 2. 在 VM 中测试 riskLevel 尊重 followPause（等通知静音停滞，但不静音超期维修）
-const riskM = js02.match(/function riskLevel\(r\)\{[\s\S]*?\n\}/);
-assert.ok(riskM, '未找到 riskLevel');
-const rCtx = vm.createContext({
-  isFixOver: (r) => r.stage === '维修' && r.silent > 2,
-  isSleep: (r) => r.stage !== '已完成' && r.silent > 180,
-  isStall: (r) => r.stage !== '已完成' && r.silent >= 45,
-  missingSign: (r) => r.stage === '已安装待验收' && !r.hasSign
-});
-vm.runInContext(riskM[0], rCtx);
-assert.equal(rCtx.riskLevel({ stage: '跟进施工', silent: 60, meta: {} }), 'p1', '普通停滞项目应报警 p1');
-assert.equal(rCtx.riskLevel({ stage: '跟进施工', silent: 60, meta: { followPause: true } }), '', '设为等通知的停滞项目应静音');
-assert.equal(rCtx.riskLevel({ stage: '跟进施工', silent: 200, meta: { followPause: true } }), '', '设为等通知的沉睡项目应静音');
-assert.equal(rCtx.riskLevel({ stage: '维修', silent: 5, meta: { followPause: true } }), 'p0', '超期维修仍应强制报警 p0');
-
+// v150 uses the current version panel. Retain risk and repair semantics on both roles.
+assert.match(js01,/const APP_VER = 'v150'/);
+assert.match(visitor,/const APP_VER = 'v150'/);
+assert.ok(js06.includes('function openVersionLog146()'));
+for(const src of [js02,visitor]){
+  const rules=src.match(/const RISK = \{[\s\S]*?function riskLevel\(r\)\{[\s\S]*?\n\}/);
+  const filter=src.match(/function filtered\(\)\{[\s\S]*?\n\}/);
+  assert.ok(rules&&filter);
+  const DATA=[
+    {id:'below',stage:'跟进施工',silent:44},
+    {id:'boundary',stage:'跟进施工',silent:45},
+    {id:'pause',stage:'跟进施工',silent:60,meta:{followPause:true}},
+    {id:'sleep',stage:'跟进施工',silent:200},
+    {id:'sleep-pause',stage:'跟进施工',silent:200,meta:{followPause:true}},
+    {id:'repair',stage:'维修',silent:5,meta:{followPause:true}},
+    {id:'accept',stage:'已安装待验收',silent:200,meta:{followPause:true}},
+    {id:'closed',stage:'已完成',silent:1000},
+    {id:'unknown',stage:'跟进施工',silent:null},
+  ];
+  const ui={stages:new Set(),warnOnly:true};
+  const c=vm.createContext({DATA,ui,imgList:()=>[],projectMarkCompare:()=>0,sortBy:()=>0});
+  vm.runInContext(rules[0]+filter[0],c);
+  assert.deepEqual(DATA.map(r=>c.riskLevel(r)),['','p1','','p3','','p0','p2','','']);
+  assert.deepEqual(DATA.filter(r=>c.isStall(r)).map(r=>r.id),['boundary','sleep']);
+  assert.deepEqual(Array.from(c.filtered(),r=>r.id),['boundary','sleep']);
+  assert.equal(c.isSleep(DATA[4]),false);
+  assert.equal(c.isFixOver(DATA[5]),true);
+  assert.equal(c.missingSign(DATA[6]),true);
+  assert.match(src,/const warn = DATA\.filter\(isStall\)\.length/);
+  assert.match(src,/const stall = DATA\.filter\(isStall\)\.length/);
+}
 // 3. 在 VM 中测试 unclosedRepairs148（v149 已修复：填寄回单号与同店其他维修出货不再静默误消警）
 const engM = js02.match(/\/\* ===== v149 返修单据逐行余额[\s\S]*?function unclosedRepairs148\(rows\)\{[\s\S]*?\n\}/);
 assert.ok(engM, '未找到 v149 返修余额引擎与 unclosedRepairs148');
@@ -56,14 +66,6 @@ assert.deepEqual(Array.from(unclosed, x => x.d.id), ['R3', 'R1', 'R2', 'R5'], 'v
 assert.equal(unclosed.find(x => x.d.id === 'R1').days, 5);
 assert.equal(unclosed.find(x => x.d.id === 'R5').hasLack, true);
 
-// 4. 在 VM 中测试 followBarHTML148 渲染
-const fbM = js04.match(/function followBarHTML148\(r\)\{[\s\S]*?\n\}/);
-assert.ok(fbM, '未找到 followBarHTML148');
-const fbCtx = vm.createContext({ esc: (s) => String(s ?? '') });
-vm.runInContext(fbM[0], fbCtx);
-const html1 = fbCtx.followBarHTML148({ meta: { followDate: '2026-12-26' } });
-assert.ok(html1.includes('下次跟进 2026-12-26') && html1.includes('data-fb148="tmr"') && html1.includes('data-fb148="pause"'));
-const html2 = fbCtx.followBarHTML148({ meta: { followPause: true } });
-assert.ok(html2.includes('等通知（已静音停滞）'));
-
-console.log('PASS v148-followup-repair (4/4)');
+// The v148 follow-bar was superseded by the v150 compact overview.
+ // Preserve existing followPause data and avoid reintroducing the retired UI.
+console.log('PASS v150 risk consistency and repair safeguards (v148 successor)');

@@ -2163,7 +2163,7 @@ const IC_EDIT = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" str
 const IC_TRASH = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 4.6h10.4"/><path d="M6.4 4.6V2.9h3.2v1.7"/><path d="M4.4 4.6l.6 8.5h6l.6-8.5"/><path d="M6.6 7v3.7M9.4 7v3.7"/></svg>';
 
 function rowHTML(r){
-  const warn = !isClosed(r) && r.silent!==null && r.silent>45;
+  const warn = isStall(r);
   const sd = r.futureDate? '计划'
     : (r.silent===null? '无记录' : (r.silent===0? '今天' : r.silent + '天前'));
   const sN = imgList(r,'sign').length;
@@ -2217,7 +2217,7 @@ const STAGE_TAG = {
   '维修':        ['#f2ecfd','#6b3fa0']
 };
 function cardHTML(r){
-  const warn = !isClosed(r) && r.silent!==null && r.silent>45;
+  const warn = isStall(r);
   const col = r.color || '';
   const shadow = [warn? 'inset 3px 0 0 var(--red)' : '', col? 'inset 3px 0 0 '+col : ''].filter(Boolean).join(',');
   /* 估算值一律取整到 5%：71%、89% 这种精度会让人误以为是真实交付进度 */

@@ -200,7 +200,7 @@ function renderScope(n){
   if(ui.brand) bits.push(ui.brand);
   if(ui.type) bits.push(ui.type);
   if(ui.city) bits.push(ui.city);
-  if(ui.warnOnly) bits.push('停滞 >45 天');
+  if(ui.warnOnly) bits.push('停滞 ≥45 天');
   if(ui.noSignOnly) bits.push('缺验收单');
   if(ui.fixOverOnly) bits.push('维修超时');
   if(ui.overdueOnly) bits.push('计划逾期');
@@ -248,12 +248,12 @@ function choose136(k){
 function renderKPI(){
   const by = s => DATA.filter(r=>r.stage===s).length;
   const subN = v => DATA.filter(r=>r.stage==='跟进施工' && r.sub===v).length;
-  const warn = DATA.filter(r=>!isClosed(r) && r.silent!==null && r.silent>45).length;
+  const warn = DATA.filter(isStall).length;
   const week = DATA.reduce((a,r)=>a+(store.logs[r.k]||[]).filter(e=>e.date && daysBetween(e.date,todayStr())<=7 && daysBetween(e.date,todayStr())>=0).length,0);
   const signN = DATA.filter(r=>imgList(r,'sign').length).length;
   /* 只放「异常类」指标：阶段的数量交给下面的阶段筛选条，避免同一个数字在一屏里出现两次 */
   const items = [
-    {id:'warn', lab:'停滞预警', val:warn, sub:'>45 天无更新', c:'#b3261e'},
+    {id:'warn', lab:'停滞预警', val:warn, sub:'≥45 天无更新', c:'#b3261e'},
     {id:'sign', lab:'待验收', val:by('已安装待验收'), sub:'已安装待验收', c:'#6244a8'},
     {id:'fix',  lab:'维修中',   val:by('维修'), sub:'当前处于维修阶段', c:'#6b3fa0'},
     {id:'open', lab:'未完成',   val:DATA.filter(r=>!isClosed(r)).length, sub:isOpenProjectScope()?'再次点击看全部':'点击看未完成', c:'#2a5db0'}
@@ -362,7 +362,7 @@ function filtered(){
     /* 工作台「在列表中查看全部风险」：维修超时 / 沉睡 / 停滞 / 缺单 的并集 */
     if(ui.riskOnly && !riskLevel(r)) return false;
     if(ui.repairOnly && !r.repairTag) return false;
-    if(ui.warnOnly && !(!isClosed(r) && r.silent!==null && r.silent>45)) return false;
+    if(ui.warnOnly && !isStall(r)) return false;
     if(ui.weekOnly){
       const has = (store.logs[r.k]||[]).some(e=>e.date && daysBetween(e.date,todayStr())<=7 && daysBetween(e.date,todayStr())>=0);
       if(!has) return false;
@@ -396,8 +396,8 @@ function sortBy(a, b, key){
 const RISK = { stall:45, sleep:180, fixHours:48 };
 function ageDays(r){ return r.silent===null? null : r.silent; }              /* silent 已是距今天数 */
 function isFixOver(r){ return r.stage==='维修' && r.silent!==null && r.silent*24 > RISK.fixHours; }
-function isStall(r){ return r.stage!=='已完成' && r.silent!==null && r.silent>=RISK.stall; }
-function isSleep(r){ return r.stage!=='已完成' && r.silent!==null && r.silent>RISK.sleep; }
+function isStall(r){ return r.stage!=='已完成' && r.meta?.followPause!==true && r.silent!==null && r.silent>=RISK.stall; }
+function isSleep(r){ return r.stage!=='已完成' && r.meta?.followPause!==true && r.silent!==null && r.silent>RISK.sleep; }
 function missingSign(r){ return r.stage==='已安装待验收' && !imgList(r,'sign').length; }
 /* 优先级：维修超时 > 沉睡 > 停滞 > 缺单 */
 function riskLevel(r){
@@ -1086,7 +1086,7 @@ function wbTodoHTML(){
         .sort((a,b)=> b.silent - a.silent)
         .slice(0, 6)
         .map(r=>({
-          r, cls: r.silent > 45 ? 'over' : (r.silent > 14 ? 'soon' : ''),
+          r, cls: isStall(r) ? 'over' : (r.silent > 14 ? 'soon' : ''),
           txt: r.silent === 0? '今天更新' : ('停滞 ' + r.silent + ' 天'),
           right: r.lastDate? r.lastDate.slice(5) : '', rightCls:''
         }));
