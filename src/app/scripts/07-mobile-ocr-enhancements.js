@@ -21,7 +21,7 @@ $('newModal').querySelector('.mbody').prepend(box);
 const raw=box.querySelector('textarea'),msg=box.querySelector('small'),btn=box.querySelector('button');
 const plan135=document.createElement('div');
 plan135.className='plans135';
-plan135.innerHTML='<label>安装负责人<input id="owner135" maxlength="80" placeholder="安装公司或个人"></label><label>计划进场<input id="start135" type="date"></label>';
+plan135.innerHTML='<label>安装负责人<input id="owner135" maxlength="80" placeholder="安装公司或个人"></label><label>发货人<input id="shipper150" maxlength="120" placeholder="姓名或发货联系人"></label><label>计划进场<input id="start135" type="date"></label>';
 box.after(plan135);
 const contact135=document.createElement('label');contact135.className='contact135';
 contact135.innerHTML='<span>现场联系人 / 收货人</span><input id="person135" maxlength="180" placeholder="姓名和电话，与安装负责人分开">';
@@ -38,7 +38,7 @@ function extract135(text){
    else extra[k]=v;
  }
  let lastRole='';
- const tel135=/(?:\+?86[- ]?)?1[3-9]\d[- ]?\d{4}[- ]?\d{4}(?!\d)/;
+ const tel135=/(?:\+?86[- ]?)?(?:1[3-9]\d[- ]?\d{4}[- ]?\d{4}|0\d{2,3}[-－–]\d{7,8})(?!\d)/;
  text=text.replace(/(^|[，,；;\n\r])([\u4e00-\u9fff]{2,4})[，,；;\n\r]+\s*(?=1[3-9]\d{9}(?!\d))/g,(all,sep,name)=>/[市区县路店号楼层]/.test(name)?all:sep+name+' ');
  text=text.replace(/(\S)[ \t]+(?=(?:现场联系人|联系人|收货人|安装负责人|总包联系人|业务负责人|客户联系人|客户方联系人|安装地址|施工地址|收货地址|现场地址|地址|项目名称|项目地点|地点|电话|手机号|门店|安装师傅|现场电话|总包电话|安装电话|业务电话|联系电话|计划进场|屏幕间距|播放控制|处理器型号)[：:])/g,'$1，');
  for(const part of text.split(/[，,；;\n\r]+/)){
@@ -51,10 +51,10 @@ function extract135(text){
    lastRole='';continue
   }
   if(/^(?:现场联系人|联系人|收货人|现场负责人|安装负责人|总包联系人|业务负责人|电话|现场地址|施工地址|地址|项目地点|地点)\s*[: ]/.test(s)&&unknown.test(s.replace(/^[^: ]+[: ]+/,''))){uncertain.push(s);lastRole='';continue}
-  const call=s.match(/^(?:(?:电话|联系电话|手机(?:号)?)\s*[:： ]\s*)?((?:\+?86[- ]?)?1[3-9]\d[- ]?\d{4}[- ]?\d{4})$/);
-  if(call&&lastRole&&extra[lastRole]&&!tel135.test(extra[lastRole])){extra[lastRole]+=' '+call[1];lastRole='';continue}
+  const call=s.match(/^(?:(?:电话|座机|联系电话|手机(?:号)?)\s*[:： ]\s*)?((?:\+?86[- ]?)?(?:1[3-9]\d[- ]?\d{4}[- ]?\d{4}|0\d{2,3}[-－–]\d{7,8}))$/);
+  if(call&&lastRole&&extra[lastRole]){const n=call[1].replace(/[－–]/g,'-'), prior=extra[lastRole].match(tel135)?.[0];if(!prior)extra[lastRole]+=' '+n;else if(prior.replace(/[－–]/g,'-')!==n)uncertain.push(s);lastRole='';continue}
   lastRole='';
-  const person=s.match(/^(现场联系人|现场负责人|收货人|联系人|店长|业务负责人|客户方联系人|客户联系人|总包联系人|安装负责人|安装人员|安装师傅|安装公司|总包)\s*[：: ]\s*(.+)$/);
+  const person=s.match(/^(现场联系人|现场负责人|收货人|收件人|联系人|店长|业务负责人|客户方联系人|客户联系人|总包联系人|安装负责人|安装人员|安装师傅|安装公司|总包)\s*[：: ]\s*(.+)$/);
   if(person){
    lastRole=/^安装/.test(person[1])?'owner135':/^(业务|总包|客户)/.test(person[1])?'fSup':'person135';
    const personValue=person[2].trim();
@@ -1012,6 +1012,14 @@ const Screen135=(()=>{
   }
   host.querySelectorAll('.item135').forEach((el,i)=>{
    el.classList.toggle('miss135',!rowSize(rows[i]));
+   const row=rows[i], okNum=x=>/^\d{1,6}(?:\.\d{1,3})?$/.test(x)&&Number(x)>0;
+   const required={name:!row.name.trim(),w:!okNum(row.w),h:row.unit!=='in'&&!okNum(row.h),unit:!row.unit,qty:!/^\d{1,4}$/.test(row.qty)||!Number(row.qty)};
+   for(const f of el.querySelectorAll('[data-k]')){
+    const issue=required[f.dataset.k]||(f.dataset.k==='qty'&&row.assumed);
+    f.closest('label')?.classList.toggle('qaOcrReview',!!issue);
+    if(required[f.dataset.k])f.setAttribute('aria-invalid','true');else f.removeAttribute('aria-invalid');
+   }
+
    const label=el.querySelector('.source136'),r=rows[i];
    if(label)label.textContent='图 '+r.picture+' · '+(r.kind136||'尺寸图')+(r.checked138?' · '+r.checked138:'')+(r.review&&!rowSize(r)?' · 需核对，请展开原图补填':r.assumed?' · 暂按 1 块':'');
   });
@@ -1027,19 +1035,19 @@ const Screen135=(()=>{
   $('add135').hidden=all().length>0;
   const partsFields=j=>{
    if(j.busy||!j.stamp||j.duplicate149)return '';
-   const pf=(k,lbl,u)=>'<label class="p150Fld"><span>'+lbl+'</span><input type="text" inputmode="numeric" data-j149="'+j.id+'" data-p150="'+k+'" value="'+esc(j.parts150?.[k]||'')+'" placeholder="未填写"><small>'+u+'</small></label>';
+   const pf=(k,lbl,u)=>'<label class="p150Fld'+(j.parts150?.[k]?'':' qaOcrOptional')+'"><span>'+lbl+'</span><input type="text" inputmode="numeric" data-j149="'+j.id+'" data-p150="'+k+'" value="'+esc(j.parts150?.[k]||'')+'" placeholder="未识别"><small>'+u+'</small></label>';
    return '<button type="button" data-add-screen149="'+j.id+'">＋ 补录本图屏幕</button><div class="p150Box"><div class="p150Head"><strong>本图配件</strong><span>按各自单位保存，不计入屏数</span></div><div class="p150Grid">'+pf('rxCard','接收卡','张')+pf('psu','电源','个')+pf('mod','模组','张')+pf('spareMod','备用模组','张')+'</div></div>'
   };
+  const preview=j=>{
+   const src=String(j.file.data||'');
+   return '<aside class="qaOcrSource"><span>来源原图</span>'+(src.startsWith('data:image/')?'<a href="'+esc(src)+'" download="'+esc(j.name||'设备清单')+'"><img alt="清单原图" src="'+esc(src)+'"></a>':'<p>原图尚未读取</p>')+
+    '<details><summary>识别原文</summary><pre>'+esc(j.text||j.error||'未读到文字')+'</pre></details></aside>';
+  };
   let index=0;
-  $('items135').innerHTML=all().map(j=>'<fieldset class="imageGroup149" style="min-width:0;margin:8px 0;padding:8px;border:1px solid #c9d5df;border-radius:8px"><legend>图 '+j.id+' · '+esc(j.name||'设备清单')+'</legend>'+(j.duplicate149?'相同来源已识别，本图不重复写入。':j.rows.map(r=>rowHTML(r,index++)).join('')+partsFields(j))+'</fieldset>').join('')+manual.map(r=>rowHTML(r,index++)).join('');
+  $('items135').innerHTML=all().map(j=>'<fieldset class="imageGroup149" style="min-width:0;margin:8px 0;padding:8px;border:1px solid #c9d5df;border-radius:8px"><legend>'+rc149FigureLabel(j.id)+'</legend>'+(j.duplicate149?'相同来源已识别，本图不重复写入。':'<div class="qaOcrPair">'+preview(j)+'<div class="qaOcrFields"><b>核对识别结果</b>'+j.rows.map(r=>rowHTML(r,index++)).join('')+partsFields(j)+'</div></div>')+'</fieldset>').join('')+manual.map(r=>rowHTML(r,index++)).join('');
   host.querySelectorAll('.item135').forEach((el,i)=>{
    el.ref135=rows[i];if(current===rows[i]&&field){const f=el.querySelector('[data-k="'+field+'"]');f?.focus({preventScroll:true});if(f&&start!=null&&typeof f.setSelectionRange==='function')f.setSelectionRange(start,end)}
   });
-  $('origin135').innerHTML=all().map(j=>{
-   const state=j.busy?'识别中':j.error?'识别失败':j.rows.length?j.rows.length+' 行':formatParts150(j.parts150)?'配件已识别':j.skipped?'已在清单中':'未识别到尺寸';
-   const img=j.file.data?'<img alt="尺寸图预览" src="'+esc(j.file.data)+'">':'';
-   return '<details><summary>图 '+j.id+' · '+esc(j.name)+' · '+state+'</summary>'+img+'<pre>'+esc(j.text||j.error||'未读到文字')+'</pre></details>'
-  }).join('');
   tally()
  }
  function savedOrigins(){
@@ -1097,6 +1105,7 @@ const Screen135=(()=>{
    const val=e.target.value.trim();
    if(!/^\d{0,6}$/.test(val)){e.target.value=job.parts150[pk]||'';return}
    job.parts150[pk]=val;e.target.value=val;
+   e.target.closest?.('label')?.classList.toggle('qaOcrOptional',val==='');
    tally();
    return;
   }
@@ -1264,14 +1273,15 @@ window.Equipment137=(()=>{
  }}
 })();
 
-const fields={person135:'现场联系人',owner135:'安装负责人',start135:'计划进场',fProj:'项目名称|项目名|门店名称|工程名称|项目|门店',pBrand:'品牌',pCity:'所在城市|城市',fSup:'总包联系人|总包方联系人|总包',phone:'总包电话|联系电话|手机号码|手机号|电话',fAddr:'施工地址|现场地址|安装地址|收货地址|详细地址|地址',fDate:'安排时间|安排日期|施工日期|安装日期|日期',fEquip:'设备清单|设备配置|设备|配置|屏幕信息',fNote:'首条进展|进展|进度',fInfo:'项目信息|备注|说明',fNo:'项目编号|编号',fBiz:'业务类型',fPtype:'产品类型',fStage:'当前阶段|阶段',other:'店长|收货人|联系人|现场联系人|客户联系人|安装人员'};
+const fields={person135:'现场联系人',owner135:'安装负责人',shipper150:'发货联系人|发货人|寄件人',start135:'计划进场',fProj:'项目名称|项目名|门店名称|工程名称|项目|门店',pBrand:'品牌',pCity:'所在城市|城市',fSup:'总包联系人|总包方联系人|总包',phone:'总包电话|联系电话|手机号码|手机号|电话',fAddr:'施工地址|现场地址|安装地址|收货地址|详细地址|地址',fDate:'安排时间|安排日期|施工日期|安装日期|日期',fEquip:'设备清单|设备配置|设备|配置|屏幕信息',fNote:'首条进展|进展|进度',fInfo:'项目信息|备注|说明',fNo:'项目编号|编号',fBiz:'业务类型',fPtype:'产品类型',fStage:'当前阶段|阶段',other:'店长|收货人|联系人|现场联系人|客户联系人|安装人员'};
 const labels=Object.entries(fields).flatMap(([id,str])=>str.split('|').map(k=>[k,id])).sort((a,b)=>b[0].length-a[0].length);
 const re=new RegExp('(?:^|[，,；;\\s])('+labels.map(a=>a[0]).join('|')+')\\s*(?:[：:]\\s*|[ \\t]+)','g');
 const tel=/(?:\+?86[- ]?)?1[3-9]\d[- ]?\d{4}[- ]?\d{4}(?!\d)/;
 const gear=/LED|COB|拼接屏|电视机|音响|广告机|播放盒|TB40|TU20|箱体|模组|屏幕|P\d+\.\d/i;
 let touched=new Set(),base={},previous=new Map();
 for(const id of Object.keys(fields))if($(id))for(const type of ['input','change'])$(id).addEventListener(type,()=>touched.add(id));
-window.start112=on=>{Screen135.reset(on);plan135.hidden=!on;$('person135').value='';$('owner135').value=$('start135').value='';box.hidden=!on;raw.value='';msg.textContent='仅在本机识别，填写后可修改';previous.clear();touched.clear();for(const id of Object.keys(fields))if($(id))base[id]=$(id).value};
+window.start112=on=>{Screen135.reset(on);plan135.hidden=!on;$('person135').value='';$('owner135').value=$('shipper150').value=$('start135').value='';box.hidden=!on;raw.value='';msg.textContent='仅在本机识别，填写后可修改';previous.clear();touched.clear();for(const id of Object.keys(fields))if($(id))base[id]=$(id).value};
+window.capturePasteBase150=()=>{previous.clear();touched.clear();for(const id of Object.keys(fields))if($(id))base[id]=$(id).value;};
 function parse(text){
 const out={},rest=[],phones=[];let pending=false;
 function put(k,v){v=v.trim();if(!v)return;if(out[k]&&out[k]!==v){if(k==='fEquip'||k==='fNote')out[k]+='\n'+v;else rest.push(v)}else out[k]=v}
@@ -1310,7 +1320,10 @@ return {out,rest}
 }
 function fill(){
 if(box.hidden||!raw.value.trim()){msg.textContent='请先粘贴项目信息';return}
-const detected=extract135(raw.value);const {out,rest}=parse(detected.input);Object.assign(out,detected.extra);rest.push(...detected.uncertain);let count=0,skip=0;
+const repair=repairImport150(raw.value),detected=extract135(repair.text);
+const {out,rest}=parse(detected.input);Object.assign(out,detected.extra);
+if(repair.notes.length&&out.person135&&!out.fSup&&!detected.uncertain.some(s=>/联系人|收货人|电话|座机/.test(s))){out.fSup=out.person135;delete out.person135;}
+rest.push(...repair.notes,...detected.uncertain);let count=0,skip=0;
 for(const [id,v] of previous)if(!touched.has(id)&&$(id).value===v)$(id).value=base[id];previous.clear();
 function write(id,v){if(!v)return;const el=$(id);
 if(touched.has(id)||el.value!==base[id]||el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v)){if(el.value!==v){skip++;if(id!=='fInfo')rest.push(v)}return}

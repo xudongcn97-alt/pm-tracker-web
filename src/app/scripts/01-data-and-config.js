@@ -7,8 +7,8 @@ const RAW = __RAW_DATA_JSON__;
 const RAW_EXTRA = __RAW_EXTRA_JSON__;
 const LS_KEY = 'pm_track_terminal_rc413_rc2_external_v1';
 /* 迭代编号：改版本只改这一行；资料库文件名、侧栏、备份面板都读它 */
-const APP_VER = 'v149';
-const APP_BUILD = '2026-12-25';
+const APP_VER = 'v150';
+const APP_BUILD = '2026-12-31 · 测试';
 
 /* 统一流程（v34）：
      跟进施工(子状态 跟进/施工) → 已安装待验收 → 已完成
@@ -222,7 +222,18 @@ function rc415AttachConfigManifest(payload,strict=false){
 }
 
 function rc412Groups(r,map=store.rc412Configs||{}){const keys=new Set([r.k,...(r.aliasKeys||[])]);const groups=new Map();for(const v of Object.values(map)){if(!keys.has(v.projectKey)||liteByRef(v.projectKey)!==r)continue;if(!groups.has(v.configId))groups.set(v.configId,[]);groups.get(v.configId).push(v);}return [...groups.values()].map(versions=>{const parents=new Set(versions.flatMap(v=>v.parents));return {versions:versions.slice().sort((a,b)=>b.ts-a.ts),heads:versions.filter(v=>!parents.has(v.id))};});}
-function rc412Summary(r){return rc412Groups(r).map(g=>{if(g.heads.length!==1)return '配置存在并行修改（待核对）';const v=g.heads[0];if(v.archived)return '';if(v.imageGroup149)return v.data.name+' · '+rc149ImageLines(v.imageGroup149).join('；');const c=rc412Calc(v.data);return v.data.name+' · '+(c?c.width+'×'+c.height+' mm / '+c.px+'×'+c.py+' px':v.data.model||'其他设备');}).filter(Boolean);}
+function rc149FigureLabel(n){
+ const numerals='零一二三四五六七八九';
+ const zh=v=>v<10?numerals[v]:v<20?'十'+(v%10?numerals[v%10]:''):v<100?numerals[Math.floor(v/10)]+'十'+(v%10?numerals[v%10]:''):String(v);
+ return '图'+(n>0?zh(n):'');
+}
+function rc149FigureLabels(r,groups=rc412Groups(r)){
+ // Keep a source's ordinal across revisions and in every project view, even after archival.
+ const order=groups.filter(g=>g.versions.some(v=>v.imageGroup149)).map(g=>g.versions.at(-1))
+  .sort((a,b)=>a.ts-b.ts||a.configId.localeCompare(b.configId));
+ return new Map(order.map((v,i)=>[v.configId,rc149FigureLabel(i+1)]));
+}
+function rc412Summary(r,includeImages=true){const groups=rc412Groups(r),labels=rc149FigureLabels(r,groups);return groups.map(g=>{if(g.heads.length!==1)return '配置存在并行修改（待核对）';const v=g.heads[0];if(v.archived)return '';if(v.imageGroup149)return includeImages?(labels.get(v.configId)||'图')+' · '+rc149ImageLines(v.imageGroup149).join('；'):'';const c=rc412Calc(v.data);return v.data.name+' · '+(c?c.width+'×'+c.height+' mm / '+c.px+'×'+c.py+' px':v.data.model||'其他设备');}).filter(Boolean);}
 function rc412Id(prefix){return prefix+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
 function rc412AppendTo149(old,r,input,prior,archived=false,editedGroup149=null,deleted149=false,cleared149=false){if(liteByRef(r.k)!==r)throw Error('项目关联不唯一');const gr=prior?.imageGroup149&&(editedGroup149||prior.imageGroup149),data=rc412Normalize(gr?{...input,type:"其他",model:"同图设备配置",quantity:"",note:rc149ImageNote(gr)}:input);const parents=prior?[prior.id]:[];if(prior){const g=rc412Groups(r,old).find(x=>x.versions.some(v=>v.id===prior.id));if(!g||g.heads.length!==1||g.heads[0].id!==prior.id)throw Error('配置已变更或存在冲突，请重新核对');}const id=rc412Id('cfgv_'),v={id,configId:prior?.configId||rc412Id('cfg_'),projectKey:prior?.projectKey||r.k,ts:Math.max(Date.now(),(prior?.ts||0)+1),archived,parents,data,...(deleted149?{deleted149:true}:{}),...(cleared149?{cleared149:true}:{}),...(prior?.screen137?{screen137:true}:{}),...(prior?.origin137?{origin137:prior.origin137}:{}),...(prior?.imageGroup149?{imageGroup149:editedGroup149||prior.imageGroup149,screen137:true,origin137:prior.origin137||prior.imageGroup149.stamp+':group'}:{})};old[id]=v;return v;}
 
@@ -316,7 +327,7 @@ async function rc412TrashChange149(r,input,mode='delete'){
 }
 function rc412Render(r){
  const host=document.getElementById('rc412Content');if(!host)return;
- const all=rc412Groups(r),trash=rc412TrashGroups149(all);
+ const all=rc412Groups(r),trash=rc412TrashGroups149(all),labels=rc149FigureLabels(r,all);
  const groups=all.filter(g=>g.heads.length!==1||!g.heads[0].deleted149);
  const selectable=groups.filter(g=>g.heads.length===1).map(g=>g.heads[0].id);
  if(rc412Batch149?.key!==r.k)rc412Batch149=null;
@@ -331,16 +342,17 @@ function rc412Render(r){
  const fmt149=d=>{if(d.name==='配件清单'||d.model==='接收卡/电源/模组'){const p=(d.model&&d.model!=='接收卡/电源/模组'?d.model:(d.note||'')).trim();return p||'配件清单';}const base=(d.model||'其他设备')+(d.quantity?' · 数量 '+d.quantity:'');const extra=String(d.note||'').replace(/^整屏尺寸，数量按屏计[；;，,\s]*/,'').trim();return /(?:接收卡|电源|模组|备用模组)/.test(extra)?base+' · '+extra:base;};
  const card=(g,trashed=false)=>{
   const v=g.heads[0],single=g.heads.length===1,c=single?rc412Calc(v.data):null;
+  const displayName=x=>x.imageGroup149?(labels.get(x.configId)||'图'):x.data.name;
   const spec=c?c.width+' × '+c.height+' mm · '+c.px+' × '+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²':v.imageGroup149?rc149ImageLines(v.imageGroup149).join('；'):fmt149(v.data);
   const model=!single?'保留全部分支，不自动选取':trashed?'已删除 · '+spec:v.archived?'已归档':spec;
   const controls=!single?'':trashed?
    '<button type="button" class="btn sm" data-rc412restoretrash="'+esc(v.id)+'">恢复配置</button> <button type="button" class="btn sm ghost rc412TrashBtn149" data-cfg-clear="'+esc(v.id)+'">清除</button>':batch?
-   '<label class="rc412BatchPick149"><input type="checkbox" data-cfg-pick="'+esc(v.id)+'" aria-label="选择 '+esc(v.data.name)+'" '+(batch.has(v.id)?'checked':'')+'> 选中此配置</label>':
+   '<label class="rc412BatchPick149"><input type="checkbox" data-cfg-pick="'+esc(v.id)+'" aria-label="选择 '+esc(displayName(v))+'" '+(batch.has(v.id)?'checked':'')+'> 选中此配置</label>':
    '<button type="button" class="btn sm" data-rc412edit="'+esc(v.id)+'">编辑</button>'+(v.archived?'<button type="button" class="btn sm ghost" data-rc412archive="'+esc(v.id)+'">恢复归档</button>':'')+'<button type="button" class="btn sm ghost rc412TrashBtn149" data-rc412trash="'+esc(v.id)+'">删除</button>';
-  const history='<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.deleted149?'删除 · ':x.archived?'归档 · ':'')+x.data.name+' · '+JSON.stringify(x.data))+'</div>').join('')+'</details>';
+  const history='<details><summary>历史版本（'+g.versions.length+'）</summary>'+g.versions.map(x=>'<div class="rc412History">'+esc(new Date(x.ts).toLocaleString()+' · '+(x.deleted149?'删除 · ':x.archived?'归档 · ':'')+displayName(x)+' · '+JSON.stringify(x.imageGroup149?{...x.data,name:displayName(x)}:x.data))+'</div>').join('')+'</details>';
   const linked=card25(index25.get(g.versions[0].configId));
   const inline=single&&!trashed&&!batch;
-  const name='<b>'+esc(single?v.data.name:'配置冲突 · 请核对历史版本')+'</b>';
+  const name='<b>'+esc(single?displayName(v):'配置冲突 · 请核对历史版本')+'</b>';
   const heading=inline?'<div class="ovEquipTop149">'+name+'<div class="ovEquipActions149">'+controls+'</div></div>':name;
   const details=(inline?'':controls)+linked+(single?'':history);
   return '<div class="rc412Card" data-key25="'+esc(g.versions[0].configId)+'">'+heading+'<div class="ghint">'+esc(model)+'</div>'+
@@ -363,8 +375,8 @@ function rc412Render(r){
  host.querySelectorAll('[data-cfg-clear]').forEach(button=>button.onclick=()=>rc412TrashChange149(r,button.dataset.cfgClear,'clear'));
  host.querySelectorAll('[data-doc25]').forEach(b=>{b.dataset.config25=b.closest('[data-key25]').dataset.key25;b.onclick=()=>go25.call(b,r,b.dataset.doc25);});host.querySelector('#rc412Add').onclick=()=>rc412Edit(r,null);host.querySelectorAll('[data-rc412edit]').forEach(b=>b.onclick=()=>rc412Edit(r,store.rc412Configs[b.dataset.rc412edit]));host.querySelectorAll('[data-rc412archive]').forEach(b=>b.onclick=async()=>{if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前操作');const v=store.rc412Configs[b.dataset.rc412archive];if(!await uiConfirm(v.archived?'恢复此配置？':'归档此配置？历史仍保留。',{title:'设备配置',okText:'确认'}))return;if(curKey!==r.k||rc45FormActive()||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return;try{rc412Append(r,v.data,v,!v.archived);rc412Render(r);}catch(e){toast(e.message);}});if(rc412Draft?.key===r.k)rc412Editor(r);}
 function rc412Edit(r,prior){if(rc45FormActive()||lgEdit||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前编辑或同步');rc412Draft={key:r.k,prior:prior?.id||null,data:prior?{...prior.data}:{name:'',type:'LED'},group149:prior?.imageGroup149?l5Clone(prior.imageGroup149):null};rc412Render(r);}
-function rc149EditGroup(host,g){
- const box=document.createElement('fieldset');box.className='form';box.innerHTML='<legend>同图设备明细 · '+esc(g.file)+'</legend>';
+function rc149EditGroup(host,g,label){
+ const box=document.createElement('fieldset');box.className='form';box.innerHTML='<legend>同图设备明细 · '+esc(label)+'</legend>';
  const field=(parent,label,value,set,numeric=false)=>{
   const tag=document.createElement('label'),inp=document.createElement('input');tag.className='fld';
   tag.textContent=label;inp.value=value||'';inp.setAttribute('aria-label',label);
@@ -378,7 +390,7 @@ function rc149EditGroup(host,g){
  for(const [k,l] of Object.entries({rxCard:'接收卡（张）',psu:'电源（个）',mod:'模组（张）',spareMod:'备用模组（张）'}))field(parts,l,g.parts[k],t=>{if(t==='')delete g.parts[k];else g.parts[k]=t},true);
  box.appendChild(parts);host.querySelector('#rc412Preview').before(box);
 }
-function rc412Editor(r){const host=document.getElementById('rc412Editor'),draft=rc412Draft;if(!host||!draft||draft.key!==r.k)return;const fields=[['name','设备名称'],['model','品牌 / 型号'],['pitch','像素间距 mm'],['width','箱体宽 mm'],['height','箱体高 mm'],['px','箱体横向像素'],['py','箱体纵向像素'],['cols','横向箱体数'],['rows','纵向箱体数'],['quantity','其他设备数量'],['note','备注']];host.innerHTML='<div class="form rc412Form"><div class="grid2"><label class="fld"><span>设备类型</span><select data-rc412field="type"><option value="LED">LED 显示屏</option><option value="其他">其他设备</option></select></label>'+fields.map(([k,l])=>'<label class="fld '+(k==='note'?'span2':'')+'" data-rc412wrap="'+k+'"><span>'+l+'</span><input data-rc412field="'+k+'" maxlength="'+(k==='note'?2000:160)+'"></label>').join('')+'</div><div class="ghint" id="rc412Preview"></div><div class="rowBtns"><button type="button" class="btn primary sm" id="rc412Save">保存配置</button><button type="button" class="btn sm" id="rc412Cancel">取消</button></div></div>';const refresh=()=>{const led=draft.data.type==='LED';host.querySelectorAll('[data-rc412wrap]').forEach(w=>{const k=w.dataset.rc412wrap;w.hidden=draft.group149?k!=='name':led?k==='quantity':['pitch','width','height','px','py','cols','rows'].includes(k);});const preview=host.querySelector('#rc412Preview');try{const v=rc412Normalize(draft.data),c=rc412Calc(v);preview.textContent=c?'自动计算：'+c.width+'×'+c.height+' mm · '+c.px+'×'+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²'+(c.pitchMismatch?' · 间距需核对':''):'设备参数已就绪';}catch(e){preview.textContent=e.message;}};host.querySelectorAll('[data-rc412field]').forEach(el=>{el.value=draft.data[el.dataset.rc412field]||'';el.oninput=()=>{draft.data[el.dataset.rc412field]=el.value;refresh();};el.onchange=el.oninput;});refresh();if(draft.group149){rc149EditGroup(host,draft.group149);
+function rc412Editor(r){const host=document.getElementById('rc412Editor'),draft=rc412Draft;if(!host||!draft||draft.key!==r.k)return;const fields=[['name','设备名称'],['model','品牌 / 型号'],['pitch','像素间距 mm'],['width','箱体宽 mm'],['height','箱体高 mm'],['px','箱体横向像素'],['py','箱体纵向像素'],['cols','横向箱体数'],['rows','纵向箱体数'],['quantity','其他设备数量'],['note','备注']];host.innerHTML='<div class="form rc412Form"><div class="grid2"><label class="fld"><span>设备类型</span><select data-rc412field="type"><option value="LED">LED 显示屏</option><option value="其他">其他设备</option></select></label>'+fields.map(([k,l])=>'<label class="fld '+(k==='note'?'span2':'')+'" data-rc412wrap="'+k+'"><span>'+l+'</span><input data-rc412field="'+k+'" maxlength="'+(k==='note'?2000:160)+'"></label>').join('')+'</div><div class="ghint" id="rc412Preview"></div><div class="rowBtns"><button type="button" class="btn primary sm" id="rc412Save">保存配置</button><button type="button" class="btn sm" id="rc412Cancel">取消</button></div></div>';const refresh=()=>{const led=draft.data.type==='LED';host.querySelectorAll('[data-rc412wrap]').forEach(w=>{const k=w.dataset.rc412wrap;w.hidden=draft.group149?true:led?k==='quantity':['pitch','width','height','px','py','cols','rows'].includes(k);});const preview=host.querySelector('#rc412Preview');try{const v=rc412Normalize(draft.data),c=rc412Calc(v);preview.textContent=c?'自动计算：'+c.width+'×'+c.height+' mm · '+c.px+'×'+c.py+' px · '+c.cabinets+' 箱 · '+c.area+' m²'+(c.pitchMismatch?' · 间距需核对':''):'设备参数已就绪';}catch(e){preview.textContent=e.message;}};host.querySelectorAll('[data-rc412field]').forEach(el=>{el.value=draft.data[el.dataset.rc412field]||'';el.oninput=()=>{draft.data[el.dataset.rc412field]=el.value;refresh();};el.onchange=el.oninput;});refresh();if(draft.group149){rc149EditGroup(host,draft.group149,rc149FigureLabels(r).get(store.rc412Configs[draft.prior]?.configId)||'图');
  host.querySelector('[data-rc412field="type"]').closest('label').hidden=true;
  host.querySelectorAll('[data-rc412wrap]').forEach(w=>{if(w.dataset.rc412wrap!=='name')w.hidden=true});
  }host.querySelector('#rc412Cancel').onclick=()=>{rc412Draft=null;rc412Render(r);};host.querySelector('#rc412Save').onclick=()=>{if(curKey!==r.k||syncBusy||davBusy||lite05ImportBusy||lite06ExportBusy)return toast('请先结束当前操作');try{const prior=draft.prior?store.rc412Configs?.[draft.prior]:null;if(draft.prior&&!prior)throw Error('原配置版本已不存在');rc412Append(r,draft.data,prior,prior?.archived||false,draft.group149);rc412Draft=null;rc412Render(r);toast('设备配置已保存');}catch(e){toast(e.message);}};}
@@ -400,7 +412,7 @@ let lsStale=false;
 function saveStore(){
  rc411Index=null;
  try{l5Preflight();const raw=JSON.stringify(store);localStorage.setItem(LS_KEY,raw);if(localStorage.getItem(LS_KEY)!==raw)throw Error('写入后回读不一致');lite05DiskRaw=raw;lsStale=false;lsOK=true;lite05Unsaved=false;setSaveState(true,l6ImageWarning()?'已保存 · 图片待核对':undefined);document.getElementById('lsBar')?.remove();try{markSyncDirty();}catch(e){}return true;}
- catch(e){lsOK=false;lsStale=true;lite05Unsaved=true;setSaveState(false,'未保存 · 请先备份');markStorageBanner(e);toast('未能保存：'+e.message+'，请先导出当前会话');return false;}
+ catch(e){lsOK=false;lsStale=true;lite05Unsaved=true;setSaveState(false,'未保存 · 请先备份');try{paint103()}catch{}markStorageBanner(e);toast('未能保存：'+e.message+'，请先导出当前会话');return false;}
 }
 function markStorageBanner(err){
  let bar=document.getElementById('lsBar');if(!bar){bar=document.createElement('div');bar.id='lsBar';bar.className='syncBar';bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';const tb=document.querySelector('.topbar');if(tb)tb.after(bar);else document.body.prepend(bar);}

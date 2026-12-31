@@ -348,16 +348,40 @@ async function showVisitor(result){
  frame.srcdoc=html.replace('SNAPSHOT_123',()=>JSON.stringify({...result.view,position126:resume123}).replaceAll('<','\\u003c'));
  document.body.append(frame);
  const cancel=document.createElement('button');cancel.textContent='返回查看';cancel.onclick=()=>{frame.hidden=false;by('pass').value=''};by('modes').append(cancel);
- let rev=result.revision,busy=false;
+ let rev=result.revision,busy=false,failures=0,timer=0,fastUntil=Date.now()+30000;
+ function schedule151(){
+  clearTimeout(timer);
+  if(!document.hidden&&frame.isConnected)timer=setTimeout(update,failures?Math.min(60000,2000*2**Math.min(5,failures-1)):Date.now()<fastUntil?2000:5000);
+ }
  async function update(){
   if(document.hidden||busy||!frame.isConnected)return;
+  clearTimeout(timer);
   busy=true;
-  try{if((await requestRole({op:'revision'})).revision!==rev){
-    const next=await requestRole({op:'browse'});ids=new Set(next.view.ids);
-    frame.contentWindow.postMessage({refresh:next.view},'*');rev=next.revision
-  }}catch{}finally{busy=false}
+  try{
+   const head=await requestRole({op:'revision'});
+   if(head.revision==null)throw Error('missing revision');
+   if(head.revision!==rev){
+    const next=await requestRole({op:'browse'});
+    if(!next.view||!Array.isArray(next.view.raw)||next.revision==null)throw Error('incomplete view');
+    ids=new Set(next.view.ids);
+    frame.contentWindow.postMessage({refresh:next.view},'*');
+    rev=next.revision;
+    fastUntil=Date.now()+30000;
+   }
+   failures=0;
+   frame.contentWindow.postMessage({checked151:true},'*')
+  }catch{
+   failures++;
+   frame.contentWindow?.postMessage({checked151:false},'*')
+  }finally{busy=false;schedule151()}
  }
- setInterval(update,30000);document.addEventListener('visibilitychange',update)
+ function resume151(){fastUntil=Date.now()+30000;update()}
+ window.addEventListener('message',e=>{
+  if(e.source===frame.contentWindow&&e.data?.check151===true)resume151()
+ });
+ window.addEventListener('online',resume151);
+ document.addEventListener('visibilitychange',resume151);
+ schedule151()
 
 }
 async function box123(password,raw,box){
