@@ -71,9 +71,18 @@ function readSortedDir(dir, ext) {
     .map(f => ({ name: f, content: fs.readFileSync(path.join(dir, f), 'utf8') }));
 }
 
+// Embed the exact existing OFL font at build time. No runtime network dependency.
+export function embedWenKai(html) {
+  const font = fs.readFileSync(path.join(ROOT, 'test/fonts/zhixu-kai-text-v1530.woff2'));
+  const digest = crypto.createHash('sha256').update(font).digest('hex');
+  if (digest !== '6b4313436793a853709216a5a2382fdff09923794f10b4495094d82d8950620b') throw new Error('文楷字库完整性校验失败');
+  if (html.split('__WENKAI_FONT_B64__').length !== 2) throw new Error('文楷占位符缺失或重复');
+  return html.replace('__WENKAI_FONT_B64__', font.toString('base64'));
+}
+
 export function assembleAppHtml({ staticAssets, seedData, rawData, rawExtra }) {
   const appDir = path.join(ROOT, 'src/app');
-  const template = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8');
+  const template = embedWenKai(fs.readFileSync(path.join(appDir, 'index.html'), 'utf8'));
 
   const styles = readSortedDir(path.join(appDir, 'styles'), '.css')
     .map(f => `/* ===== ${f.name} ===== */\n${f.content.trim()}`)
@@ -139,7 +148,7 @@ function main() {
   const sealedBuf = aesEncrypt(keyBuf, zlib.gzipSync(Buffer.from(JSON.stringify(sealedBundle), 'utf8'), { level: 9 }));
   const sealedEntryB64 = sealedBuf.toString('base64');
 
-  const visitorHtml = fs.readFileSync(path.join(ROOT, 'src/guest/visitor.html'), 'utf8');
+  const visitorHtml = embedWenKai(fs.readFileSync(path.join(ROOT, 'src/guest/visitor.html'), 'utf8'));
   const visitorB64 = zlib.gzipSync(Buffer.from(visitorHtml, 'utf8'), { level: 9 }).toString('base64');
 
   const shellTpl = fs.readFileSync(path.join(ROOT, 'src/shell/index.template.html'), 'utf8');
