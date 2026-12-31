@@ -1319,7 +1319,7 @@ function ov150ExtractParts(r){
   try{
     if(typeof rc412Groups === 'function'){
       const groups=rc412Groups(r),labels=rc149FigureLabels(r,groups);
-      for(const g of groups){
+      for(const g of rc150OrderedFigures(groups,labels)){
         const v = g.heads && g.heads[0];
         if(v?.imageGroup149){
           if(g.heads.length===1&&!v.archived){const g=v.imageGroup149,detail=rc149ImageLines({...g,screens:[]}).join(' · ');

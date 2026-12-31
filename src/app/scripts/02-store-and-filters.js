@@ -674,7 +674,7 @@ function plan27(x,today){
  const end=live&&rc420Day(x.pe)?x.pe:'';
  const last=(r.entries||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.ts||0)-Number(a.ts||0))[0];
  const wait=live?wait27(last?.text):'';
- const docs=x.active.map(d=>{const s=rc420State(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:d.kind==='出货',repair:s.repair}});
+ const docs=x.active.map(d=>{const s=rc420State(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:lgKindGroup(d.kind)==='out',repair:s.repair}});
  const dates=[start,end,...docs.map(a=>a.date)].filter(Boolean).sort();
  return {...x,start,end,wait,docs,dates,date:dates[0]||'',accept:live&&r.stage==='已安装待验收'};
 }

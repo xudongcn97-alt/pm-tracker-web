@@ -981,6 +981,11 @@ const Screen135=(()=>{
  const all=()=>[...jobs.values()];
  const busy=()=>all().some(x=>x.busy);
  const validGroups=()=>all().filter(j=>!j.duplicate149&&(j.rows.length||formatParts150(j.parts150)));
+ function figurePlan150(){
+  const current=existing&&liteByRef(existing.key);
+  const prior=current?rc149FigureLabels(current).size:0;
+  return new Map(validGroups().map((job,i)=>[job,rc149FigureLabel(prior+i+1)]));
+ }
  const hasParts=()=>validGroups().some(j=>!!formatParts150(j.parts150));
  function rowSize(x){
   const scale={mm:1,cm:10,m:1000}[x.unit],inch=x.unit==='in';
@@ -1021,7 +1026,7 @@ const Screen135=(()=>{
    }
 
    const label=el.querySelector('.source136'),r=rows[i];
-   if(label)label.textContent='图 '+r.picture+' · '+(r.kind136||'尺寸图')+(r.checked138?' · '+r.checked138:'')+(r.review&&!rowSize(r)?' · 需核对，请展开原图补填':r.assumed?' · 暂按 1 块':'');
+   if(label)label.textContent='原图 '+r.picture+' · '+(r.kind136||'尺寸图')+(r.checked138?' · '+r.checked138:'')+(r.review&&!rowSize(r)?' · 需核对，请展开原图补填':r.assumed?' · 暂按 1 块':'');
   });
  }
  function draw(){
@@ -1043,8 +1048,8 @@ const Screen135=(()=>{
    return '<aside class="qaOcrSource"><span>来源原图</span>'+(src.startsWith('data:image/')?'<a href="'+esc(src)+'" download="'+esc(j.name||'设备清单')+'"><img alt="清单原图" src="'+esc(src)+'"></a>':'<p>原图尚未读取</p>')+
     '<details><summary>识别原文</summary><pre>'+esc(j.text||j.error||'未读到文字')+'</pre></details></aside>';
   };
-  let index=0;
-  $('items135').innerHTML=all().map(j=>'<fieldset class="imageGroup149" style="min-width:0;margin:8px 0;padding:8px;border:1px solid #c9d5df;border-radius:8px"><legend>'+rc149FigureLabel(j.id)+'</legend>'+(j.duplicate149?'相同来源已识别，本图不重复写入。':'<div class="qaOcrPair">'+preview(j)+'<div class="qaOcrFields"><b>核对识别结果</b>'+j.rows.map(r=>rowHTML(r,index++)).join('')+partsFields(j)+'</div></div>')+'</fieldset>').join('')+manual.map(r=>rowHTML(r,index++)).join('');
+  let index=0;const figurePlan=figurePlan150();
+  $('items135').innerHTML=all().map(j=>'<fieldset class="imageGroup149" style="min-width:0;margin:8px 0;padding:8px;border:1px solid #c9d5df;border-radius:8px"><legend>'+(figurePlan.get(j)||('原图 '+j.id))+'</legend>'+(j.duplicate149?'相同来源已识别，本图不重复写入。':'<div class="qaOcrPair">'+preview(j)+'<div class="qaOcrFields"><b>核对识别结果</b>'+j.rows.map(r=>rowHTML(r,index++)).join('')+partsFields(j)+'</div></div>')+'</fieldset>').join('')+manual.map(r=>rowHTML(r,index++)).join('');
   host.querySelectorAll('.item135').forEach((el,i)=>{
    el.ref135=rows[i];if(current===rows[i]&&field){const f=el.querySelector('[data-k="'+field+'"]');f?.focus({preventScroll:true});if(f&&start!=null&&typeof f.setSelectionRange==='function')f.setSelectionRange(start,end)}
   });
@@ -1085,7 +1090,16 @@ const Screen135=(()=>{
  }
  function sync(files=existing?[]:pending.equip){
   if(!open)return;
-  for(const f of jobs.keys())if(!files.includes(f))jobs.delete(f);
+  for(const [f,old] of jobs)if(!files.includes(f)){
+   // Retain corrections when the first of two identical files is deselected.
+   const copy=old.stamp&&!old.busy&&!old.duplicate149&&all().find(x=>
+    x.duplicate149&&x.stamp===old.stamp&&files.includes(x.file));
+   if(copy){
+    Object.assign(copy,{rows:old.rows,parts150:old.parts150,duplicate149:false,skipped:0,text:old.text,error:old.error,manual149:old.manual149});
+    for(const row of copy.rows)row.picture=copy.id;
+   }
+   jobs.delete(f)
+  }
   for(const f of files){
    if(jobs.has(f)){
     const j=jobs.get(f);
@@ -1144,14 +1158,21 @@ const Screen135=(()=>{
    if(busy()||(!existing&&document.querySelector('#newModal [data-dz].busy')))throw Error('正在处理图片，请稍候');
    const map={...store.rc412Configs},known=savedOrigins();
    if(!validGroups().length&&!manual.length)return store.rc412Configs;
-   function add(data,extra={}){const id=rc412Id('cfgv_');map[id]={id,configId:rc412Id('cfg_'),projectKey:key,ts:Date.now(),archived:false,parents:[],data:rc412Normalize(data),screen137:true,...extra}}
-   for(const j of validGroups()){
+   // Reserve an increasing creation time per source, including after clock rollback.
+   const target=existing&&liteByRef(existing.key);
+   const keys=new Set([key,...(target?.aliasKeys||[])]);
+   let nextTime=Date.now();
+   for(const v of Object.values(map)){
+    if(keys.has(v.projectKey)&&v.imageGroup149)nextTime=Math.max(nextTime,v.ts+1);
+   }
+   function add(data,extra={}){const id=rc412Id('cfgv_');map[id]={id,configId:rc412Id('cfg_'),projectKey:key,ts:nextTime++,archived:false,parents:[],data:rc412Normalize(data),screen137:true,...extra}}
+   for(const [j,figure] of figurePlan150()){
     if(!j.stamp||known.has(j.stamp+':group')||[...known].some(k=>k.startsWith(j.stamp+':')))throw Error('图 '+j.id+' 的来源重复，未写入任何配置。');
     known.add(j.stamp+':group');
     const screens=j.rows.map((x,i)=>{const v=rowSize(x);if(!v)throw Error('请补全或移除图 '+j.id+' 的第 '+(i+1)+' 行');return {name:x.name.trim(),model:v.model,quantity:v.quantity,origin:x.origin137}});
     const imageGroup149={stamp:j.stamp,file:String(j.name||'设备清单').slice(0,240),screens,parts:Object.fromEntries(Object.entries(j.parts150||{}).filter(([,v])=>v!==''))};
     // The parent has no mixed-unit quantity; each child is the authoritative value.
-    add({name:('图 '+j.id+' · '+imageGroup149.file).slice(0,120),type:'其他',model:'同图设备配置',quantity:'',note:rc149ImageNote(imageGroup149)}, {imageGroup149,origin137:j.stamp+':group'});
+    add({name:(figure+' · '+imageGroup149.file).slice(0,120),type:'其他',model:'同图设备配置',quantity:'',note:rc149ImageNote(imageGroup149)}, {imageGroup149,origin137:j.stamp+':group'});
    }
    for(const [i,x] of manual.entries()){
     const v=rowSize(x);if(!v)throw Error('请补全或移除手填第 '+(i+1)+' 行');
