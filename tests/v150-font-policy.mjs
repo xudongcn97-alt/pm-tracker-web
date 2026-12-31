@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const shell=fs.readFileSync('src/shell/index.template.html','utf8');
+const app=fs.readFileSync('src/app/index.html','utf8');
+const guest=fs.readFileSync('src/guest/visitor.html','utf8');
+const url='https://xudongcn97-alt.github.io/pm-tracker-web/test/fonts/zhixu-kai-text-v1530.woff2';
+for(const html of [shell,guest]){
+  const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.equal(policy.match(/(?:^|; )font-src ([^;]+)/)[1],'data: '+url);
+}
+for(const html of [app,guest]){
+  assert.ok(html.includes('src:url("'+url+'") format("woff2")'));
+  assert.match(html,/\.pn \.trow \.t\s*\{\s*font-family:"Zhixu Kai Text",[^;]+;\s*font-weight:400!important/);
+  assert.match(html,/\.ov150ModuleGrid\{[^}]*font-style:normal;font-size:12px/);
+}
+console.log('v150 font policy and scoped typography passed');
