@@ -960,14 +960,17 @@ function rp149EventLabel(t){
 }
 function rp149PatchEvents(id, mutator){
   const rows = lgMerge('devices');
-  const cur = rows.find(x => String(x.id) === String(id));
-  if(!cur) return false;
-  const b = lgBucket('devices', true);
-  const before = JSON.parse(JSON.stringify(b));
+  const matches = rows.filter(x => String(x.id) === String(id));
+  if(matches.length!==1)return false;
+  const cur=matches[0];
+  if(computeRepairBalances149([cur]).byId.get(String(id))?.identityBlocked){toast('回件批次或设备行身份待核对，已保留历史并暂停修改');return false;}
   const curEvents = typeof parseRepairEvents149 === 'function' ? parseRepairEvents149(cur.rp149Events) : [];
   const nextEvents = mutator(curEvents.slice(), cur);
   if(!nextEvents) return false;
   const serialized = JSON.stringify(nextEvents);
+  if(computeRepairBalances149([{...cur,rp149Events:serialized}]).byId.get(String(id))?.identityBlocked){toast('检测到回件身份冲突，未保存本次修改');return false;}
+  const b=lgBucket('devices',true);
+  const before=JSON.parse(JSON.stringify(b));
   const ai = (b.add || []).findIndex(x => String(x.id) === String(id));
   if(ai >= 0){
     b.add[ai] = Object.assign({}, b.add[ai], { rp149Events: serialized });
@@ -1020,10 +1023,10 @@ function rp149BalanceBarHTML(d, bal){
   const id = esc(d.id);
   const stMap = { open:['未清','open'], pending_close:['待确认结案','ok'], review:['待核对','warn'], closed:['已结案','done'] };
   const [stLabel, stCls] = stMap[bal.status] || ['未清','open'];
-  const nonRevEvents = bal.events.filter(e => e.type !== 'reversal').slice().reverse();
+  const nonRevEvents = bal.events.filter(e => e.type !== 'reversal'||bal.identityBlocked).slice().reverse();
   const lineNameById = new Map(bal.lines.map(l => [l.lineId, l.name]));
   const tlHTML = nonRevEvents.length
-    ? '<details class="rp149Timeline"' + (bal.status !== 'closed' ? ' open' : '') + '><summary>回件批次（' + nonRevEvents.length + ' 笔）</summary><ol class="rp149EvList">' +
+    ? '<details class="rp149Timeline"' + (bal.status !== 'closed' ? ' open' : '') + '><summary>回件批次（' + nonRevEvents.length + (bal.identityBlocked?' 个待核对版本':' 笔') + '）</summary><ol class="rp149EvList">' +
         nonRevEvents.map(ev => {
           const isRev = bal.reversedIds.has(String(ev.eventId));
           const superseded=bal.superseded.has(String(ev.eventId));
@@ -1035,9 +1038,9 @@ function rp149BalanceBarHTML(d, bal){
               (ev.occurredAt ? ' <time>' + esc(ev.occurredAt) + '</time>' : '') + wb +
               (ev.note ? ' <em>' + esc(ev.note) + '</em>' : '') +
             '</span>' +
-            (!isRev&&!superseded&&ev.lineId&&lineNameById.has(String(ev.lineId))?
+            (!bal.identityBlocked&&!isRev&&!superseded&&ev.lineId&&lineNameById.has(String(ev.lineId))?
               ['received_pending','qualified','defective'].filter(n=>rp149CanAdvance(ev.type,n)).map(n=>'<button type="button" class="btn sm" data-rp149-next="'+id+'" data-event="'+esc(ev.eventId)+'" data-next="'+n+'">'+({received_pending:'确认收货',qualified:'转检测合格',defective:'标记不合格'}[n])+'</button>').join(''):'') +
-            (superseded?'<span class="rp149EvRevTag">状态已更新</span>':isRev
+            (bal.identityBlocked?'<span class="rp149EvRevTag">待核对</span>':superseded?'<span class="rp149EvRevTag">状态已更新</span>':isRev
               ? '<span class="rp149EvRevTag">已撤销</span>'
               : '<button type="button" class="btn sm ghost rp149UndoBtn" data-rp149-undo="' + id + '|' + esc(ev.eventId) + '">撤销</button>') +
           '</li>';
@@ -1058,20 +1061,20 @@ function rp149BalanceBarHTML(d, bal){
         '<span class="rp149Sum">' + esc(bal.summaryText) + '</span>' +
       '</div>' +
       '<div class="rp149Acts">' +
-        '<button type="button" class="btn sm" data-rp149-open="' + id + '">＋ 记回件</button>' +
+        (bal.identityBlocked?'':('<button type="button" class="btn sm" data-rp149-open="' + id + '">＋ 记回件</button>')) +
         closeBtn +
       '</div>' +
     '</div>' +
     anomHTML +
-    (rp149OpenReturnId === String(d.id) ? rp149ReturnFormHTML(d, bal) : '') +
+    (!bal.identityBlocked && rp149OpenReturnId === String(d.id) ? rp149ReturnFormHTML(d, bal) : '') +
     tlHTML +
   '</div>';
 }
 function rc414Protect(local,incoming){
  const a=local.ledger?.devices||{},b=incoming.ledger?.devices||{};
  function history(old,next){
-  const known=parseRepairEvents149(old), fresh=new Map(parseRepairEvents149(next).map(e=>[String(e.eventId),e]));
-  if(known.some(e=>!fresh.has(String(e.eventId))||JSON.stringify(scCanon(e))!==JSON.stringify(scCanon(fresh.get(String(e.eventId))))))throw Error('云端缺少或改写返修回件历史，请人工核对');
+  const known=parseRepairEvents149(old), fresh=new Set(parseRepairEvents149(next).map(rp149EventSig));
+  if(known.some(e=>!fresh.has(rp149EventSig(e))))throw Error('云端缺少或改写返修回件历史，请人工核对');
  }
  for(const v of a.add||[]){
   if(v.rc412Movement!=='1'&&!v.rc412Items&&!v.rp149Events)continue;

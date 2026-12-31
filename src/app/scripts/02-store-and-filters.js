@@ -758,16 +758,28 @@ function parseRepairEvents149(raw){
     return Array.isArray(a) ? a.filter(e => e && typeof e === 'object') : [];
   }catch(e){ return []; }
 }
-function mergeRepairEvents149(localRaw, remoteRaw){
-  const a = parseRepairEvents149(localRaw), b = parseRepairEvents149(remoteRaw);
-  const seen = new Map();
-  for(const ev of [...a, ...b]){
-    const id = String(ev.eventId || '').trim();
-    if(!id) continue;
-    if(!seen.has(id)) seen.set(id, ev);
+// Compare complete event content, independent of JSON object key ordering.
+function rp149EventSig(value){
+  const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
+  return JSON.stringify(canon(value));
+}
+function rp149EventVariants(rows){
+  const byId=new Map(),events=[],seen=new Set();let missing=false;
+  for(const ev of rows){
+    const id=String(ev.eventId||'').trim(),sig=rp149EventSig(ev);
+    if(seen.has(sig))continue;
+    seen.add(sig);events.push(ev);
+    if(!id){missing=true;continue;}
+    if(!byId.has(id))byId.set(id,new Set());
+    byId.get(id).add(sig);
   }
-  const merged = [...seen.values()].sort((x, y) => String(x.occurredAt || '').localeCompare(String(y.occurredAt || '')) || String(x.eventId).localeCompare(String(y.eventId)));
-  return merged.length ? JSON.stringify(merged) : '';
+  return {events,missing,ambiguous:[...byId.values()].some(v=>v.size>1)};
+}
+function mergeRepairEvents149(localRaw, remoteRaw){
+  // Never pick a winner for diverging versions of an existing event.
+  const {events}=rp149EventVariants([...parseRepairEvents149(localRaw),...parseRepairEvents149(remoteRaw)]);
+  const merged=events.sort((x,y)=>String(x.occurredAt||'').localeCompare(String(y.occurredAt||''))||String(x.eventId||'').localeCompare(String(y.eventId||''))||rp149EventSig(x).localeCompare(rp149EventSig(y)));
+  return merged.length?JSON.stringify(merged):'';
 }
 function parseRepairLines149(d){
   let rawItems = [];
@@ -813,22 +825,19 @@ function computeRepairBalances149(rows, today){
       : '方向待核对';
     const rawEvents = parseRepairEvents149(d.rp149Events);
 
-    // 1. 按 eventId 幂等去重
-    const dedupMap = new Map();
-    for(const ev of rawEvents){
-      const eid = String(ev.eventId || '').trim();
-      if(!eid || dedupMap.has(eid)) continue;
-      dedupMap.set(eid, ev);
-    }
-    const events = [...dedupMap.values()];
+    // Exact retries count once. A conflicting identity blocks only this repair record.
+    const variants=rp149EventVariants(rawEvents),events=variants.events;
+    const baseLines=parseRepairLines149(d);
+    const duplicateLine=new Set(baseLines.map(l=>l.lineId)).size!==baseLines.length;
+    const identityBlocked=variants.ambiguous||variants.missing||duplicateLine;
+    const activeEvents=identityBlocked?[]:events;
 
     // 2. 收集有效冲销（reversal）目标
     const reversedIds = new Set();
-    for(const ev of events){
+    for(const ev of activeEvents){
       if(ev.type === 'reversal' && ev.reversesId) reversedIds.add(String(ev.reversesId));
     }
 
-    const baseLines = parseRepairLines149(d);
     const lineMap = new Map();
     const lines = baseLines.map(l => {
       const obj = {
@@ -851,17 +860,20 @@ function computeRepairBalances149(rows, today){
     });
 
     const anomalies = [];
+    if(variants.ambiguous)anomalies.push('同一回件批次 ID 内容不一致，所有版本均保留，暂停余额计算');
+    if(variants.missing)anomalies.push('回件批次 ID 缺失，暂停余额计算');
+    if(duplicateLine)anomalies.push('设备明细行 ID 重复，暂停余额计算');
     if(isRet && !direction) anomalies.push('物流方向未明确（客户送修 / 送供应商），请核对');
     if(lack.contradiction) anomalies.push('备注同时含否定与缺件描述，请人工核对');
 
     // 同一批次更新状态：保留原事件，仅在验证通过后取消旧状态的余额影响。
-    const eventById = new Map(events.map(e=>[String(e.eventId),e]));
+    const eventById = new Map(activeEvents.map(e=>[String(e.eventId),e]));
     const superseded = new Set(), replacements = new Map(), rejected = new Set();
     const lineFor = ev => {
       const k=String(ev.lineId||'').trim();
       return k ? lineMap.get(k) : lines.length===1 ? lines[0] : null;
     };
-    for(const ev of events){
+    for(const ev of activeEvents){
       const id=String(ev.eventId), prev=String(ev.supersedesId||'');
       if(!prev||reversedIds.has(id))continue;
       const old=eventById.get(prev), l=lineFor(ev);
@@ -877,14 +889,14 @@ function computeRepairBalances149(rows, today){
       successors.forEach(id=>rejected.add(id));anomalies.push('同一回件批次存在并行状态更新，请核对');
     }
     let changed=true;
-    while(changed){changed=false;for(const ev of events){
+    while(changed){changed=false;for(const ev of activeEvents){
       const id=String(ev.eventId),prev=String(ev.supersedesId||'');
       if(prev&&rejected.has(prev)&&!rejected.has(id)){rejected.add(id);changed=true}
     }}
     for(const [prev,next] of replacements)if(next.length===1&&!rejected.has(next[0]))superseded.add(prev);
 
     // 3. 归集事件到对应设备行
-    for(const ev of events){
+    for(const ev of activeEvents){
       const isRev = reversedIds.has(String(ev.eventId));
       if(ev.type === 'reversal') continue;
       const targetLine = lineFor(ev);
@@ -914,6 +926,7 @@ function computeRepairBalances149(rows, today){
 
     // 4. 计算逐行余额（严禁截断负数，超额冲抵进异常）
     for(const l of lines){
+      if(identityBlocked){l.remainingQty=null;continue;}
       if(l.expectedQty === null){
         l.remainingQty = null;
         if(isRet) l.anomalies.push('原送修数量未明确（' + (l.rawQty || '空') + '）');
@@ -965,7 +978,7 @@ function computeRepairBalances149(rows, today){
       return segs.join(' · ');
     });
     if(lack.hasLack && !isRet) parts.push('备注含缺件/待补发');
-    const summaryText = parts.join('；');
+    const summaryText = identityBlocked?'回件记录身份冲突 · 余额待核对（未自动扣减）':parts.join('；');
     const days = d.date && nowDay && typeof daysBetween === 'function' ? Math.max(0, daysBetween(d.date, nowDay)) : null;
 
     const rec = {
@@ -978,6 +991,7 @@ function computeRepairBalances149(rows, today){
       status,
       lines,
       events,
+      identityBlocked,
       reversedIds,
       superseded,
       anomalies,

@@ -1428,10 +1428,8 @@ function buildProjectShareText150(r, mode){
     try{
       if(typeof computeRepairBalances149 === 'function'){
         const rp = computeRepairBalances149(null, todayStr());
-        const hits = (rp.openItems || []).filter(x => {
-          const p = String(x.d?.proj || '').trim();
-          return p && (p === r.proj || (r.proj && (p.includes(r.proj) || r.proj.includes(p))));
-        });
+        const target=liteRef(r);
+        const hits = target?(rp.openItems || []).filter(x=>x.d&&rc4ConfirmedKey(x.d)===target):[];
         if(hits.length){
           lines.push('返修未清：' + hits.map(x => (x.d?.item || '返修件') + '（' + x.summaryText + '）').join('；'));
         }
