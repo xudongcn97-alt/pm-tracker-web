@@ -20,5 +20,6 @@ console.log('PASS explicit module axes, ambiguity, grid vs total, per-column bin
 
 for(const file of ['../src/app/index.html','../src/guest/visitor.html']){
  const html=fs.readFileSync(new URL(file,import.meta.url),'utf8');
- assert.match(html,/\.ov150ModuleGrid\{[^}]*font-family:Georgia,[^}]*font-style:italic/);
+ assert.match(html,/\.ov150ModuleGrid\{[^}]*font-family:Georgia,[^}]*font-style:normal;\s*font-size:12px/);
+ assert.match(html,/\.ov150ModuleGrid\{[^}]*margin-inline-start:12px/);
 }
