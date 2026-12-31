@@ -11,7 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import vm from 'node:vm';
-import { assembleAppHtml } from './build.mjs';
+import { assembleAppHtml, embedWenKai } from './build.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -127,7 +127,7 @@ function main() {
   const builtVisM = built.match(/const html=await unpack122\(bytes122\('([A-Za-z0-9+/=]{500,})'\)\);/);
   assert(builtVisM, '构建产物缺少访客端压缩载荷');
   const builtVis = zlib.gunzipSync(Buffer.from(builtVisM[1], 'base64')).toString('utf8');
-  assert(builtVis === visitor, '构建产物中的访客端与 src/guest/visitor.html 不一致');
+  assert(builtVis === embedWenKai(visitor), '构建产物中的访客端与 src/guest/visitor.html 不一致');
   const builtSealedM = built.match(/const sealedEntry='([A-Za-z0-9+/=]+)'/);
   assert(builtSealedM, '构建产物缺少 sealedEntry');
   results.push(`5. 产物 ${args.target} 结构与访客端往返一致 (${Buffer.byteLength(built)} 字节, 外壳 JS ${builtShellCheck.jsCount} 块)`);
@@ -143,6 +143,7 @@ function main() {
     assert(bundle.catalog && Object.keys(bundle.catalog).length > 0, 'sealedEntry catalog 缺失');
     assert(!bundle.html.includes(bundle.token), '安全异常：token 泄露进 bundle.html');
     assert(!bundle.html.includes(key.raw), '安全异常：密钥泄露进 bundle.html');
+    assert(bundle.html.includes(embedWenKai('__WENKAI_FONT_B64__')), '编辑端未内嵌原文楷字库');
     const decCheck = checkScriptsSyntax(bundle.html, 'sealed-app');
     assert(bundle.html.includes(`const APP_VER = '${appVer}'`), 'sealedEntry 内 APP_VER 不匹配');
     results.push(`6. 封包 AES-256-GCM 回读解密通过 (token/250图目录完整, 内核 JS ${decCheck.jsCount} 块 + JSON ${decCheck.jsonCount} 块)`);
