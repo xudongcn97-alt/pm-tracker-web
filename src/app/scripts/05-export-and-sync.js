@@ -89,7 +89,7 @@ function setSaveState(ok, txt){
   if(!el) return;
   const t = new Date();
   const hh = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
-  el.textContent = txt || (ok? ('已保存 '+hh) : '未保存：本地存储不可用');
+  el.textContent = txt || (ok? ('已保存到本机 '+hh) : '未保存：本地存储不可用');
   el.className = 'saveState' + (ok? '' : ' bad');
 }
 function rc410AssociationAudit(){const aliases=new Map(),counts={projects:DATA.length,duplicateKeys:0,linked:0,candidate:0,ambiguous:0,missing:0,unmatched:0,unlinked:0,duplicateLedgerIds:0};for(const r of DATA){for(const k of new Set([r.k,...(r.aliasKeys||[])].filter(Boolean)))aliases.set(k,(aliases.get(k)||0)+1);}counts.duplicateKeys=[...aliases.values()].filter(n=>n>1).length;const ids=new Set();for(const d of lgMerge('devices')){if(ids.has(String(d.id)))counts.duplicateLedgerIds++;ids.add(String(d.id));const state=liteLink(d).state;if(Object.hasOwn(counts,state))counts[state]++;}return counts;}
@@ -480,7 +480,7 @@ function resume104(){
 function pending102(){
  return syncState.pending102&&syncState.auto?'已保存到本机，等待推送':scStatus;
 }
-function synced102(){removed136.clear();review136=null;review105=null;conflict103=false;bootBlocked103=false;
+function synced102(){removed136.clear();review136=null;review105=null;conflict103=false;
  syncState.pending102=false;
  syncState.last102=Date.now();
 }
@@ -528,7 +528,7 @@ async function scRemoteImages(remote,verifiedParts=null){
  return all;}
 function scId(){return Date.now().toString(36)+'_'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
 // Retry only immutable image parts. Every retry reads first, including after a lost insert reply.
-function transient103(e){return /Load failed|failed to fetch|network|timeout|分片读取请求失败|网络/i.test(e?.message||String(e))}
+function transient103(e){return /同步请求失败 (408|429|500|502|503|504)\b|服务暂不可用|Load failed|failed to fetch|network|timeout|分片读取请求失败|网络/i.test(e?.message||String(e))}
 async function part103(name,image,rev,ts,i,total){
  for(let attempt=0;;attempt++){
   try{
@@ -538,7 +538,7 @@ async function part103(name,image,rev,ts,i,total){
    const saved=await scReadRow(name);
    return saved||await scPart(name);
   }catch(e){
-   if(!transient103(e))throw e;
+   if(!transient103(e)||/同步请求失败 429/.test(e.message))throw e;
    if(attempt>=3||navigator.onLine===false)throw Error('网络中断，已核验 '+i+' / '+total+' 张，重试时将核对已上传图片');
    progress105('网络波动，正在重试',i,total);scStatus='网络波动，正在重试第 '+(i+1)+' / '+total+' 张';
    renderSync();
@@ -581,18 +581,30 @@ async function scWriteImages(local,remote,rev,ts,prior){
   }
  }
  const queue=local.images.filter((_,i)=>!used.has(i));
- for(let i=0;i<queue.length;i++){
-  const image=(await materialize122([queue[i]]))[0],key=await scHash(l5ImageKey(image));
-  let name='pm_img_v102_'+key+'.json';
-  for(let copy=2;manifest.some(m=>m.f===name);copy++)name='pm_img_v102_'+key+'_'+copy+'.json';
-  progress105('上传并检查图片',i,queue.length);scStatus='复用 '+used.size+' 张 · 正在核验 '+(i+1)+' / '+queue.length;
-  renderSync();
-  const actual=await part103(name,image,rev,ts,i,queue.length);
-  const check=l5ValidateImages(actual.payload.images);
-  if(check.length!==1||await scHash(l5ImageKey(check[0]))!==key)throw Error('图片回读不一致，保留原版本');
-  manifest.push({f:name,n:1});
-  if(Number.isSafeInteger(actual.rowts))verifiedStamps.push({name,ts:actual.rowts});
-  else allVerified=false;
+ // Reserve names in input order. Drain both requests before releasing the sync lock.
+ const reserved=new Set(manifest.map(m=>m.f));
+ for(let i=0;i<queue.length;i+=2){
+  const pair=[];
+  for(const raw of queue.slice(i,i+2)){
+   const image=(await materialize122([raw]))[0],key=await scHash(l5ImageKey(image));
+   let name='pm_img_v102_'+key+'.json';
+   for(let copy=2;reserved.has(name);copy++)name='pm_img_v102_'+key+'_'+copy+'.json';
+   reserved.add(name);pair.push({image,key,name})
+  }
+  progress105('上传并检查图片',i,queue.length);
+  scStatus='复用 '+used.size+' 张 · 已核验 '+i+' / '+queue.length;renderSync();
+  const results=await Promise.allSettled(pair.map(async({image,key,name})=>{
+   const actual=await part103(name,image,rev,ts,i,queue.length);
+   const check=l5ValidateImages(actual.payload.images);
+   if(check.length!==1||await scHash(l5ImageKey(check[0]))!==key)throw Error('图片回读不一致，保留原版本');
+   return {name,ts:actual.rowts}
+  }));
+  for(const result of results){
+   if(result.status==='rejected')throw result.reason;
+   manifest.push({f:result.value.name,n:1});
+   if(Number.isSafeInteger(result.value.ts))verifiedStamps.push(result.value);
+   else allVerified=false
+  }
  }
  const verified=allVerified&&verifiedStamps.length===manifest.length&&manifest.length===local.images.length;
  progress105('核对图片目录');return {manifest,ih,verified,stamps:verified?verifiedStamps:null};
@@ -658,7 +670,10 @@ function quickProtect(from,to){
   if(v.some(x=>!keep.has(logSig(x.date,x.text))))throw Error('有历史进展被更改或移除，请核对');
  }
 }
-async function scPush(automatic=false,initial=null){if(scMode==='dir')throw Error('网盘目录已改为独立快照，禁止覆盖共享主文件');const local=await scLocal();const current=await scRemoteRead();if(!scRemote||current.token!==scRemote.token)throw Error('云端已变化或未核对，请先读取最新版本');rc418Guard(current.data?.store,local.data);if(automatic&&(!syncState.auto||!syncState.aligned||current.token!==syncState.base))throw Error('未完成同步基线核对');let prior=initial;
+async function scPush(automatic=false,initial=null,pollSnapshot=null){if(scMode==='dir')throw Error('网盘目录已改为独立快照，禁止覆盖共享主文件');const local=pollSnapshot?.local??await scLocal();
+ const current=pollSnapshot?.remote??await scRemoteRead();
+ const fromPoll=automatic&&!initial&&!!pollSnapshot&&!!current.row;
+ scStill(local);if(!scRemote||current.token!==scRemote.token)throw Error('云端已变化或未核对，请先读取最新版本');rc418Guard(current.data?.store,local.data);if(current.data)rc414Protect(current.data.store,local.data);if(automatic&&(!syncState.auto||!syncState.aligned||current.token!==syncState.base))throw Error('未完成同步基线核对');let prior=initial;
  const textOnly=(automatic||!!initial)&&await reuse102(current,local);
 if(initial&&initial.signature!==local.signature)throw Error('本机已变化，请重新同步');
 if(automatic&&current.data){
@@ -675,7 +690,8 @@ if(automatic&&current.data){
   }
  }
 }
-if(!automatic&&!initial){const msg=current.data?'将本机版本写入原云端。旧云端主记录将另存，旧图片分片不会删除。请确认已核对云端最新数据。':'云端暂无数据。确认将本机完整业务记录和图片首次写入？';if(!await uiConfirm(msg,{title:'推送本机到云端',okText:'确认推送',danger:!!current.data}))return;scStill(local);if((await scRemoteRead()).token!==current.token)throw Error('确认期间云端变化，已停止推送');if(current.data){const parts=[],oldImages=await scRemoteImages(current,parts);prior={parts,images:oldImages};await scBackup(current.data.store,oldImages,'同步前云端备份');}}const ts=Math.max(Date.now(),Number(current.row?.rowts||0)+1,Number(current.data?.ts||0)+1),rev='RC414_'+scId();const img=textOnly?{manifest:current.data.imgManifest,ih:current.data.rc47ImageHash,verified:true,stamps:null}:await scWriteImages(local,current,rev,ts,prior);scStill(local);if((await scRemoteRead()).token!==current.token)throw Error('上传图片期间云端发生变化，已停止发布主记录');if(current.data)await sc101Backup(rc415AttachConfigManifest(current.data,true),ts);scStill(local);const payload={app:'pm_track_terminal',kind:'data',v:1,rev,ts,device:APP_VER,counts:{projects:local.data.projects.length,images:local.images.length},imgManifest:img.manifest,rc47ImageHash:img.ih,store:local.data,rc415ConfigManifest:rc415ConfigManifest(local.data)};if(!textOnly){if(img.verified&&img.stamps){proof102={at:Date.now(),token:null,stamp:stamp102(payload),rows:img.stamps};}else{await deltaImages({data:payload},local);}}await sc22Check(current,local);progress105('提交项目记录');await scCAS(current.row,payload);progress105('回读云端版本');const verified=await scRemoteRead();const skipPostImgVerify=textOnly||!!img.verified;if(img.verified&&verified.data&&proof102&&proof102.stamp===stamp102(verified.data)){proof102.token=verified.token;proof102.at=Date.now();}await rc410VerifyRemote(payload,verified,local,skipPostImgVerify);scStill(local);if((await scRemoteRead()).token!==verified.token)throw Error('云端回读期间版本变化，已停止对齐');scStill(local);if(proof102&&verified.data&&proof102.stamp===stamp102(verified.data)){proof102.token=verified.token;proof102.at=Date.now();}scRemote=verified;syncState.base=verified.token;syncState.local=local.signature;syncState.aligned=true;syncState.auto=automatic;synced102();scStatus='已推送并核验变更';scSave();}
+if(!automatic&&!initial){const msg=current.data?'将本机版本写入原云端。旧云端主记录将另存，旧图片分片不会删除。请确认已核对云端最新数据。':'云端暂无数据。确认将本机完整业务记录和图片首次写入？';if(!await uiConfirm(msg,{title:'推送本机到云端',okText:'确认推送',danger:!!current.data}))return;scStill(local);if((await scRemoteRead()).token!==current.token)throw Error('确认期间云端变化，已停止推送');if(current.data){const parts=[],oldImages=await scRemoteImages(current,parts);prior={parts,images:oldImages};await scBackup(current.data.store,oldImages,'同步前云端备份');}}const ts=Math.max(Date.now(),Number(current.row?.rowts||0)+1,Number(current.data?.ts||0)+1),rev='RC414_'+scId();const img=textOnly?{manifest:current.data.imgManifest,ih:current.data.rc47ImageHash,verified:true,stamps:null}:await scWriteImages(local,current,rev,ts,prior);scStill(local);if(!(fromPoll&&textOnly)&&(await scRemoteRead()).token!==current.token)throw Error('上传图片期间云端发生变化，已停止发布主记录');if(current.data)await sc101Backup(rc415AttachConfigManifest(current.data,true),ts);scStill(local);const payload={app:'pm_track_terminal',kind:'data',v:1,rev,ts,device:APP_VER,counts:{projects:local.data.projects.length,images:local.images.length},imgManifest:img.manifest,rc47ImageHash:img.ih,store:local.data,rc415ConfigManifest:rc415ConfigManifest(local.data)};if(!textOnly){if(img.verified&&img.stamps){proof102={at:Date.now(),token:null,stamp:stamp102(payload),rows:img.stamps};}else{await deltaImages({data:payload},local);}}// Text-only saves reuse the snapshot checked by the poll. CAS still rejects any intervening cloud write.
+ if(fromPoll&&textOnly)scStill(local);else await sc22Check(current,local);progress105('提交项目记录');await scCAS(current.row,payload);progress105('回读云端版本');const verified=await scRemoteRead();const skipPostImgVerify=textOnly||!!img.verified;if(img.verified&&verified.data&&proof102&&proof102.stamp===stamp102(verified.data)){proof102.token=verified.token;proof102.at=Date.now();}await rc410VerifyRemote(payload,verified,local,skipPostImgVerify);scStill(local);if((await scRemoteRead()).token!==verified.token)throw Error('云端回读期间版本变化，已停止对齐');scStill(local);if(proof102&&verified.data&&proof102.stamp===stamp102(verified.data)){proof102.token=verified.token;proof102.at=Date.now();}scRemote=verified;syncState.base=verified.token;syncState.local=local.signature;syncState.aligned=true;syncState.auto=automatic;synced102();scStatus='已推送并核验变更';scSave();}
 let quickNext=0,quickFailures=0,quickSeen=-1,quickPing=false,quickFull=0;
 function bodyCloseDetails(){document.querySelectorAll('#syBody details[open]').forEach(d=>d.open=false)}
 function quickStart(){
@@ -731,6 +747,7 @@ function classicPull(){
  });
 }
 function quickOn(){
+ quickFailures=quickNext=0;
  syncState.quick102=true;syncState.auto=syncState.classicAuto!==false;syncState.aligned=true;
  synced102();scStatus='已同步';scSave();
 }
@@ -793,10 +810,20 @@ function quickPanel(body,main,more){
  body.querySelector('#scAuto')?.closest('.autoRow')?.remove();
 }
 
+// Only transient transport failures and interrupted snapshots can retry.
+// A conflict must be reviewed against the original base before any new write.
+function retry151(e) {
+ const m=e?.message||'';
+ if(transient103(e)) return 'network';
+ if(/请先保存或取消当前编辑|本机数据或图片变化|读取期间本机数据变化/.test(m))return 'editing';
+ return '';
+}
 async function scRun(fn,quiet=false){if(syncBusy||davBusy)return;syncBusy=true;phase105=null;progress105('核对本机与云端');scErr='';rc410Log('sync','START');paintSyncDot();renderSync();try{await fn();rc410Log('sync','END');}catch(e){scErr=e.message||'同步失败';
- const net=transient103(e)||/网络超时|服务暂不可用/.test(scErr);if(/两台设备|人工核对|移除|差异/.test(scErr))conflict103=true;
- if((net||/本机数据或图片变化|读取期间本机数据变化/.test(scErr))&&syncState.auto&&syncState.aligned&&scMode==='cloud'){
- quickNext=Date.now()+Math.min(60000,2000*2**Math.min(5,quickFailures++));quickSeen=-1;
+ const reason=retry151(e),net=reason==="network";if(/两台设备|人工核对|移除|差异|云端版本已变化|云端已变化|云端版本变化|并行|冲突/.test(scErr))conflict103=true;
+ if(reason&&!conflict103&&!review105&&syncState.auto&&syncState.aligned&&scMode==='cloud'){
+ quickNext=Date.now()+(net?Math.min(60000,2000*2**Math.min(5,quickFailures++)):0);
+ quickSeen=-1;
+ if(!net)scErr='';
  scStatus=net?'连接中断，联网后自动重试':'本机有新修改，正在等待重试';
  }else{syncState.auto=false;syncState.aligned=false;scStatus=net?'连接失败，请重试':'同步暂停，请查看详情'}
  rc410Log('sync','FAIL');scSave();if(!quiet)toast('云同步：'+scErr);}finally{syncBusy=false;phase105=null;mini106();paintSyncDot();renderSync();if(wake104&&syncState.auto&&scConnected&&!scErr&&navigator.onLine!==false)setTimeout(()=>scPoll(true),100);}}
@@ -824,10 +851,10 @@ async function scPoll(force=false){
  if(lc&&rc&&remote.data?.rc47ImageHash===await scHash(local.ih)&&await scHash(Object.assign(STORE_BASE(),l5Clone(remote.data.store)))===await scHash(local.data)){
   await deltaImages(remote,local);await sc22Check(remote,local);syncState.base=remote.token;syncState.local=local.signature;quickFailures=quickNext=0;quickOn();return;
  }
- if(lc&&rc)return recover105(remote,local);if(rc){if(!remote.data||!String(remote.data.rev||'').match(/^RC414_/))throw Error('云端由旧版或其他客户端修改，请人工核对');quickProtect(local.data,remote.data.store);await scApply(remote,local,'replace',true);}else if(lc){if(bootBlocked103)return;if(boot103){const ok=await startupReconcile103(local,remote);if(!ok)return}else await scPush(true)}
+ if(lc&&rc)return recover105(remote,local);if(rc){if(!remote.data||!String(remote.data.rev||'').match(/^RC414_/))throw Error('云端由旧版或其他客户端修改，请人工核对');quickProtect(local.data,remote.data.store);await scApply(remote,local,'replace',true);}else if(lc){await scPush(true,null,{local,remote})}
  if(syncState.aligned){quickSeen=local.g;quickFailures=quickNext=0;synced102();scStatus='已同步';scSave()}
  },true);}
-function markSyncDirty(){if(syncMute47)return;scGeneration++;if(scMode==='cloud'&&!syncState.auto){syncState.pending102=true;scSave()}if(syncState.auto){clearTimeout(syncTimer);syncState.pending102=true;scStatus='本机已保存，等待联网';scSave();if(scMode==='cloud'&&!syncBusy){paintSyncDot();renderSync()}syncTimer=setTimeout(scPoll,1200);}}
+function markSyncDirty(){if(syncMute47)return;scGeneration++;if(scMode==='cloud'&&!syncState.auto){syncState.pending102=true;scSave()}if(syncState.auto){clearTimeout(syncTimer);syncState.pending102=true;scStatus='本机已保存，等待联网';scSave();if(scMode==='cloud'&&!syncBusy){paintSyncDot();renderSync()}syncTimer=setTimeout(scPoll,150);}}
 function dot104(){
  if(scErr)return 'err';
  if(scMode==='cloud'&&scConnected&&(navigator.onLine===false||syncState.auto&&(wake104||syncState.pending102)))return 'wait';
@@ -1341,7 +1368,7 @@ const SYNC_FIELD_LABELS144={
  projects:'新建项目',contact:'联系人',date:'日期',fields:'项目资料',meta:'排期与负责人',
  city:'城市',info:'说明备注',prog:'进展摘要',fault:'故障描述',spare:'备件信息',
  biz:'业务类型',ptype:'产品类型',brand:'品牌',proj:'项目名称',no:'项目编号',
- owner:'负责人',planStart:'计划进场',planEnd:'计划完成',
+ owner:'安装负责人',shipper150:'发货人',planStart:'计划进场',planEnd:'计划完成',
  ledger:'业务台账',devices:'设备往来',stock:'库存台账',add:'新增记录',patch:'修改内容',
  done:'完结状态',doneEvents:'完结状态记录',del:'删除状态',pin:'置顶状态',
  kind:'流水类型',model:'设备型号',qty:'数量',party:'往来方',waybill:'物流单号',
@@ -1527,43 +1554,31 @@ function choices105(body){
  const retry=body.querySelector('#retry103');retry.hidden=true;retry.after(card);
 }
 
-let boot103=true,bootBlocked103=false;
-async function startupReconcile103(local,remote){
- const p=remote&&remote.data;if(!p)return false;
- const rd=Object.assign(STORE_BASE(),l5Clone(p.store));
- const sameStore=await scHash(rd)===await scHash(local.data);
- const sameImgs=p.rc47ImageHash===await scHash(local.ih);
- if(sameStore&&sameImgs){
-  syncState.base=remote.token;syncState.local=local.signature;syncState.aligned=true;syncState.auto=true;syncState.pending102=false;
-  bootBlocked103=false;quickSeen=local.g;quickFailures=quickNext=0;synced102();scStatus='已同步';scSave();return true
- }
- if(!sameImgs&&remote.token===syncState.base)await guard136(remote,local,await deltaImages(remote,local));bootBlocked103=true;syncState.pending102=true;syncState.aligned=true;syncState.auto=true;
- scStatus='本机有未同步修改，已保留本机记录，待确认';scSave();return false
-}
-async function confirmPush103(){
- if(syncBusy||!bootBlocked103)return;
- if(!await uiConfirm('本机有尚未同步到云端的修改，云端自上次同步后没有变化。确认把本机修改保存到云端？',{title:'保存本机修改到云端',okText:'确认保存'}))return;
- bootBlocked103=false;await start103()
-}
 function state103(){
- if(bootBlocked103)return ['待确认','本机有未同步修改，已保留本机记录。请先核对并确认保存。','#996000'];
- if(navigator.onLine===false)return ['离线','联网后会自动检查，请保留此设备上的记录。','#996000'];
- if(syncBusy)return [syncState.pending102?'保存中':'核对中','正在检查本机和云端的变化。','#2364b4'];
- if(scErr)return [conflict103?'需要核对':'暂未保存',scErr,'#ac422b'];
- if(lite05Unsaved||lsStale)return ['保存失败','本机保存异常，请先导出备份。','#ad482b'];
- if(syncState.pending102)return ['待保存','修改还在本机。请等到显示已保存后再切换设备。','#996000'];
- if(!scConnected||!syncState.auto||!syncState.aligned||wake104||scRemote?.token!==syncState.base)return ['等待核对','正在等待连接或完成当前编辑。','#516582'];
- return ['已保存','可以在另一台已授权的设备上继续。','#10745d']
+ if(lite05Unsaved||lsStale||!lsOK)return ['本机保存失败','本机写入未通过，请先下载备份。','#ad482b'];
+ if(conflict103||review105)return ['有同步冲突','两端记录已保留，核对后才会同步。','#ad482b'];
+ if(syncState.pending102){
+  if(navigator.onLine!==false&&scErr&&syncState.auto&&quickNext>Date.now())return ['本机已存 · 重试中','网络暂时异常，已保留本机修改，将自动重试。','#996000'];
+  const hint=navigator.onLine===false?'离线：改动仍在本机，联网后再核对。':scErr?'云端未确认：'+scErr:syncBusy?'正在上传并回读云端，确认前请保留此设备。':'已写入本机，等待云端确认。';
+  const label=navigator.onLine===false?'本机已存 · 离线':scErr?'本机已存 · 未同步':syncBusy?'本机已存 · 同步中':'本机已存 · 待同步';
+  return [label,hint,'#996000'];
+ }
+ if(navigator.onLine===false)return ['离线待核对','上次结果不代表当前云端状态。','#996000'];
+ if(syncBusy)return ['同步核对中','正在检查本机与云端。','#2364b4'];
+ if(scErr&&syncState.auto&&quickNext>Date.now())return ['正在重试','云端尚未确认，连接恢复后会重新核对。','#996000'];
+ if(scErr)return ['同步未确认',scErr,'#ac422b'];
+ if(!scConnected||!syncState.auto||!syncState.aligned||wake104||!syncState.base||!syncState.local||scRemote?.token!==syncState.base)return ['等待核对','当前还没有可确认的云端结果。','#516582'];
+ return ['已同步到云端','该版本已回读确认，可以换设备。','#10745d']
 }
 function paint103(){
  const b=document.getElementById('btnSync');if(!b||scMode!=='cloud')return;
  const [title,hint,color]=state103();
+ b.setAttribute('aria-live','polite');b.dataset.saved=String(title==='已同步到云端');
  b.lastChild.textContent=title;b.title='保存与备份 · '+hint;b.setAttribute('aria-label','保存与备份，'+title);b.style.color=color;
  const dot=document.getElementById('syncDot');if(dot)dot.style.background=color;
 }
 async function start103(){
  if(scMode!=='cloud')return dirRestore();
- if(bootBlocked103)return;
  if(syncBusy||document.hidden||navigator.onLine===false){waiting103=true;paintSyncDot();return}
  if(syncState.auto&&syncState.aligned&&syncState.base&&syncState.local){
   waiting103=false;conflict103=false;
@@ -1585,14 +1600,16 @@ async function start103(){
    await scApply(remote,local,'replace',true);
    if(!syncState.aligned)throw Error('两端仍有差异，请先检查。');
   }else if(syncState.base===remote.token&&syncState.local){
-   if(boot103){const ok=await startupReconcile103(local,remote);if(!ok)return}
-   else{syncState.aligned=true;syncState.auto=true;syncState.pending102=true;await scPush(true)}
+   syncState.aligned=true;syncState.auto=true;syncState.pending102=true;await scPush(true,null,{local,remote});
   }else{
    return recover105(remote,local)
   }
   syncState.classicAuto=true;wake104=false;quickSeen=local.g;quickFull=Date.now();quickOn()
  },true);
- if(scErr&&(transient103({message:scErr})||/网络超时|服务暂不可用|请先保存或取消/.test(scErr)))waiting103=true
+ if(scErr&&retry151({message:scErr})&&!conflict103){
+  waiting103=true;
+  quickNext=Date.now()+Math.min(60000,2000*2**Math.min(5,quickFailures++))
+ }
 }
 function renderSync(){
  const modal=document.getElementById('syncModal'),body=document.getElementById('syBody');
@@ -1601,11 +1618,15 @@ function renderSync(){
  const [title,hint,color]=directory?['本机保存','当前使用网盘目录，尚未启用个人云端。','#365784']:state103(),busy=syncBusy||lite06ExportBusy||lite05ImportBusy;
  const time=syncState.last102?new Date(syncState.last102).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'尚未完成';
  const icon=d=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="'+d+'"/></svg>';
- const saved=title==='已保存';
- body.innerHTML='<section class="save106"><div class="head106"><b style="color:'+color+'">'+icon(saved?'M5 12l4 4L19 6':'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0')+esc(title)+'</b><span>'+(directory?'网盘目录':'自动保存')+'</span></div><p>'+esc(saved?'上次核对　'+time:hint)+'</p><div id="syncProgress105" hidden><div><span></span><strong></strong></div><progress></progress></div></section><button class="btn primary" id="retry103">'+(bootBlocked103?'确认保存本机修改到云端':'重试')+'</button><div class="actions106"><button id="download106">'+icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+'下载备份</button><button id="restore106">'+icon('M4 5v6h6M4 11a8 8 0 1 1 1 6M12 8v5l3 2')+'恢复备份</button></div><p class="note106">备份包含本机记录和图片。恢复前会先请你确认。</p>';
+ const saved=title==='已同步到云端';
+ body.innerHTML='<section class="save106"><div class="head106"><b style="color:'+color+'">'+icon(saved?'M5 12l4 4L19 6':'M12 7v5l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0')+esc(title)+'</b><span>'+(directory?'网盘目录':'自动保存')+'</span></div><p>'+esc(saved?'上次核对　'+time:hint)+'</p><div id="syncProgress105" hidden><div><span></span><strong></strong></div><progress></progress></div></section><button class="btn primary" id="retry103">'+(syncState.pending102?'立即同步':'重新核对')+'</button><div class="actions106"><button id="download106">'+icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+'下载备份</button><button id="restore106">'+icon('M4 5v6h6M4 11a8 8 0 1 1 1 6M12 8v5l3 2')+'恢复备份</button></div><p class="note106">备份包含本机记录和图片。恢复前会先请你确认。</p>';
  const retry=body.querySelector('#retry103');
- retry.hidden=!(scErr||bootBlocked103)||!!review105||navigator.onLine===false;
- retry.disabled=busy;retry.onclick=()=>bootBlocked103?confirmPush103():start103();
+ retry.hidden=!!review105||navigator.onLine===false;
+ retry.textContent=scErr?'重试':'立即同步';
+ retry.disabled=busy;retry.onclick=()=>{
+  if(l6HasDraft()||rc45FormActive()||String(document.getElementById('nText')?.value||'').trim())return toast('当前还有未提交的编辑，请先保存或取消，再同步。');
+  return start103();
+ };
  if(directory){
   retry.hidden=false;retry.textContent='启用个人云端';
   retry.onclick=async()=>{if(await uiConfirm('保留网盘文件，改用个人云端自动保存。',{title:'启用个人云端',okText:'启用'})){scSelect('cloud');await start103()}};
@@ -1620,9 +1641,10 @@ function renderSync(){
  document.getElementById('syFoot').replaceChildren();
  draw105()
 }
-window.addEventListener('online',()=>{if(!syncState.auto||waiting103)start103()});
+window.addEventListener('offline',paintSyncDot);
+window.addEventListener('online',()=>{paintSyncDot();if(!conflict103&&!review105&&(!syncState.auto||waiting103||syncState.pending102))start103()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&waiting103)start103()});
-setInterval(()=>{if(waiting103&&!syncBusy&&!document.hidden&&navigator.onLine!==false)start103()},20000);
+
 window.addEventListener('beforeunload',e=>{
  if(scMode==='cloud'&&syncState.pending102){e.preventDefault();e.returnValue=''}
 });
@@ -1640,7 +1662,26 @@ async function rc410MergeSnapshot(name){if(scMode!=='dir'||!scConnected||!dirHan
 function rc410DirectoryPanel(body){const auto=body.querySelector('.autoRow');if(auto)auto.remove();const push=body.querySelector('#scPush');if(push){push.textContent='保存独立快照';push.onclick=()=>scRun(rc410SaveSnapshot);}const tip=document.createElement('div');tip.className='syncTip';tip.textContent='网盘目录只保存独立快照，不覆盖共享主文件。选择快照后可导出或“合并到本机”；合并只追加/合并，不删除本机记录，合并前会下载本机完整备份并重置同步基线。';body.appendChild(tip);if(!scConnected)return;const row=document.createElement('div');row.className='syncRow';const list=document.createElement('button');list.className='btn';list.textContent='读取快照列表';list.disabled=syncBusy||davBusy||dirPending;list.onclick=()=>scRun(rc410ListSnapshots);row.appendChild(list);const sel=document.createElement('select');sel.className='syInp';const first=document.createElement('option');first.value='';first.textContent='选择独立快照（'+rc410DirFiles.length+'）';sel.appendChild(first);for(const name of rc410DirFiles){const opt=document.createElement('option');opt.value=name;opt.textContent=name;sel.appendChild(opt);}sel.disabled=list.disabled;row.appendChild(sel);const exp=document.createElement('button');exp.className='btn';exp.textContent='导出所选';exp.disabled=list.disabled||!sel.value;exp.onclick=()=>{const name=sel.value;if(!name)return toast('请选择快照');scRun(()=>rc410ExportSnapshot(name));};row.appendChild(exp);const merge=document.createElement('button');merge.className='btn primary';merge.textContent='合并到本机';merge.disabled=list.disabled||!sel.value;merge.onclick=()=>{const name=sel.value;if(!name)return toast('请选择快照');scRun(()=>rc410MergeSnapshot(name));};row.appendChild(merge);sel.onchange=()=>{exp.disabled=list.disabled||!sel.value;merge.disabled=list.disabled||!sel.value;};body.appendChild(row);}
 setInterval(()=>{if(davCfg.auto&&davChecked&&!syncBusy&&!davBusy&&!dirPending&&document.visibilityState!=='hidden')davRun(()=>davWrite(true),true);},60000);
 
-setInterval(scPoll,5000);
+// A single pending marker coalesces changes. Always re-read the latest snapshot.
+let activeUntil151=Date.now()+30000, nextPoll151=0;
+function active151(){activeUntil151=Date.now()+30000}
+window.addEventListener('pointerdown',active151,{passive:true});
+window.addEventListener('keydown',active151);
+window.addEventListener('pageshow',active151);
+document.addEventListener('visibilitychange',active151);
+setInterval(()=>{
+ if(document.hidden||syncBusy||navigator.onLine===false||scMode!=='cloud')return;
+ const now=Date.now();
+ if(now<quickNext)return;
+ if(waiting103&&!l6HasDraft()&&!rc45FormActive()&&!String(document.getElementById('nText')?.value||'').trim()){
+   if(now>=nextPoll151){nextPoll151=now+5000;start103()}
+   return
+ }
+ if(!syncState.auto||!syncState.aligned)return;
+ if(!syncState.pending102&&!scErr&&!wake104&&now<nextPoll151)return;
+ nextPoll151=now+(now<activeUntil151?2000:5000);
+ scPoll()
+},500);
 window.addEventListener('offline',()=>{if(syncState.auto&&scMode==='cloud'){wake104=true;paintSyncDot();renderSync()}});
 window.addEventListener('online',resume104);
 window.addEventListener('pageshow',e=>{if(e.persisted)resume104()});

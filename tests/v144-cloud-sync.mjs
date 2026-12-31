@@ -7,7 +7,7 @@ const syncSrc = fs.readFileSync('src/app/scripts/05-export-and-sync.js', 'utf8')
 
 // 1. Static regression assertions: v136 UI baseline preserved & #retry103 bug fixed
 assert.ok(
-  syncSrc.includes('retry.onclick=()=>bootBlocked103?confirmPush103():start103()'),
+  /retry\.disabled=busy;retry\.onclick=\(\)=>\{[^}]*return start103\(\);/.test(syncSrc),
   '#retry103 must invoke start103() instead of returning function reference'
 );
 assert.ok(syncSrc.includes('SYNC_META_DB144'), 'IndexedDB sync meta store must exist');
@@ -17,7 +17,7 @@ assert.ok(!fs.existsSync('src/app/scripts/09-v140-mobile-polish.js'), 'v136 UI b
 
 // 2. Extract and test pure reconciliation & human-readable formatter functions in Node VM
 const startIdx = syncSrc.indexOf('let waiting103=false');
-const endIdx = syncSrc.indexOf('let boot103=true');
+const endIdx = syncSrc.indexOf('function state103()');
 assert.ok(startIdx > 0 && endIdx > startIdx, 'Locate v144 reconciliation block');
 
 const snippet = `

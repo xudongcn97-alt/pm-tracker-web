@@ -555,9 +555,9 @@ function wbMetricHTML(){
   const waitN = DATA.filter(r=>r.stage === '已安装待验收').length;
 
   const m = [
-    {k:'m-unfinished', cls:'',     lab:'未完成',   val:unf,     sub:total + ' 总计 · ' + done + ' 已完成'},
-    {k:'m-stall',      cls:'a',    lab:'停滞',     val:stall,   sub:'占未完成 ' + (unf? Math.round(stall/unf*100) : 0) + '%'},
-    {k:'m-fixover',    cls:'r',    lab:'维修超时', val:fixOver, sub:'维修中 ' + fixN + ' · 最长 ' + maxFix + ' 天'},
+    {k:'m-unfinished', cls:'',     lab:'未完成',   val:unf,     sub:done + ' / ' + total + ' 已完成'},
+    {k:'m-stall',      cls:'a',    lab:'停滞',     val:stall,   sub:'占未完 ' + (unf? Math.round(stall/unf*100) : 0) + '%'},
+    {k:'m-fixover',    cls:'r',    lab:'维修超时', val:fixOver, sub:fixN + '单 · 最长' + maxFix + '天'},
     {k:'m-nosign',     cls:'b',    lab:'缺验收单', val:noSign,  sub:'待验收 ' + waitN}
   ];
   return '<div class="wbMetrics">' + m.map(x=>
@@ -790,6 +790,9 @@ function parseRepairLines149(d){
     };
   });
 }
+function rp149CanAdvance(old, next){
+  return ({in_transit:['received_pending'],received_pending:['qualified','defective'],defective:['qualified']}[old]||[]).includes(next);
+}
 function computeRepairBalances149(rows, today){
   const list = Array.isArray(rows) ? rows : (typeof lgMerge === 'function' ? lgMerge('devices') : []);
   const nowDay = today || (typeof todayStr === 'function' ? todayStr() : '');
@@ -851,17 +854,46 @@ function computeRepairBalances149(rows, today){
     if(isRet && !direction) anomalies.push('物流方向未明确（客户送修 / 送供应商），请核对');
     if(lack.contradiction) anomalies.push('备注同时含否定与缺件描述，请人工核对');
 
+    // 同一批次更新状态：保留原事件，仅在验证通过后取消旧状态的余额影响。
+    const eventById = new Map(events.map(e=>[String(e.eventId),e]));
+    const superseded = new Set(), replacements = new Map(), rejected = new Set();
+    const lineFor = ev => {
+      const k=String(ev.lineId||'').trim();
+      return k ? lineMap.get(k) : lines.length===1 ? lines[0] : null;
+    };
+    for(const ev of events){
+      const id=String(ev.eventId), prev=String(ev.supersedesId||'');
+      if(!prev||reversedIds.has(id))continue;
+      const old=eventById.get(prev), l=lineFor(ev);
+      if(!old||!l||lineFor(old)!==l||reversedIds.has(prev)||!rp149CanAdvance(old.type,ev.type)
+        ||!Number.isFinite(Number(ev.qty))||Number(ev.qty)<=0||Number(old.qty)!==Number(ev.qty)
+        ||String(old.unit||'')!==String(ev.unit||'')||(l.unit&&ev.unit&&l.unit!==ev.unit)){
+        rejected.add(id);anomalies.push('回件状态更新与原批次不匹配，请核对');continue;
+      }
+      if(!replacements.has(prev))replacements.set(prev,[]);
+      replacements.get(prev).push(id);
+    }
+    for(const successors of replacements.values())if(successors.length>1){
+      successors.forEach(id=>rejected.add(id));anomalies.push('同一回件批次存在并行状态更新，请核对');
+    }
+    let changed=true;
+    while(changed){changed=false;for(const ev of events){
+      const id=String(ev.eventId),prev=String(ev.supersedesId||'');
+      if(prev&&rejected.has(prev)&&!rejected.has(id)){rejected.add(id);changed=true}
+    }}
+    for(const [prev,next] of replacements)if(next.length===1&&!rejected.has(next[0]))superseded.add(prev);
+
     // 3. 归集事件到对应设备行
     for(const ev of events){
       const isRev = reversedIds.has(String(ev.eventId));
       if(ev.type === 'reversal') continue;
-      const targetLine = lineMap.get(String(ev.lineId || '')) || (lines.length === 1 ? lines[0] : null);
+      const targetLine = lineFor(ev);
       if(!targetLine){
         if(!isRev) anomalies.push('事件 ' + ev.eventId + ' 未匹配到设备行');
         continue;
       }
-      targetLine.events.push(Object.assign({}, ev, { reversed: isRev }));
-      if(isRev) continue;
+      targetLine.events.push(Object.assign({}, ev, { reversed: isRev, superseded:superseded.has(String(ev.eventId)) }));
+      if(isRev || superseded.has(String(ev.eventId)) || rejected.has(String(ev.eventId))) continue;
 
       const evQty = Number(ev.qty);
       const evUnit = String(ev.unit || '').trim();
@@ -901,14 +933,17 @@ function computeRepairBalances149(rows, today){
     const hasDefective = lines.some(l => l.defectiveQty > 0);
     const allZero = lines.length > 0 && lines.every(l => l.remainingQty === 0);
 
+    if(allZero&&lines.some(l=>l.pendingCheckQty>0||l.inTransitQty>0))anomalies.push('余额已清零，但仍有在途或待检批次，请先核对同批状态');
+    const oldLackResolved=isRet&&allZero&&lines.every(l=>l.qualifiedQty===l.expectedQty&&!l.pendingCheckQty&&!l.inTransitQty&&!l.defectiveQty);
+    const unresolvedLack=lack.hasLack&&!oldLackResolved;
     let status = 'open';
     if(d._done){
-      status = (anomalies.length || hasRemaining || hasDefective || lack.hasLack) ? 'review' : 'closed';
+      status = (anomalies.length || hasRemaining || hasDefective || unresolvedLack) ? 'review' : 'closed';
     }else if(anomalies.length){
       status = 'review';
-    }else if(isRet && allZero && !hasDefective && !lack.hasLack){
+    }else if(isRet && allZero && !hasDefective && !unresolvedLack){
       status = 'pending_close';
-    }else if(hasRemaining || hasDefective || lack.hasLack){
+    }else if(hasRemaining || hasDefective || unresolvedLack){
       status = 'open';
     }else{
       status = 'closed';
@@ -918,10 +953,10 @@ function computeRepairBalances149(rows, today){
     const parts = lines.map(l => {
       const u = l.unit || '';
       if(l.expectedQty === null) return l.name + ' 数量待核对';
-      const doneN = +(l.qualifiedQty + l.waivedQty).toFixed(4);
       const segs = [];
       if(lines.length > 1) segs.push(l.name);
-      segs.push('已回 ' + doneN + '/' + l.expectedQty + u);
+      segs.push('送修 ' + l.expectedQty + u,'合格回件 ' + l.qualifiedQty + u);
+      if(l.waivedQty>0)segs.push('核销 '+l.waivedQty+u);
       if(l.remainingQty > 0) segs.push('尚缺 ' + l.remainingQty + u);
       else if(l.remainingQty < 0) segs.push('超额 ' + Math.abs(l.remainingQty) + u);
       if(l.inTransitQty > 0) segs.push('在途 ' + l.inTransitQty + u);
@@ -937,13 +972,14 @@ function computeRepairBalances149(rows, today){
       id: String(d.id),
       d,
       isRet,
-      hasLack: lack.hasLack,
+      hasLack: unresolvedLack,
       direction,
       directionLabel,
       status,
       lines,
       events,
       reversedIds,
+      superseded,
       anomalies,
       summaryText,
       days
@@ -1024,7 +1060,7 @@ function wbWorkbenchHTML(){
  const unlinkedHTML=unlinked.length?'<div class="wbCard liteWbUnlinked"><div class="wbCardH"><h3>独立设备跟进</h3><span class="wbSub">'+unlinked.length+' 条到期 · 未确认项目关联</span></div><div class="wbTodo">'+unlinked.map(d=>'<button class="wbTd" data-lite-device="'+esc(d.id)+'"><span class="wbTdN">'+esc(d.proj||d.model||d.kind)+'</span><span class="wbTdS">'+esc((liteLink(d).state==='candidate'?'待确认关联 · ':'')+(d.nextAction||liteLatestText(d)||'跟进'))+'</span><span class="wbTdD '+(d.nextDate<today?'over':'today')+'">'+esc(d.nextDate)+'</span></button>').join('')+'</div></div>':'';
  const rpBal=typeof computeRepairBalances149==='function'?computeRepairBalances149(devRows,today):{openItems:[],openCount:0,anomalyCount:0};
  const repairBalHTML=rpBal.openCount?'<div class="wbCard rp149WbCard" id="wbRepair149"><div class="wbCardH"><h3>返修未清余额</h3><span class="wbSub">'+rpBal.openCount+' 笔未清'+(rpBal.anomalyCount?' · '+rpBal.anomalyCount+' 笔待核对':'')+'</span></div><div class="wbTodo">'+rpBal.openItems.slice(0,6).map(x=>'<button type="button" class="wbTd" data-lite-device="'+esc(x.id)+'"><span class="wbTdN">'+esc(x.d.proj||x.d.party||'返修单')+'</span><span class="wbTdS">'+esc(x.summaryText)+'</span><span class="wbTdD '+(x.anomalies.length?'over':'today')+'">'+esc(x.status==='pending_close'?'待结案':x.anomalies.length?'待核对':(x.days!==null?x.days+'天':'未清'))+'</span></button>').join('')+'</div></div>':'';
- return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<div class="hint27">'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</div><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+repairBalHTML+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
+ return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<details class="wbScopeNote149"><summary>统计口径</summary><p>'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</p></details><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+repairBalHTML+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
 }
 
 /* 待办：未完结项目按「计划完成」远近排，逾期置顶。只读 meta.planEnd，不改数据结构 */

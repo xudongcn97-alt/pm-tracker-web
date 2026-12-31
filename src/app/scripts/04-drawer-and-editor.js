@@ -264,11 +264,11 @@ function gallery(items, label, rk){
   if(!items.length) return '';
   const head = `<div class="sec"${label==='设备清单'?' id="equipGallery137"':''}><h4><span class="hT">${label}</span><i class="hRule"></i><span class="secN">${items.length} 张</span></h4>`;
   return head + `<div class="gal">${items.map((x,i)=>`
-      <figure class="gi" data-preview="${gallery103.push(x.src)-1}" data-cap="${esc(label)} ${i+1}${x.cap?' · '+esc(x.cap):''}"
+      <figure class="gi" data-preview="${gallery103.push(x.src)-1}" data-cap="${rc149FigureLabel(i+1)}"
         data-deldyn="${x.del!==null? x.del : ''}" data-delfile="${x.file? esc(x.file) : ''}">
-        <img loading="lazy" decoding="async" alt="${esc(label)}${i+1}">
+        <img loading="lazy" decoding="async" alt="${rc149FigureLabel(i+1)}">
         <button class="del" title="${x.raw?'从终端移除这张图':'删除这张图'}">×</button>
-        <figcaption>${label==='设备清单'?'图':label} ${i+1}${x.cap?' · '+esc(x.cap):''}</figcaption>
+        <figcaption>${rc149FigureLabel(i+1)}</figcaption>
       </figure>`).join('')}</div>
     <div class="ghint">点击放大查看 · 每张图右上角 × 可删除${items.some(x=>x.raw)?'（原表影像仅从终端移除，源文件不动）':''}</div>
   </div>`;
@@ -560,23 +560,25 @@ function inlineEditHTML(r){
     : `<input id="${id}" value="${esc(val||'')}" placeholder="${ph||''}" autocomplete="off">`}</label>`;
   const m = r.meta || {};
   return `<div class="ieForm" id="ieForm">
+    <div id="iePasteMount150"></div>
     <div class="ieColumns149">
-    <section class="ieGrid iePriority149" aria-labelledby="ieTitleCore149">
-      <div class="ieGroupTitle fw" id="ieTitleCore149">项目与排期</div>
-      ${f('ie_proj','项目名称', r.proj, '品牌 + 门店 / 商场', 'ieWide ieMobileFull')}
-      <label class="ieF"><span>当前阶段</span><select id="ie_stage">${opt(STAGES, r.stage)}</select></label>
-      <label class="ieF"><span>子状态</span><select id="ie_sub" ${r.stage==='跟进施工'?'':'disabled title="仅「跟进施工」阶段可用"'}>${SUB_STAGES.map(v=>`<option value="${v}"${(r.sub||'跟进')===v?' selected':''}>${v}</option>`).join('')}</select></label>
-      <label class="ieF"><span>安装负责人</span><input id="ie_owner" placeholder="未指派" value="${esc(r.owner||'')}" autocomplete="off"></label>
-      <label class="ieF"><span>安排时间</span><input type="date" id="ie_date" value="${esc(r.date||'')}"></label>
+    <section class="ieGrid iePriority149 ov150Core" aria-labelledby="ieTitleSupport149">
+      <div class="ieGroupTitle fw" id="ieTitleSupport149">现场与联系</div>
+      ${f('ie_addr','施工地址', r.addr, '省市区 + 商场 + 铺位号', 'fw', 'ta')}
+      ${f('ie_sup','总包联系人', r.sup, '姓名和电话', 'ieWide ieMobileFull', 'ta')}
+      ${f('ie_owner','安装负责人', r.owner, '未指派', 'ieWide ieMobileFull')}
       <label class="ieF"><span>计划进场</span><input type="date" id="ie_planStart" value="${esc(m.planStart||'')}"></label>
       <label class="ieF"><span>计划完成</span><input type="date" id="ie_planEnd" value="${esc(m.planEnd||'')}"></label>
+      ${f('ie_shipper','发货人', m.shipper150, '姓名或发货联系人', 'ieWide ieMobileFull')}
       <label class="ieF fw"><span>流程备注</span><textarea id="ie_flowNote" rows="1" placeholder="待确认事项、施工备注">${esc(m.note||'')}</textarea></label>
     </section>
-    <section class="ieGrid ieSupport149" aria-labelledby="ieTitleSupport149">
-      <div class="ieGroupTitle fw" id="ieTitleSupport149">现场与联系</div>
-      ${f('ie_sup','总包联系人', r.sup, '姓名 电话；可多行', 'ieThird ieMobileFull', 'ta')}
-      ${f('ie_addr','施工地址', r.addr, '省市区 + 商场 + 铺位号', 'ieTwoThirds ieMobileFull', 'ta')}
-      <div class="ieGroupTitle fw">其他项目资料</div>
+    <section class="ieGrid ieSupport149" aria-labelledby="ieTitleCore149">
+      <div class="ieGroupTitle fw" id="ieTitleCore149">项目资料与状态</div>
+      ${f('ie_proj','项目名称', r.proj, '品牌 + 门店 / 商场', 'fw')}
+      <label class="ieF"><span>当前阶段</span><select id="ie_stage">${opt(STAGES, r.stage)}</select></label>
+      <label class="ieF"><span>子状态</span><select id="ie_sub" ${r.stage==='跟进施工'?'':'disabled title="仅「跟进施工」阶段可用"'}>${SUB_STAGES.map(v=>`<option value="${v}"${(r.sub||'跟进')===v?' selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="ieF"><span>安排时间</span><input type="date" id="ie_date" value="${esc(r.date||'')}"></label>
+      ${f('ie_district','区县', m.area150?.address===String(r.addr||'').trim()?m.area150.district:'', '如：浦东新区', '')}
       ${f('ie_brand','品牌', r.brand, '品牌名')}
       ${f('ie_city','城市', r.city, '如：上海')}
       <label class="ieF"><span>产品类型</span><select id="ie_ptype">${opt(listOf('#fPtype'), r.ptype)}</select></label>
@@ -616,7 +618,7 @@ async function saveInlineEdit(k){
   };
   const m0 = r.meta || {};
   const nextFlow = {
-    owner: v('ie_owner'),
+    owner: v('ie_owner'), shipper150: v('ie_shipper'),
     sub: v('ie_sub') || '',
     planStart: v('ie_planStart'),
     planEnd: v('ie_planEnd'),
@@ -630,7 +632,11 @@ async function saveInlineEdit(k){
   const nrm = t => String(t === undefined || t === null ? '' : t)
     .replace(/\r\n/g, '\n').replace(/[ \t\u3000]+/g, ' ').trim();
   const baseSame = Object.keys(next).every(f=> nrm(r[f]) === nrm(next[f]));
-  const flowSame = nrm(r.owner) === nrm(nextFlow.owner)
+  const previousDistrict=m0.area150?.address===String(r.addr||'').trim()?String(m0.area150.district||''):'';
+  const enteredDistrict=v('ie_district');
+  const district=next.addr?(next.addr!==String(r.addr||'').trim()&&enteredDistrict===previousDistrict?overviewRegion150(next.addr).district:enteredDistrict):'';
+  const areaChanged=district!==previousDistrict||!!district&&next.addr!==String(r.addr||'').trim();
+  const flowSame = !areaChanged && nrm(m0.shipper150)===nrm(nextFlow.shipper150) && nrm(r.owner) === nrm(nextFlow.owner)
     && (next.stage !== '跟进施工' || nrm(r.sub || '跟进') === nrm(nextFlow.sub || '跟进'))
     && nrm(m0.planStart) === nrm(nextFlow.planStart)
     && nrm(m0.planEnd) === nrm(nextFlow.planEnd)
@@ -661,6 +667,8 @@ async function saveInlineEdit(k){
     store.meta = store.meta || {};
     const metaPatch = {
       owner: nextFlow.owner,
+      shipper150: nextFlow.shipper150,
+      ...(areaChanged?{area150:district?{district,address:next.addr}:null}:{}),
       planStart: nextFlow.planStart,
       planEnd: nextFlow.planEnd,
       note: nextFlow.note
@@ -712,11 +720,557 @@ function has136(v){return String(v??'').trim().length>0}
 function display136(label,value,empty='',kind=''){
  const ok=has136(value);
  if(!ok&&!empty)return '';
- const phone=kind==='person'&&(String(value||'').match(/1[3-9][0-9]{9}/)||[])[0];
+ const phone=kind==='person'&&ov150PhoneOf(value);
  if(kind==='person'&&(phone||String(value||'').length>9))kind+=' longPerson';
  const dial=phone?' <a class="telLink" href="tel:'+phone+'">拨号</a>':'';
  return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+dial+'</dd></div>';
 }
+/* Address components stay separate from contact text. No location lookup or network. */
+function overviewRegion150(value){
+ const raw=String(value||'').trim().replace(/^(?:中国|中华人民共和国)\s*/,'');
+ const province=/^(?:内蒙古|广西|西藏|宁夏|新疆)(?:壮族|回族|维吾尔)?自治区\s*|^[\u4e00-\u9fff]{2,5}省\s*/;
+ let text=raw.replace(province,'');
+ const municipal=text.match(/^(北京|上海|天津|重庆)(?:市)?(?=[\s\u4e00-\u9fff]|$)/);
+ let city='',district='';
+ if(municipal){city=municipal[1];text=text.slice(municipal[0].length);}
+ else{
+  const explicit=text.match(/^([\u4e00-\u9fff]{2,14}?)(市|自治州|地区|盟)(?!中心|场|民|内|政|区号)/);
+  const common=text.match(/^(哈尔滨|乌鲁木齐|呼和浩特|石家庄|郑州|杭州|宁波|温州|绍兴|南京|苏州|无锡|常州|合肥|芜湖|济南|青岛|深圳|广州|东莞|佛山|珠海|惠州|福州|厦门|泉州|成都|绵阳|武汉|长沙|南昌|南宁|桂林|昆明|贵阳|西安|兰州|银川|西宁|拉萨|沈阳|大连|长春|海口|三亚)(?=[\s\u4e00-\u9fff]|$)/);
+  const m=explicit||common;
+  if(m){city=m[1]+(explicit&&explicit[2]!=='市'?explicit[2]:'');text=text.slice(m[0].length);}
+ }
+ text=text.replace(/^[\s，,]+/,'');
+ if(city||!province.test(raw)){
+  const d=text.match(/^([\u4e00-\u9fff]{2,12}?(?:自治县|新区|开发区|工业园区|区|县|旗|市))(?!域|民|内|政|中心|场)/);
+  if(d&&!/(?:商场|大厦|园区内|路|街|镇|村|店铺)/.test(d[1]))district=d[1];
+ }
+ return {city,district};
+}
+function overviewAddressLike150(text){
+ if(!/(?:路|街|巷|道|弄|号|楼|层|室|铺|大厦|广场|店铺)/.test(text))return false;
+ const region=overviewRegion150(text);
+ return !!(region.city||region.district)&&!/^(?:收货人|电话|手机|快递|运单|物流|备注)/.test(text);
+}
+function splitOverviewAddressContact150(input){
+ const phone='(?:1[3-9]\\d{9}|0\\d{2,3}[-－]\\d{7,8})';
+ const person='[\u4e00-\u9fff]{2,4}';
+ const isName=t=>!/(?:地址|门店|收货|电话|送达|快递|物流|到货|进场|联系|商场|广场|大厦|安装|附近|旁边|号楼|南门|北门|西门|东门|[栋室铺层店]$)/.test(t);
+ const clean=t=>t.replace(/^\s*(?:(?:项目|施工|收货|收件|安装|现场|送货|到货)?地址)\s*[:：]\s*/,'');
+ const head=new RegExp('^('+person+')\\s*('+phone+')[\\s，,；;。]+(.+)$');
+ const phFirst=new RegExp('^('+phone+')\\s*[,，]?\\s*('+person+')[\\s，,；;。]+(.+)$');
+ const tail=new RegExp('^(.+?)[\\s，,；;。]+('+person+')[\\s，,]*('+phone+')$');
+ const tailName=new RegExp('^(.+?)[，,；;。]+\\s*('+person+')$');
+ const barePhone=new RegExp('^'+phone+'$');
+ const pair=new RegExp('^(?:('+person+')\\s*[,，]?\\s*('+phone+')|('+phone+')\\s*[,，]?\\s*('+person+'))$');
+ const chunks=input.split('\n');
+ const result=[]; let foundExplicit=false;
+ for(let i=0;i<chunks.length;i++){
+  const s=chunks[i].trim();
+  const m=s.match(head);
+  if(m&&isName(m[1])&&overviewAddressLike150(clean(m[3]))){result.push('收货人：'+m[1]+' '+m[2],m[3]);foundExplicit=true;continue;}
+  const second=s.match(phFirst);
+  if(second&&isName(second[2])&&overviewAddressLike150(clean(second[3]))){result.push('收货人：'+second[2]+' '+second[1],second[3]);foundExplicit=true;continue;}
+  const t=s.match(tail);
+  if(t&&isName(t[2])&&overviewAddressLike150(clean(t[1]))){result.push(t[1],'收货人：'+t[2]+' '+t[3]);foundExplicit=true;continue;}
+  const n=s.match(tailName),next=chunks[i+1]?.trim()||'';
+  if(n&&isName(n[2])&&barePhone.test(next)&&overviewAddressLike150(clean(n[1]))){result.push(n[1],'收货人：'+n[2]+' '+next);foundExplicit=true;i++;continue;}
+  result.push(chunks[i]);
+ }
+ const locations=result.filter(s=>overviewAddressLike150(clean(s)));
+ if(!foundExplicit&&locations.length===1&&!result.some(s=>/^\s*(?:[👤]\s*)?(?:总包|收件人|收货人|联系人)\s*[:：]/u.test(s))){
+  const matches=result.map((s,i)=>[s.trim().match(pair),i]).filter(([m])=>m&&isName(m[1]||m[4]));
+  if(matches.length===1){
+   const [m,i]=matches[0];result[i]='收货人：'+(m[1]||m[4])+' '+(m[2]||m[3]);
+  }else if(!matches.length){
+   const names=result.map((s,i)=>[s.trim(),i]).filter(([s])=>/^[\u4e00-\u9fff]{2,4}$/.test(s)&&isName(s));
+   const phones=result.map((s,i)=>[s.trim(),i]).filter(([s])=>barePhone.test(s));
+   if(names.length===1&&phones.length===1&&result.filter(x=>x.trim()).length===3){
+    result[names[0][1]]='收货人：'+names[0][0]+' '+phones[0][0];result[phones[0][1]]='';
+   }
+  }
+ }
+ return result.join('\n');
+}
+
+/* Dictation does not require punctuation or a prescribed field order. */
+function overviewDictation150(raw){
+ const address='(?:(?:施工|项目|安装|现场|收货|收件|送货|到货)?地址)';
+ const marker=new RegExp('^'+address+'\\s*[:：]?\\s*(?:(?:在|是|为)\\s*)?(.+)$');
+ const namedPhone='[\u4e00-\u9fff]{2,4}\\s*(?:1[3-9]\\d{9}|0\\d{2,3}[-－]\\d{7,8})';
+ const prefix=new RegExp('^('+namedPhone+')\\s*(?='+address+')');
+ const small='(?:\\d{1,2}|[一二两三四五六七八九十]{1,3})';
+ const day=small+'\\s*[号日]', month=small+'\\s*月\\s*';
+ const date='(?:(?:\\d{4}\\s*年\\s*)?(?:'+month+')?'+day+'|\\d{4}-\\d{1,2}-\\d{1,2}|今天|明天|后天)';
+ const monthDay='(?:(?:\\d{4}\\s*年\\s*)?'+month+day+'|\\d{4}-\\d{1,2}-\\d{1,2})';
+ const event='(?:(?:计划|预计|左右|大概)\\s*)?(?:进场|到货|安装|开工|送达)';
+ const separator=new RegExp('[，,、；;。 \\t]+(?='+date+'\\s*'+event+')','g');
+ const joinedDate=new RegExp('([号栋室楼层铺])(?='+monthDay+'\\s*'+event+')','g');
+ const joinedEvent=new RegExp('(进场|到货|送达)(?='+date+'\\s*'+event+')','g');
+ const addressEdge=new RegExp('[，,；;。\\s]+(?='+address+'(?:[:：在是为\\s]|[\u4e00-\u9fff]))','g');
+ const phoneEdge=new RegExp('[，,；;。]+\\s*(?='+namedPhone+'(?:[，,；;。\\s]|$))','g');
+ return raw.split('\n').map(line=>{
+  // Keep a labeled free-text note and corrections intact for the existing ambiguity checks.
+  if(/^(?:[📝]\s*)?(?:流程备注|备注|附言)\s*[:：]/u.test(line.trim())||/(?:说错|写错|不对|不是|改成|改为|改到|别填|不要填|先别用|不确定|待确认|暂定|不用填|或者|二选一)/.test(line))return line;
+  if(!new RegExp(date+'\\s*'+event).test(line))return line;
+  const marked=line.match(new RegExp(address+'\\s*[:：]?\\s*(?:(?:在|是|为)\\s*)?(.+)'));
+  const addressPart=marked?.[1]||line;
+  if(!overviewAddressLike150(addressPart))return line;
+  const s=line.trim().replace(prefix,'$1\n').replace(addressEdge,'\n')
+   .replace(phoneEdge,'\n').replace(separator,'\n').replace(joinedDate,'$1\n').replace(joinedEvent,'$1\n');
+  return s.split('\n').map(piece=>{
+   const m=piece.trim().match(marker);
+   return m&&overviewAddressLike150(m[1])?'地址：'+m[1].trim():piece.trim();
+  }).join('\n');
+ }).join('\n');
+}
+
+/* Project overview paste utility. No network and no clipboard permission required. */
+function parseOverviewPaste149(raw){
+ const out={}, rest=[], ambiguous=new Set(), options={};
+ const tags={
+  project:'项目名称|项目名|工程名称|项目',
+  address:'施工地址|项目地址|安装地址|现场地址|收货地址|收件地址|送货地址|到货地址|地址',
+  person:'到货收货人|收货联系人|收货人|收件人|签收人|总包联系人|总包|现场联系人|联系人',
+  owner:'安装负责人|项目负责人|施工负责人|负责人|负责',
+  shipper:'发货联系人|发货人|寄件人',
+  phone:'收货人电话|收件人电话|收货电话|收件电话|收件手机号|收货手机号|手机号码|手机|电话|联系电话|座机',
+  carrier:'快递公司|物流公司|承运商',bill:'快递单号|物流单号|运单号码|运单号|快递号|单号',
+  courier:'快递员电话|快递电话|物流电话|司机电话',eta:'预计到货|到货时间|到货日期',
+  note:'流程备注|备注|附言'
+ };
+ const labels=Object.fromEntries(Object.entries(tags).flatMap(([k,v])=>v.split('|').map(n=>[n,k])));
+ const tokens=Object.keys(labels).sort((a,b)=>b.length-a.length).join('|');
+ const ticket=typeof repairImport150==='function'?repairImport150(raw):{text:String(raw??''),notes:[]};
+ const input=splitOverviewAddressContact150(overviewDictation150(ticket.text.replace(/\r\n?/g,'\n').replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[\u00a0\u3000]/g,' ')));
+ // Delimit only recognizable field or schedule clauses, not ordinary address commas.
+ const spoken='(?:收货地址|收件地址|项目地址|施工地址|安装地址|现场地址|到货地址|收货人|收件人|总包联系人|总包|联系人|安装负责人|项目负责人|负责人|负责|发货联系人|发货人|寄件人|收货电话|收件电话|快递电话|快递单号|运单号|物流单号)';
+ const schedule='(?:(?:\\d{1,4}年)?(?:\\d{1,2}月)?\\d{1,2}[号日]|\\d{4}-\\d{1,2}-\\d{1,2}|明天|后天|本周[一二三四五六日天]|下周[一二三四五六日天])[^，,；;。\\n]{0,24}(?:进场|到货|安装|送达|验收)';
+ const field=new RegExp('^('+tokens+')(?:[ \\t]*[:：][ \\t]*|[ \\t]+)(.+)$');
+ const oralField=new RegExp('^('+spoken+')(?:是|为)(.+)$');
+ const compactBill=/^(快递单号|运单号|物流单号)\s*([A-Z]{1,5}\d{8,24})[。.]?$/i;
+ const splitLine=new RegExp('([\\t ，,；;。]+)(?=(?:(?:'+tokens+')\\s*[:：]|'+spoken+'(?:是|为)|'+schedule+'))','g');
+ const stripGlyph=t=>t.replace(/^[\s•·▪]*(?:[📍👤🛠📅🖥📝📦☎📞][\uFE0E\uFE0F]?\s*)?/u,'');
+ const repeatedAddress=/(.+?(?:省|市|区|县|路|街|道|号|楼).+?)(?=(?:项目地址|施工地址|收货地址|收件地址|地址)\s*[:：])/;
+ // Some old address fields stored a project heading, address and contact on one line.
+ const legacyHeading=/^([^：:，,；;。]{2,50}?)[ \t]+(?=(?:项目地址|施工地址|收货地址|收件地址|地址)\s*[:：])/;
+ const split=input.split('\n').flatMap(line=>{
+  const t=stripGlyph(line), m=t.match(legacyHeading);
+  if(m&&!overviewAddressLike150(m[1])&&overviewAddressLike150(t.slice(m[0].length).replace(/^[^：:]+[:：]\s*/,'')))return [m[1],t.slice(m[0].length)];
+  return [t];
+ }).map(t=>{
+  if(!(field.test(t)||oralField.test(t)))return t;
+  return labels[t.match(field)?.[1]||t.match(oralField)?.[1]]==='address'
+   ?t.replace(repeatedAddress,'$1\n').replace(splitLine,'\n')
+   :t.replace(splitLine,'\n');}).join('\n');
+ const correction=/(?:不是|不对|说错了?|写错了?|改(?:成|为|到)|(?:还)?不确定|待确认|暂定|先别用|别填|不要填|不用填|或者|二选一)/;
+ const correctionKeys={address:/地址|地点/,person:/收[货件]人|签收人|总包/,owner:/负责人|负责/,shipper:/发货联系人|发货人|寄件人/,phone:/收[货件].{0,2}(?:电话|手机)/,bill:/单号/,courier:/(?:快递|司机).{0,2}电话/};
+ const held=new Set();
+ const phone=/(?:\+?86[ -]?)?(?:1[3-9](?:[ -]?\d){9}|0\d{2,3}-\d{7,8})(?!\d)/;
+ function add(k,val,label){
+  val=val.trim();
+  if(!val)return;
+  if(!options[k])options[k]=[];
+  if(!options[k].some(x=>x.value.replace(/\s+/g,'')===val.replace(/\s+/g,''))) options[k].push({value:val,label});
+ }
+ const freeContact=[],adjacentPhones=[],genericContacts=[];
+ let previousAddress=null, previousPerson='';
+ for(const s0 of split.split('\n')){
+  const s=s0.trim();
+  if(!s){previousAddress=null;previousPerson='';continue;}
+  const prior=previousAddress;
+  const priorPerson=previousPerson;
+  previousAddress=null;previousPerson='';
+  const m=s.match(field)||s.match(oralField)||s.match(compactBill);
+  if(m){
+   const k=labels[m[1]], val=(k==='note'?m[2]:m[2].replace(/[。；]+$/,'')).trim(), tel=val.match(phone);
+   if(k!=='note'&&correction.test(val)){
+    held.add(k);if(k==='person'&&tel)held.add('phone');rest.push(s);continue;
+   }
+   if(k==='address'){
+    const tail=val.match(/^(.+?)[。；;]\s*([\u4e00-\u9fff]{2,4})\s*((?:1[3-9]\d{9}|0\d{2,3}-\d{7,8}))$/);
+    add('address',tail?tail[1]:val,m[1]);
+    if(options.address?.length===1)previousAddress=options.address[0];
+    if(tail){
+     const text=tail[2]+' '+tail[3];freeContact.push({i:rest.length,contact:[text,tail[2],tail[3]]});rest.push(text);
+    }
+   }else if(m[1]==='联系人'||m[1]==='现场联系人'){
+    genericContacts.push({val,tel,i:rest.length});rest.push(s);
+    previousPerson=tel?'':val;
+   }else if(k==='person'&&tel&&tel.index>0){
+    add('person',val.slice(0,tel.index).replace(/[，,\s]+$/,''),m[1]);
+    add('phone',tel[0],'收货电话');
+    const tail=val.slice(tel.index+tel[0].length).replace(/^[，,\s]+/,'');
+    if(tail)rest.push(tail);
+   }else if(k==='phone'&&!/^收[件货]/.test(m[1])){
+    // A generic phone is only paired with the immediately preceding named recipient in a single address block.
+    if(priorPerson&&tel&&tel[0]===val)adjacentPhones.push({i:rest.length,person:priorPerson,value:val});
+    rest.push(s);
+   }else if(k==='bill' && !/^[A-Z0-9][A-Z0-9 -]{4,38}$/i.test(val))rest.push(s);
+   else if(k==='note')rest.push(val);
+   else{
+    add(k,val,m[1]);
+    if(k==='person')previousPerson=val;
+   }
+   continue;
+  }
+  if(correction.test(s)){
+   for(const [k,re] of Object.entries(correctionKeys))if(re.test(s)){held.add(k);if(k==='person')held.add('phone');}
+   rest.push(s);continue;
+  }
+  const courier=s.match(/^(?:快递单号(?:外)?加)?(?:快递员?电话|物流电话|司机电话)\s*[:：]?\s*(1[3-9]\d{9})$/);
+  if(courier){add('courier',courier[1],'快递电话');continue;}
+  const tracking=s.match(/^(顺丰|京东物流|中通|圆通|申通|韵达|极兔|德邦|跨越速运|邮政|EMS)\s*[:：]?\s*([A-Z]{0,5}\d{8,24}[A-Z]?)$/i);
+  if(tracking){add('carrier',tracking[1],'快递公司'); add('bill',tracking[2],'运单号');continue;}
+  if(/^(?:SF|JD|JT|YT|STO|ZTO|YTO|YD|DB|KY|EMS)\d{8,24}$/i.test(s)){add('bill',s,'运单号');continue;}
+  if(overviewAddressLike150(s)){add('address',s,'地址');if(options.address?.length===1)previousAddress=options.address[0];continue;}
+  if(prior && /^(?:[A-Z]\d{1,6}(?:铺|店|室)?|\d{1,4}(?:楼|层|室|铺|号楼|单元|栋|座|F)[\u4e00-\u9fffA-Z0-9、 -]{0,25})$/i.test(s)){
+   prior.value+=' '+s;previousAddress=prior;continue;
+  }
+  const contact=s.match(/^([\u4e00-\u9fff]{2,4})[ ,，]+((?:\+?86[ -]?)?1[3-9]\d{9})$/);
+  if(contact){freeContact.push({i:rest.length,contact});}
+  rest.push(s);
+ }
+ if(genericContacts.length===1&&options.address?.length===1&&!options.person?.length&&!freeContact.length&&!held.has('person')){
+  const {val,tel,i}=genericContacts[0];
+  const name=(tel?val.slice(0,tel.index):val).replace(/[，,\s]+$/,'');
+  const suffix=tel?val.slice(tel.index+tel[0].length).replace(/^[\s，,]+/,''):'';
+  if(/^(?:[\u4e00-\u9fff·]{2,8}|[A-Za-z][A-Za-z.'’ -]{1,55})$/.test(name)&&!/(?:物流|快递|司机|安装|发货|仓库)/.test(name)&&!suffix){
+   add('person',name,'联系人');
+   if(tel)add('phone',tel[0],'收货电话');
+   // Preserve array offsets used by the adjacent-phone handler below.
+   rest[i]='';
+  }
+ }
+ if(adjacentPhones.length===1&&options.address?.length===1&&options.person?.length===1&&!options.phone?.length&&!freeContact.length){
+  const q=adjacentPhones[0];
+  if(q.person===options.person[0].value){add('phone',q.value,'收货电话');rest.splice(q.i,1);}
+ }
+ if(options.address?.length>1)for(const k of ['person','phone','owner','shipper'])if(options[k]?.length)held.add(k);
+ if(freeContact.length===1 && options.address?.length===1 && !options.person?.length && !options.phone?.length){
+  const {i,contact}=freeContact[0];
+  add('person',contact[1],'收货人');add('phone',contact[2],'收货电话');rest.splice(i,1);
+ }
+ for(const [k,vals] of Object.entries(options)){
+  if(held.has(k)){if(k!=='address')rest.push(...vals.map(x=>x.label+'：'+x.value));continue;}
+  if(vals.length===1)out[k]=vals[0].value;
+  else{
+   ambiguous.add(k);
+   if(k!=='address')rest.push(...vals.map(x=>x.label+'：'+x.value));
+  }
+ }
+ for(const k of held)ambiguous.add(k);
+ return {out,rest:[...rest.filter(Boolean),...ticket.notes],ambiguous};
+}
+function validOverviewPlan150(y,m,d){
+ if(!Number.isInteger(y)||y<1900||y>2199||!Number.isInteger(m)||m<1||m>12||!Number.isInteger(d)||d<1)return false;
+ const leap=y%4===0&&(y%100!==0||y%400===0);
+ return d<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+}
+function overviewDispatchSchedule150(lines){
+ const parts=lines.join('\n').split(/[，,；;。！？!?\n]+/).map(s=>s.trim());
+ const starts=[],ends=new Set();
+ let unmatched=false;
+ // Only the structured line emitted by the dispatch template is treated as a pair.
+ // Free-text completion targets remain notes, never writable plan fields.
+ const pair=/^计划\s*[:：]\s*进场\s+(\d{4}-\d{1,2}-\d{1,2})\s*[/／]\s*完成\s+(\d{4}-\d{1,2}-\d{1,2})$/;
+ for(const part of parts){
+  const m=part.match(pair);
+  if(!m){starts.push(part);continue;}
+  const [a,b]=m.slice(1).map(t=>{
+   const [year,month,day]=t.split('-').map(Number);
+   return overviewPlanValue150({year,month,day});
+  });
+  if(!a||!b||a>b){unmatched=true;continue;}
+  starts.push('进场 '+a);ends.add(b);
+ }
+ const completionNote=ends.size>0&&parts.some(p=>!pair.test(p)&&/(?:完工|施工完成|安装完成|竣工)/.test(p));
+ if(ends.size>1)unmatched=true;
+ return {starts, end:ends.size===1?[...ends][0]:'', completionNote, unmatched};
+}
+function overviewPlanSuggestion150(lines){
+ const d=overviewDispatchSchedule150(lines);
+ if(d.unmatched)return {review:true};
+ return overviewStartSuggestion150(d.starts);
+}
+function overviewStartSuggestion150(lines){
+ const num=t=>{
+  const digit=d=>'零一二三四五六七八九'.indexOf(d==='两'?'二':d);
+  if(t==='十')return '10';
+  if(t.includes('十')){const [a,b]=t.split('十');return String((a?digit(a):1)*10+(b?digit(b):0));}
+  return String(digit(t));
+ };
+ const clauses=lines.join('\n').replace(/([一二两三四五六七八九十]{1,3})(?=\s*[月日号])/g,(_,t)=>num(t)).split(/[，,；;。！？!?\n]+/).map(s=>s.trim()).filter(Boolean);
+ const candidates=[];
+ let blocked=false;
+ const stop=/(不(?:进场|是|确定|算|作为|安排|用|对)|(?:待|未|再)确认|尚未|暂定|暂缓|取消|延期|推迟|改[成到为]|说错|或者|还是|二选一|可能|预计能否|如果|看能不能|先去看|勘察|踩点|已经|已进场|实际进场|进场了|计划不变|不变更)/;
+ const date='(?:(\\d{4})\\s*年\\s*)?(\\d{1,2})\\s*月\\s*(\\d{1,2})\\s*(?:日|号)|(?:(\\d{4})-)(\\d{1,2})-(\\d{1,2})';
+ const before=new RegExp('^('+date+')\\s*(?:(?:计划|安排|正式|施工|可以)\\s*)*进场(?:施工|安装)?$');
+ const after=new RegExp('^(?:计划进场(?:时间|日期)?|进场(?:时间|日期|安排)?)[：:\\s]*(?:是|为|定在)?\\s*('+date+')$');
+ const normalize=t=>t.replace(/^[\s“”]+|[\s“”]+$/g,'')
+  .replace(/^(?:确定|确认|计划|安排|我们|咱们|那就)\s*/,'');
+ for(let i=0;i<clauses.length;i++){
+  const part=clauses[i];
+  if(!part.includes('进场'))continue;
+  if(stop.test(part)||/^(?:不对|不过|等等|改[成到为]|不是|先别|再确认|待确认)/.test(clauses[i+1]||'')){blocked=true;continue;}
+  const m=normalize(part).match(before)||normalize(part).match(after);
+  if(!m){blocked=true;continue;}
+  const y=Number(m[2]||m[5]||0),mo=Number(m[3]||m[6]),d=Number(m[4]||m[7]);
+  if(!validOverviewPlan150(y||2000,mo,d)){blocked=true;continue;}
+  candidates.push({year:y,month:mo,day:d});
+ }
+ const uniq=[...new Map(candidates.map(x=>[[x.year,x.month,x.day].join('-'),x])).values()];
+ return blocked||uniq.length>1?{review:true}:uniq[0]||null;
+}
+function overviewPlanValue150(x,typedYear){
+ if(!x||x.review)return '';
+ const y=x.year||(/^\d{4}$/.test(String(typedYear))?Number(typedYear):0);
+ return validOverviewPlan150(y,x.month,x.day)?
+  y+'-'+String(x.month).padStart(2,'0')+'-'+String(x.day).padStart(2,'0'):'';
+}
+function overviewPlanAction150(plan,year,current,end){
+ const value=overviewPlanValue150(plan,year);
+ if(!plan)return {value,kind:'none'};
+ if(plan.review)return {value,kind:'unclear'};
+ if(!value)return {value,kind:'year'};
+ if(value===current)return {value,kind:'same'};
+ if(end&&value>end)return {value,kind:'late'};
+ return {value,kind:current?'replace':'fill'};
+}
+function overviewPasteNote149(existing, lines){
+ const initial=String(existing||'').replace(/\r\n?/g,'\n');
+ const norm=t=>t.trim().replace(/[ \t　]+/g,'').replace(/:/g,'：');
+ const seen=new Set(initial.split('\n').map(norm));
+ const extra=[];
+ for(const piece of lines.flatMap(x=>String(x||'').split('\n'))){
+  const key=norm(piece);
+  if(key&&!seen.has(key)){seen.add(key);extra.push(piece.trim());}
+ }
+ return extra.length ? (initial ? initial.replace(/\n+$/,'')+'\n\n' : '')+extra.join('\n') : initial;
+}
+function openOverviewPaste149(k, trigger, intoEditor=false){
+ const wrongEditor=()=>intoEditor?infoEditKey!==k:!!infoEditKey;
+ if(wrongEditor()||flowEditKey||rc412Draft){toast('请先保存或取消当前编辑');return;}
+ const r=DATA.find(x=>x.k===k);
+ if(!r||!trigger.isConnected||document.getElementById('ovPaste149'))return;
+ const inputOf=id=>document.getElementById('ie_'+id);
+ const source=(id,value)=>String(intoEditor?inputOf(id)?.value||'':value||'').trim();
+ const oldAddr=source('addr',r.addr);
+ const oldPlan=source('planStart',r.meta?.planStart), oldEnd=source('planEnd',r.meta?.planEnd);
+ const oldContact=source('sup',r.sup);
+ const oldOwner=source('owner',r.owner);
+ const oldShipper=source('shipper',r.meta?.shipper150);
+ const oldCity=source('city',r.city);
+ const oldDistrict=String(r.meta?.area150?.address===oldAddr?r.meta.area150.district:'');
+ const dialog=document.createElement(intoEditor?'section':'dialog'); dialog.id='ovPaste149';
+ if(intoEditor)dialog.className='ovPasteInline150';
+ dialog.setAttribute('aria-labelledby','ovPasteTitle149');
+ dialog.innerHTML=`<header><div class="ovPasteTitleBlock149"><span class="ovPasteGlyph149" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4M8 10h8m-8 4h8"/></svg></span><div><h2 id="ovPasteTitle149">识别信息</h2><p id="ovPasteProject149"></p></div></div><button class="btn sm" type="button" id="ovPasteClose149" aria-label="关闭">×</button></header>
+ <section class="ovPasteContents149">
+ <div class="ovPasteSource149">
+ <button type="button" id="ovPasteSourceToggle149" aria-expanded="false" aria-controls="ovPasteSourceFields149"><span class="ovPasteSourceDot149" aria-hidden="true"></span><span>原文</span><span id="ovPasteToggleLabel149">查看</span><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 4 4 4-4 4"/></svg></button>
+ <div id="ovPasteSourceFields149">
+ <label class="ovPasteStep149" for="ovPasteText149"><span>01</span> 输入原文</label>
+ <p class="ovPasteSub149">粘贴聊天、派工或物流信息，也可以听写。</p>
+ <textarea id="ovPasteText149" rows="4" maxlength="8000" placeholder="例如：安装负责人、联系电话、收货地址及计划进场日期"></textarea>
+ </div></div>
+ <div class="ovPasteReview149">
+ <h3 class="ovPasteStep149" id="ovPasteReviewTitle149"><span>02</span> 确认要保存的内容</h3>
+ <div id="ovPasteEmpty149" class="ovPasteEmpty149"><p>输入文字后，点「识别文本」。</p><p>${intoEditor?'结果可以改。先填入表单，再保存修改。':'结果可以改，点保存才生效。'}</p></div>
+ <div id="ovPastePreview149" hidden>
+   <div id="ovPasteReceiver150" hidden>
+     <label for="ovPasteReceiverName149">总包联系人（收货人）</label>
+     <input id="ovPasteReceiverName149" type="text" maxlength="120" autocomplete="off" placeholder="姓名和电话号码">
+     <p id="ovPasteReceiverHint149"></p>
+   </div>
+   <div id="ovPasteOwner150" hidden><label for="ovPasteOwner149">安装负责人</label><input id="ovPasteOwner149" maxlength="120" autocomplete="off" placeholder="填写负责人"><p id="ovPasteOwnerHint149"></p></div>
+   <div id="ovPasteShipper150" hidden><label for="ovPasteShipper149">发货人</label><input id="ovPasteShipper149" maxlength="120" autocomplete="off" placeholder="填写发货人"><p id="ovPasteShipperHint149"></p></div>
+   <div id="ovPasteAddress149" hidden><label for="ovPasteAddr149">项目地址</label><textarea id="ovPasteAddr149" rows="2" maxlength="300" placeholder="留空则保持原地址"></textarea><p id="ovPasteAddrHint149"></p></div>
+   <div id="ovPasteRegion150" hidden><div><label for="ovPasteCity149">城市</label><input id="ovPasteCity149" maxlength="36" autocomplete="off" placeholder="未识别"></div><div><label for="ovPasteDistrict149">区县</label><input id="ovPasteDistrict149" maxlength="36" autocomplete="off" placeholder="未识别"></div></div>
+   <div id="ovPastePlan149" hidden>
+     <p id="ovPastePlanHint149"></p>
+     <p id="ovPasteFinishHint149" hidden></p>
+     <label id="ovPastePlanYearWrap149" for="ovPastePlanYear149" hidden>填写年份 <input id="ovPastePlanYear149" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="例如 2027"></label>
+     <label id="ovPastePlanUseWrap149" for="ovPastePlanUse149" hidden><input type="checkbox" id="ovPastePlanUse149"> 替换原进场日期</label>
+   </div>
+   <label for="ovPasteNotes149">追加到流程备注</label><textarea id="ovPasteNotes149" rows="3"></textarea>
+ </div>
+ </div></section>
+ <footer><p id="ovPasteStatus149" role="status"></p><div class="ovPasteButtons149"><button class="btn sm" type="button" id="ovPasteAnalyze149">识别文本</button><button class="btn primary sm" type="button" id="ovPasteSave149" hidden>${intoEditor?'填入表单':'保存到项目'}</button></div></footer>`;
+ if(intoEditor){
+  const mount=document.getElementById('iePasteMount150'); if(!mount)return;
+  mount.append(dialog);trigger.setAttribute('aria-expanded','true');
+ }else document.body.append(dialog);
+ const el=id=>dialog.querySelector('#ovPaste'+id+'149');
+ el('Project').textContent=r.proj;
+ const raw=el('Text'), address=el('Addr'), notes=el('Notes'), preview=el('Preview'), save=el('Save'), status=el('Status');
+ const sourceToggle=el('SourceToggle');
+ const setSourceOpen=open=>{
+  dialog.dataset.sourceOpen=open?'1':'0';
+  sourceToggle.setAttribute('aria-expanded',open?'true':'false');
+  el('ToggleLabel').textContent=open?'收起':'查看';
+ };
+ sourceToggle.onclick=()=>setSourceOpen(dialog.dataset.sourceOpen!=='1');
+ const receiver=el('ReceiverName'),receiverBox=dialog.querySelector('#ovPasteReceiver150');
+ const ownerInput=el('Owner'),ownerBox=dialog.querySelector('#ovPasteOwner150');
+ const shipperInput=el('Shipper'),shipperBox=dialog.querySelector('#ovPasteShipper150');
+ const regionBox=dialog.querySelector('#ovPasteRegion150'), cityInput=el('City'),districtInput=el('District');
+ function updateRegion(text){
+  const g=overviewRegion150(text);
+  cityInput.value=g.city;districtInput.value=g.district;
+  regionBox.hidden=!text;
+ }
+ address.oninput=()=>updateRegion(address.value.trim());
+ let plan=null;
+ const planUse=el('PlanUse'),planYear=el('PlanYear'),planHint=el('PlanHint');
+ let planAction;
+ const updatePlanHint=()=>{
+  planAction=overviewPlanAction150(plan,planYear.value,oldPlan,oldEnd);
+  const {kind,value}=planAction;
+  planUse.disabled=kind!=='replace';
+  planUse.checked=false;
+  el('PlanUseWrap').hidden=kind!=='replace';
+  el('PlanYearWrap').hidden=!plan||!!plan.year||!!plan.review||!['year','fill','replace','late','same'].includes(kind);
+  planHint.hidden=kind==='none'||kind==='same';
+  const when=plan&&!plan.review?plan.month+' 月 '+plan.day+' 日':'';
+  planHint.textContent=({
+   unclear:'进场时间不确定，先留在备注。',
+   year:'进场：'+when+'。不补年份就只存备注。',
+   fill:'进场：'+value+'，保存后填入项目。',
+   replace:'进场：'+oldPlan+'（原） → '+value+'（新）',
+   late:'进场 '+value+' 晚于项目完工日期，先留在备注。'
+  })[kind]||'';
+  return kind;
+ };
+ planYear.oninput=()=>{updatePlanHint();};
+ const labels={project:'项目名称',carrier:'快递公司',bill:'运单号',courier:'快递电话',eta:'到货时间'};
+ const close=()=>{
+  if(!intoEditor){dialog.close();return;}
+  dialog.remove();trigger.setAttribute('aria-expanded','false');
+  if(trigger.isConnected)trigger.focus({preventScroll:true});
+ };
+ el('Close').onclick=close;
+ if(intoEditor&&oldAddr){
+  const recover=document.createElement('button');
+  recover.type='button';recover.className='btn sm';recover.id='ovPasteExisting150';recover.textContent='识别原地址里的信息';
+  el('Analyze').before(recover);
+  recover.onclick=()=>{
+   if(raw.value.trim()&&raw.value.trim()!==oldAddr){status.textContent='已有输入，请先清空原文，避免覆盖。';return;}
+   raw.value=oldAddr;el('Analyze').click();
+  };
+ }
+ dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}else if(e.key==='Enter')e.stopPropagation();});
+ dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});});
+ raw.oninput=()=>{delete dialog.dataset.reviewReady;setSourceOpen(true);preview.hidden=true;el('Empty').hidden=false;save.hidden=true;status.textContent='点击「识别文本」更新预览。';};
+ el('Analyze').onclick=()=>{
+  if(!raw.value.trim()){status.textContent='请先粘贴或听写内容。';raw.focus();return;}
+  const {out,rest,ambiguous}=parseOverviewPaste149(raw.value);
+  const addrConflict=ambiguous.has('address');
+  const oversized=Boolean(out.address&&out.address.length>300);
+  const addrText=oversized?'':(out.address||'');
+  address.value=addrText;updateRegion(addrText);
+  el('Address').hidden=!(addrText||addrConflict||oversized);
+  el('AddrHint').textContent=addrConflict?'地址有冲突或未确认，请在这里填一个。留空不改已有地址。':oversized?'识别到的地址超过 300 字，请检查原文并填入需要的地址。':oldAddr&&oldAddr!==addrText?'原地址：'+oldAddr:'';
+  const contactFound=Boolean(out.person||out.phone)&&!ambiguous.has('person')&&!ambiguous.has('phone');
+  receiverBox.hidden=!contactFound;
+  receiver.value=contactFound?[out.person,out.phone].filter(Boolean).join(' '):'';
+  el('ReceiverHint').textContent=contactFound?(oldContact?(oldContact.replace(/\s+/g,'')===receiver.value.replace(/\s+/g,'')?'与当前总包联系人一致。':'原联系人：'+oldContact):''):'';
+  ownerBox.hidden=!out.owner;
+  ownerInput.value=out.owner||'';
+  shipperBox.hidden=!out.shipper;shipperInput.value=out.shipper||'';
+  el('ShipperHint').textContent=out.shipper&&oldShipper&&oldShipper!==out.shipper?'原发货人：'+oldShipper:'';
+  el('OwnerHint').textContent=out.owner&&oldOwner&&oldOwner!==out.owner?'原负责人：'+oldOwner+'。留空不改。':'';
+  if(!contactFound&&(out.person||out.phone)){
+   if(out.person)rest.push('收货人：'+out.person);
+   if(out.phone)rest.push('收货电话：'+out.phone);
+  }
+  const sameProject=out.project===String(r.proj||'').trim();
+  const lines=Object.entries(labels).filter(([f])=>out[f]&&!(f==='project'&&sameProject)).map(([f,l])=>l+'：'+out[f]);
+  const notesRest=rest.filter(line=>{
+   if(!sameProject)return true;
+   const m=line.match(/^(品牌|业务类型)\s*[:：]\s*(.+)$/);
+   return !m||m[2].trim()!==String(m[1]==='品牌'?r.brand||'':r.biz||'').trim();
+  });
+  raw.scrollTop=0;
+  notes.value=[...lines,...notesRest].join('\n');
+  notes.rows=Math.max(3,Math.min(matchMedia('(max-width:680px)').matches?4:6,notes.value.split('\n').length));
+  plan=overviewPlanSuggestion150(rest);
+  const dispatch=overviewDispatchSchedule150(rest),finish=el('FinishHint');
+  finish.hidden=!dispatch.end;
+  const noteMonthEnd=dispatch.completionNote&&rest.some(t=>/月底完工|月底完成/.test(t));
+  finish.textContent=dispatch.end?(noteMonthEnd?'完工有两个说法：'+dispatch.end+' / 月底。先不改。':dispatch.completionNote?'完工：'+dispatch.end+'。备注另有说法，先不改。':'完工：'+dispatch.end+'，只记在备注。'):'';
+  planYear.value='';
+  const kind=updatePlanHint();
+  el('Plan').hidden=(kind==='none'||kind==='same')&&!dispatch.end;
+  preview.hidden=false;el('Empty').hidden=true;save.hidden=false;
+  dialog.dataset.reviewReady='1';setSourceOpen(false);
+  if(matchMedia('(max-width: 680px)').matches)dialog.querySelector('.ovPasteContents149').scrollTop=0;
+  status.textContent=addrConflict||oversized?'地址待确认，留空就不改。':ambiguous.size?'有不确定的信息，先留在备注。':'';
+ };
+ save.onclick=()=>{
+  if(preview.hidden)return;
+  const current=DATA.find(x=>x.k===k);
+  if(!current||!trigger.isConnected||wrongEditor()||flowEditKey||rc412Draft){status.textContent='当前项目或编辑状态已变更，请关闭后重试。';return;}
+  const newAddr=preview.hidden||el('Address').hidden?'':address.value.trim();
+  const contact=receiverBox.hidden?'':receiver.value.trim();
+  const owner=ownerBox.hidden?'':ownerInput.value.trim();
+  const shipper=shipperBox.hidden?'':shipperInput.value.trim();
+  const newCity=newAddr&&!regionBox.hidden?cityInput.value.trim():'';
+  const newDistrict=newAddr&&!regionBox.hidden?districtInput.value.trim():'';
+  const chosen=(planAction?.kind==='fill'||(planAction?.kind==='replace'&&planUse.checked))?planAction.value:'';
+  const setNote=before=>overviewPasteNote149(before,[notes.value]);
+  if(intoEditor){
+   if(chosen&&inputOf('planEnd')?.value&&chosen>inputOf('planEnd').value){status.textContent='进场不能晚于完工，请先核对日期。';return;}
+   const patch={sup:contact,owner,shipper,addr:newAddr,city:newCity,planStart:chosen};
+   if(newAddr)patch.district=newDistrict;
+   const note=setNote(inputOf('flowNote')?.value||'');
+   if(note)patch.flowNote=note;
+   for(const [id,val] of Object.entries(patch)){
+    const target=inputOf(id);
+    if(!target||(!val&&id!=='district')||target.value===val)continue;
+    target.value=val;target.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   close();toast('已填到表单，确认后点保存修改');return;
+  }
+  const currentAddr=String(current.addr||'').trim();
+  if(newAddr&&currentAddr!==oldAddr){status.textContent='项目地址已被其他操作修改，请重新核对。';return;}
+  const currentContact=String(current.sup||'').trim();
+  const contactChanged=!!contact&&contact!==currentContact;
+  if(contactChanged&&currentContact!==oldContact){
+   status.textContent='总包联系人已被其他操作修改，请关闭后重新核对。';return;
+  }
+  const currentOwner=String(current.owner||'').trim();
+  const ownerChanged=!!owner&&owner!==currentOwner;
+  if(ownerChanged&&currentOwner!==oldOwner){status.textContent='安装负责人已被其他操作修改，请关闭后重新核对。';return;}
+  const currentShipper=String(current.meta?.shipper150||'').trim(), shipperChanged=!!shipper&&shipper!==currentShipper;
+  if(shipperChanged&&currentShipper!==oldShipper){status.textContent='发货人已被其他操作修改，请关闭后重新核对。';return;}
+  const cityChanged=!!newCity&&newCity!==String(current.city||'').trim();
+  const districtChanged=!!newDistrict&&(newDistrict!==oldDistrict||newAddr!==oldAddr);
+  if(cityChanged&&String(current.city||'').trim()!==oldCity){status.textContent='项目城市已被其他操作修改，请关闭后重新核对。';return;}
+  const currentPlan=String(current.meta?.planStart||'');
+  if(chosen&&currentPlan!==oldPlan){status.textContent='计划进场已被其他操作修改，请关闭后重新核对。';return;}
+  if(chosen&&current.meta?.planEnd&&chosen>current.meta.planEnd){status.textContent='计划进场不能晚于计划完成。请取消勾选或先修改现有排期。';return;}
+  const planChanged=!!chosen&&chosen!==currentPlan;
+  const prev=String(current.meta?.note||'');
+  const next=setNote(prev);
+  if((!newAddr||newAddr===currentAddr)&&next===prev&&!planChanged&&!contactChanged&&!ownerChanged&&!shipperChanged&&!cityChanged&&!districtChanged){status.textContent='没有新内容，未重复写入。';return;}
+  try{l5Preflight();}catch(e){status.textContent='本机未能保存：'+e.message;return;}
+  const projectPatch={};
+  if(newAddr&&newAddr!==currentAddr)projectPatch.addr=newAddr;
+  if(contactChanged)projectPatch.sup=contact;
+  if(cityChanged)projectPatch.city=newCity;
+  if(Object.keys(projectPatch).length)commitProjectEdit(k,projectPatch);
+  if(next!==prev||planChanged||ownerChanged||shipperChanged||districtChanged){
+   store.meta=store.meta||{};
+   for(const kk of current.aliasKeys?.length?current.aliasKeys:[k]) store.meta[kk]={...store.meta[kk],...(next!==prev?{note:next}:{}),...(planChanged?{planStart:chosen}:{}),...(ownerChanged?{owner}:{}),...(shipperChanged?{shipper150:shipper}:{}),...(districtChanged?{area150:{district:newDistrict,address:newAddr}}:{})};
+  }
+  const ok=saveStore();
+  dialog.close();rebuild();render();reopenDrawerKeepScroll(k);
+  if(ok)toast('信息已填入并保存到本机');
+ };
+ if(intoEditor)raw.focus({preventScroll:true});
+ else{dialog.showModal();el('Close').focus({preventScroll:true});}
+}
+
 function ov150CopyText(txt, label){
   const s = String(txt || '').trim();
   if(!s){ toast('暂无可复制的内容'); return; }
@@ -733,15 +1287,43 @@ function ov150CopyText(txt, label){
     try{ const ta=document.createElement('textarea'); ta.value=s; ta.style.cssText='position:fixed;opacity:0;left:-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){ toast('复制失败，请手动选中复制'); }
   }
 }
+function ov150ImageGroups(r){
+  const groups=rc412Groups(r), labels=rc149FigureLabels(r,groups);
+  return groups.filter(g=>g.heads.length===1&&!g.heads[0].archived&&g.heads[0].imageGroup149).map(g=>{
+    const v=g.heads[0],image=v.imageGroup149;
+    return {label:labels.get(v.configId)||'图',order:[...labels.keys()].indexOf(v.configId),image};
+  }).sort((a,b)=>a.order-b.order);
+}
+function ov150ImageSpecsHTML(groups,copyText,extraSpecs='',extraParts=[]){
+  if(!groups.length&&!extraSpecs&&!extraParts.length)return '';
+  const parts=[['rxCard','接收卡','张'],['psu','电源','个'],['mod','模组','张'],['spareMod','备用模组','张']];
+  const cards=groups.map(({label,image})=>{
+    const standardScreen=image.screens.length===1&&/^屏幕\s*[1１一]$/.test(String(image.screens[0].name).trim());
+    const screens=image.screens.map(s=>'<div class="ov150SpecScreen'+(standardScreen?' ov150SpecStandard':'')+'"><span class="ov150SpecScreenName">'+esc(s.name)+'</span><strong>'+esc(s.model)+'</strong><b class="ov150SpecQty">× '+esc(s.quantity)+' 块</b></div>').join('');
+    const cells=parts.filter(([k])=>Object.hasOwn(image.parts,k)).map(([k,name,unit])=>
+      '<span class="ov150SpecPart"><span>'+name+'</span><b>'+esc(image.parts[k])+'</b><span>'+unit+'</span></span>').join('');
+    return '<div class="ov150SpecGroup"><div class="ov150SpecTop"><b class="ov150SpecFigure">'+esc(label)+'</b><div class="ov150SpecScreens">'+(screens||'<span class="ov150SpecNoScreen">仅配件</span>')+'</div></div>'
+      +(cells?'<div class="ov150SpecParts">'+cells+'</div>':'')+'</div>';
+  }).join('');
+  const details=(extraSpecs?'<div class="ov150SpecExtraText"><span>'+(groups.length?'其他设备':'设备规格')+'</span><div>'+esc(extraSpecs)+'</div></div>':'')
+    +(extraParts.length?'<div class="ov150SpecParts ov150SpecPartsOther"><span class="ov150SpecExtraLabel">'+(groups.length?'其他配件':'关键配件')+'</span>'+extraParts.map(p=>'<span class="ov150SpecPart"><span>'+esc(p.label)+'</span><b>'+esc(p.val)+'</b></span>').join('')+'</div>':'');
+  const extra=details?'<div class="ov150SpecGroup ov150SpecExtra">'+details+'</div>':'';
+  return '<section class="ov150Specs" aria-label="设备与配件"><div class="ov150SpecsHead"><strong>设备与配件</strong>'
+    +(groups.length?'<span>'+groups.length+' 组</span>':'')
+    +(copyText?'<button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(copyText)+'" data-ov-copy-lbl="配件数量" aria-label="复制配件数量">'+ov150ActionIcon('copy')+'复制配件</button>':'')
+    +'</div><div class="ov150SpecsGroups">'+cards+extra+'</div></section>';
+}
+
 function ov150ExtractParts(r){
   const texts = [], imagePills=[];
   try{
     if(typeof rc412Groups === 'function'){
-      for(const g of rc412Groups(r)){
+      const groups=rc412Groups(r),labels=rc149FigureLabels(r,groups);
+      for(const g of groups){
         const v = g.heads && g.heads[0];
         if(v?.imageGroup149){
           if(g.heads.length===1&&!v.archived){const g=v.imageGroup149,detail=rc149ImageLines({...g,screens:[]}).join(' · ');
-           if(detail)imagePills.push({label:v.data.name,val:detail})}
+           if(detail)imagePills.push({label:labels.get(v.configId)||'图',val:detail})}
           continue;
         }
         if(v && !v.archived && v.data){ // Grouped screens and parts already travel together in the equipment summary.
@@ -779,7 +1361,7 @@ function ov150ExtractParts(r){
   if(mod) pills.push({ label:'模组', val: mod + '张' });
   if(spareMod) pills.push({ label:'备用模组', val: spareMod + '张' });
   const legacyText=pills.map(x=>x.label+' '+x.val).join(' · ');
-  return {rxCard,psu,mod,spareMod,pills:[...imagePills,...pills],text:[...imagePills.map(x=>x.label+'：'+x.val),legacyText].filter(Boolean).join('；'),legacyText};
+  return {rxCard,psu,mod,spareMod,pills:[...imagePills,...pills],legacyPills:pills,text:[...imagePills.map(x=>x.label+'：'+x.val),legacyText].filter(Boolean).join('；'),legacyText};
 }
 function ov150EquipSummary(r){
   let structured = [];
@@ -791,8 +1373,12 @@ function ov150EquipSummary(r){
   return { text: raw, fromConfig: false };
 }
 function ov150PhoneOf(v){
-  const m = String(v || '').match(/1[3-9][0-9]{9}/);
-  return m ? m[0] : '';
+  const text=String(v||'').normalize('NFKC').replace(/[‐‑‒–—−]/g,'-').replace(/\((0\d{2,3})\)[ \t]*/g,'$1-');
+  // Mainland mobile or an area-code-prefixed landline, not short extensions or fragments.
+  const m=text.match(/(?<![\d+])(?:(\+86)[ -]?)?(1[3-9]\d(?:[ -]?\d{4}){2}|0(?:10|2\d|[3-9]\d{2})[ -]\d{7,8}|(?<=\+86[ -])(?:10|2\d|[3-9]\d{2})[ -]\d{7,8})(?!\d)/);
+  if(!m)return '';
+  const digits=m[2].replace(/\D/g,'');
+  return m[1]?'+86'+digits.replace(/^0/,''):digits;
 }
 function buildProjectShareText150(r, mode){
   const m = r.meta || {};
@@ -811,11 +1397,13 @@ function buildProjectShareText150(r, mode){
     const lines = ['【发货信息】' + headTitle];
     if(has136(r.addr)) lines.push('收货地址：' + r.addr);
     if(has136(r.sup)) lines.push('收货人：' + r.sup);
+    if(has136(m.shipper150)) lines.push('发货人：' + m.shipper150);
     if(has136(eq)) lines.push('货品规格：' + eq);
     if(has136(partsTxt)) lines.push('配件明细：' + partsTxt);
     if(has136(r.spare)) lines.push('备品清单：' + r.spare);
     if(planParts.length) lines.push('时间要求：' + planParts.join(' / '));
-    if(has136(noteJoined)) lines.push('到货/批次要求：' + noteJoined.replace(/\n+/g, '；'));
+    const shippingNote = noteJoined.split('\n').filter(line=>!/^\s*(?:收货人|收件人|收货电话|收件电话|总包联系人)\s*[:：]/.test(line)).join('\n').trim();
+    if(has136(shippingNote)) lines.push('到货/批次要求：' + shippingNote.replace(/\n+/g, '；'));
     return lines.join('\n');
   }
 
@@ -825,6 +1413,7 @@ function buildProjectShareText150(r, mode){
     if(has136(r.addr)) lines.push('施工地址：' + r.addr);
     if(has136(r.sup)) lines.push('总包联系人：' + r.sup);
     if(has136(r.owner)) lines.push('安装负责人：' + r.owner);
+    if(has136(m.shipper150)) lines.push('发货人：' + m.shipper150);
     if(planParts.length) lines.push('施工计划：' + planParts.join(' / '));
     if(has136(eq)) lines.push('设备规格：' + eq);
     if(has136(partsTxt)) lines.push('配件数量：' + partsTxt);
@@ -909,21 +1498,24 @@ function infoSectionHTML(r){
       + display150Field('计划完成', m.planEnd, active ? '待定' : '', 'pm136Date')
       + '</dl>';
 
-    const eqObj = ov150EquipSummary(r);
-    const eqLabel = eqObj.fromConfig ? '设备规格' : '设备清单';
-    const metaFields = display150Field('品牌', r.brand, '', 'short')
+    const imageSpecs = ov150ImageGroups(r), hasImageSpecs=imageSpecs.length>0;
+    const manualSpecs=hasImageSpecs?rc412Summary(r,false).join('；'):'';
+    const extraSpecs=hasImageSpecs?manualSpecs:ov150EquipSummary(r).text;
+    const metaFields = display150Field('发货人', m.shipper150, '', 'person')
+      + display150Field('品牌', r.brand, '', 'short')
       + display150Field('城市', r.city, '', 'short')
-      + display150Field(eqLabel, eqObj.text, '', 'equipment')
+      + display150Field('区县', m.area150?.address===String(r.addr||'').trim()?m.area150.district:'', '', 'short')
       + display150Field('备品', r.spare, '', '')
       + display150Field('售后 / 故障', r.fault, '', 'wide')
       + display150Field('项目备注', r.info, '', 'wide');
     const partsInfo = ov150ExtractParts(r);
-    const partsStrip = partsInfo.pills.length
-      ? '<div class="ov150PartsStrip"><span class="ov150PartsLbl">关键配件</span><div class="ov150PartsPills">'
-        + partsInfo.pills.map(p=>'<span class="ov150PartPill"><em>'+esc(p.label)+'</em><b>'+esc(p.val)+'</b></span>').join('')
-        + '</div><button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(partsInfo.text)+'" data-ov-copy-lbl="配件数量" aria-label="复制配件数量">'+ov150ActionIcon('copy')+'复制</button></div>'
-      : '';
-    const metaBlock = (metaFields ? '<dl class="pm136Info ov150Meta">' + metaFields + '</dl>' : '') + partsStrip;
+    const groupPartsText=imageSpecs.map(({label,image})=>{
+      const detail=rc149ImageLines({...image,screens:[]}).join(' · ');
+      return detail?label+'：'+detail:'';
+    }).filter(Boolean).join('；');
+    const copyParts=[groupPartsText,partsInfo.legacyText?(hasImageSpecs?'其他配件：':'')+partsInfo.legacyText:''].filter(Boolean).join('；');
+    const groupedSpecs=ov150ImageSpecsHTML(imageSpecs,copyParts,extraSpecs,partsInfo.legacyPills);
+    const metaBlock = (metaFields ? '<dl class="pm136Info ov150Meta">' + metaFields + '</dl>' : '') + groupedSpecs;
     const noteStrip = has136(m.note)
       ? '<div class="ov150NoteStrip"><span class="ov150NoteLbl">流程备注</span><div class="ov150NoteVal">' + esc(m.note) + '</div></div>'
       : '';
@@ -938,7 +1530,7 @@ function infoSectionHTML(r){
     ].filter(Boolean).join(' · ');
     const thumbs151 = totalImgs151
       ? '<div class="ov151Thumbs">'
-        + allImgs151.slice(0, 4).map((im, idx)=>'<button type="button" class="ov151Thumb" data-ov-go-photos="1" title="' + esc(im.cap || ('影像 ' + (idx+1))) + '"><img data-ov-src="' + esc(im.src) + '" alt="" loading="lazy"></button>').join('')
+        + allImgs151.slice(0, 4).map((im, idx)=>'<button type="button" class="ov151Thumb" data-ov-go-photos="1" title="' + esc(rc149FigureLabel(idx+1)) + '"><img data-ov-src="' + esc(im.src) + '" alt="" loading="lazy"></button>').join('')
         + (totalImgs151 > 4 ? '<button type="button" class="ov151ThumbMore" data-ov-go-photos="1">+' + (totalImgs151 - 4) + '</button>' : '')
         + '</div>'
       : '';
@@ -963,7 +1555,7 @@ function infoSectionHTML(r){
       + '</div>'
     + '</div>'
   );
-  const action = editing ? '' : '<div class="ov150Acts">' + copyUI + '<button type="button" id="fxEdit" class="btn sm">' + ov150ActionIcon('edit') + '编辑项目</button></div>';
+  const action = editing ? '<div class="ov150Acts"><button type="button" class="btn sm" id="ieRecognize150" aria-expanded="false" aria-controls="iePasteMount150">'+ov150ActionIcon('edit')+'粘贴 / 听写</button></div>' : '<div class="ov150Acts">' + copyUI + '<button type="button" id="ovPasteOpen149" class="btn sm"><svg class="ov150ActionIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4M4 16v4h4M8 10h8m-8 4h8"/></svg>识别信息</button><button type="button" id="fxEdit" class="btn sm">' + ov150ActionIcon('edit') + '编辑项目</button></div>';
   return '<div class="sec ov150Card" id="infoSec"><div class="secHead"><h4>项目与施工总览' + stageBadge + '</h4>' + action + '</div>' + body + merged + '</div>';
 }
 function flowInfoBodyHTML(r){
@@ -1007,6 +1599,8 @@ function bindInfoSection(r){
   const ovToggle = document.getElementById('ov150CopyToggle');
   const ovMenu = document.getElementById('ov150CopyMenu');
   const ovCloseMenu = ()=>{ if(ovMenu){ ovMenu.hidden = true; if(ovToggle) ovToggle.setAttribute('aria-expanded','false'); } };
+  const paste149 = document.getElementById('ovPasteOpen149');
+  if(paste149) paste149.onclick = ev=>{ ev.stopPropagation(); ovCloseMenu(); openOverviewPaste149(k,paste149); };
   if(ovCopy) ovCopy.onclick = ev=>{
     ev.stopPropagation();
     ovCloseMenu();
@@ -1075,6 +1669,8 @@ function bindInfoSection(r){
       }
     },80);
   };
+  const pasteEditor=document.getElementById('ieRecognize150');
+  if(pasteEditor) pasteEditor.onclick=()=>{const close=document.querySelector('#iePasteMount150 #ovPasteClose149');if(close)close.click();else openOverviewPaste149(k,pasteEditor,true);};
   const sv0 = document.getElementById('ieSave');
   if(sv0) sv0.onclick = ()=> saveInlineEdit(k);
   const cc0 = document.getElementById('ieCancel');
@@ -1251,10 +1847,8 @@ function screenList137(r){
  const heads=rc412Groups(r).filter(g=>g.heads.length===1&&!g.heads[0].archived&&
    g.versions.some(v=>v.screen137===true||v.data.note==='整屏尺寸，数量按屏计'))
    .sort((a,b)=>a.versions.at(-1).ts-b.versions.at(-1).ts).map(g=>g.heads[0]);
- const grouped=heads.filter(v=>v.imageGroup149).map(v=>{
-  const g=v.imageGroup149;
-  return '<section class="saved137 imageSaved149"><div><strong>'+esc(v.data.name)+'</strong></div>'+rc149ImageLines(g).map(s=>'<div class="config137"><span style="grid-column:1 / -1">'+esc(s)+'</span></div>').join('')+'</section>'
- }).join('');
+ const imageSpecs=ov150ImageSpecsHTML(ov150ImageGroups(r),'');
+ const grouped=imageSpecs?'<div class="saved137 ov150GallerySpecs">'+imageSpecs+'</div>':'';
  const active=heads.filter(v=>!v.imageGroup149).map(v=>v.data);
  if(!active.length)return grouped;
  const isParts=it=>it&&(it.name==='配件清单'||it.model==='接收卡/电源/模组');
@@ -1455,7 +2049,7 @@ async function guard136(remote,local,images,down=false){
   return [r?.proj||o.pkey,({equip:'设备清单',site:'现场',sign:'签收'})[o.kind]||o.kind,o.name||o.orig||'未命名图片'].join(' · ')
  });
  review136={tag,rows,down};
- bootBlocked103=false;conflict103=true;
+ conflict103=true;
  throw Error((down?'云端已移除 ':'本机已移除 ')+ids.length+' 张图片，请核对下方清单')
 }
 function show136(body){
@@ -2598,11 +3192,14 @@ async function saveNew(){
   };
   store.projects = store.projects || [];
   store.projects.push(obj);
+  // The new-project form already separates these fields; do not reparse them.
+  const oldFields150=store.fields;
+  store.fields={...oldFields150,['L'+_id]:{...oldFields150?.['L'+_id],sup:v('fSup'),addr:v('fAddr')}};
   const oldMeta135=store.meta;
   const oldRepair151=store.repair;
-  if(v('owner135')||v('start135'))store.meta={...oldMeta135,['L'+_id]:{...oldMeta135?.['L'+_id],owner:v('owner135'),planStart:v('start135')}};
+  if(v('owner135')||v('shipper150')||v('start135'))store.meta={...oldMeta135,['L'+_id]:{...oldMeta135?.['L'+_id],owner:v('owner135'),shipper150:v('shipper150'),planStart:v('start135')}};
   if(obj.stage === '维修') store.repair={...(oldRepair151||{}), ['L'+_id]:1};
-  if(!saveStore()){store.rc412Configs=oldScreens135;store.meta=oldMeta135;store.repair=oldRepair151;store.projects.pop();store.seq=nextSeq-1;toast('项目未保存，表单及待上传图片已保留');return;}
+  if(!saveStore()){store.rc412Configs=oldScreens135;store.meta=oldMeta135;store.fields=oldFields150;store.repair=oldRepair151;store.projects.pop();store.seq=nextSeq-1;toast('项目未保存，表单及待上传图片已保留');return;}
   const pkey = 'L' + _id;
   let n = 0;
   for(const kind of ['sign','equip','site']){
@@ -2634,6 +3231,8 @@ function openEditModal(k){window.start112(false);
   set('pBrand', r.brand || '');
   set('pCity', r.city || '');
   set('fSup', r.sup || '');
+  set('owner135',r.owner);set('shipper150',r.meta?.shipper150);set('start135',r.meta?.planStart);
+  window.capturePasteBase150?.();
   set('fAddr', r.addr || '');
   set('fEquip', r.equip || '');
   set('fInfo', r.info || '');
@@ -2675,6 +3274,9 @@ async function saveEdit(){
     equip: v('fEquip'), info: v('fInfo'),
     ptype: v('fPtype'), date: v('fDate'), biz: v('fBiz')
   });
+  const editMeta=(r.aliasKeys?.length?r.aliasKeys:[k]).map(kk=>[kk,store.meta?.[kk]]);
+  store.meta=store.meta||{};
+  for(const [kk,prev] of editMeta)store.meta[kk]={...prev,owner:v('owner135'),shipper150:v('shipper150'),planStart:v('start135')};
   const logsBefore = ((store.logs||[])[k] || []).length;
 
   /* 追加进展（留空就不写） */
@@ -2707,6 +3309,7 @@ async function saveEdit(){
     snap.brand.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.brand||{})[kk]; else store.brand[kk] = vv; });
     snap.stage.forEach(([kk,vv])=>{ if(vv===undefined) delete (store.stage||{})[kk]; else store.stage[kk] = vv; });
     (snap.repair||[]).forEach(([kk,vv])=>{ if(vv===undefined) delete (store.repair||{})[kk]; else { store.repair = store.repair || {}; store.repair[kk] = vv; } });
+    editMeta.forEach(([kk,prev])=>{if(prev===undefined)delete store.meta[kk];else store.meta[kk]=prev;});
     snap.fields.forEach(([kk,vv])=>{ if(vv===null) delete (store.fields||{})[kk]; else store.fields[kk] = vv; });
     if(store.logs && store.logs[k]) store.logs[k].length = logsBefore;
     saveStore(); rebuild(); render();
