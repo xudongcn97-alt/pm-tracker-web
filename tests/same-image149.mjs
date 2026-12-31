@@ -48,7 +48,7 @@ c.store.rc412Configs=saved;const again=sheetFor('P');again.sync(files);await set
 console.log('PASS draft removal, new-project build, failed batch no partial map, same-image reimport');
 const base=c.store.rc412Configs;const h=c.screenList137(p);assert.equal((h.match(/class="ov150SpecGroup"/g)||[]).length,3);assert.ok(h.includes('接收卡</span><b>8</b><span>张')&&h.includes('备用模组</span><b>0</b><span>张'));
 const summary=c.rc412Summary(p);assert.equal(summary.length,3);assert.ok(summary[1].includes('接收卡 8 张'));assert.equal(c.ov150ExtractParts(p).legacyText,'');assert.ok(c.ov150ExtractParts(p).text.includes('接收卡 8 张'));assert.equal(c.ov150ExtractParts(p).pills.length,3);assert.ok(vv[0].data.note.includes('接收卡 5 张'));
-const gs=vm.runInNewContext(get(guest,'function rc149ImageLines(','function rc149CheckImage(')+get(guest,'function rc149FigureLabel(','function rc412Summary(')+get(guest,'function ov150ImageGroups(','function ov150ExtractParts(')+get(guest,'function screenList137(','function equipmentGallery137(')+';screenList137',{rc412Groups:c.rc412Groups,esc:c.esc});assert.equal(gs(p),h);assert.ok(h.includes('水平模组 <b>3</b> 张')&&h.includes('垂直模组 <b>20</b> 张'));
+const gs=vm.runInNewContext(get(guest,'function rc149ImageLines(','function rc149CheckImage(')+get(guest,'function rc149FigureLabel(','function rc412Summary(')+get(guest,'function ov150ImageGroups(','function ov150ExtractParts(')+get(guest,'function screenList137(','function equipmentGallery137(')+';screenList137',{rc412Groups:c.rc412Groups,esc:c.esc});assert.equal(gs(p),h);assert.ok(h.includes('模组排列 <b title="水平×垂直">3×20</b>')&&h.includes('模组排列 <b title="水平×垂直">7×17</b>'));
 const group=clone(vv[0].imageGroup149);group.parts.psu='7';group.screens[0].quantity='3';const updated=c.rc412Append(p,{...vv[0].data,name:'变更名称'},vv[0],false,group);
 assert.equal(vv[0].imageGroup149.parts.psu,'2');assert.equal(updated.imageGroup149.parts.psu,'7');assert.ok(updated.data.note.includes('电源 7 个'));assert.ok(!updated.data.note.includes('电源 2 个'));assert.equal(updated.imageGroup149.stamp,vv[0].imageGroup149.stamp);
 let archived=c.rc412Append(p,updated.data,updated,true);assert.ok(!c.screenList137(p).includes('变更名称'));let restored=c.rc412Append(p,archived.data,archived,false);assert.equal(restored.imageGroup149.screens[0].quantity,'3');
@@ -77,7 +77,7 @@ vm.runInContext(get(gallery,'function ov150EquipSummary(','function ov150PhoneOf
 const msg=c.buildProjectShareText150(Object.assign(p,{city:'演示',proj:'合成样例'}),'shipping');assert.equal((msg.match(/接收卡 8 张/g)||[]).length,1);assert.ok(msg.includes('图一')&&msg.includes('图二'));
 const led=src(dir+'03-render-and-ledger.js');
 vm.runInContext(get(led,'function rc419Install(','function rc414Bind(')+get(led,'function rc414ConfigRefSpec(','function rc414ConfigEventsFor('),c);
-assert.ok(c.rc419Install(p).includes('垂直模组 <b>20</b> 张'));
+assert.ok(c.rc419Install(p).includes('模组排列 <b title="水平×垂直">3×20</b>'));
 assert.match(c.rc419Install(p),/备用模组<\/small><b>3<\/b><small>张/);assert.ok(!c.rc419Install(p).includes('配置数量</span><strong>1'));assert.ok(c.rc414ConfigRefSpec(vv[1].data).includes('接收卡 8 张'));
 console.log('PASS per-image manual correction, shipping copy without double counting, install view and ledger reference detail');
 

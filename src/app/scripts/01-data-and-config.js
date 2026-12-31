@@ -169,7 +169,7 @@ function rc412Calc(v){if(v.type!=='LED')return null;const w=Number(v.width)*Numb
 // One immutable configuration per source image. Keep the extension outside legacy-normalized fields.
 function rc149ImageLines(g){
  const units={rxCard:['接收卡','张'],psu:['电源','个'],mod:['模组','张'],spareMod:['备用模组','张']};
- return [...g.screens.map(s=>s.name+' · '+s.model+' × '+s.quantity+' 块'+(s.moduleH?' · 水平模组 '+s.moduleH+' 张':'')+(s.moduleV?' · 垂直模组 '+s.moduleV+' 张':'')),...Object.entries(units).filter(([k])=>Object.hasOwn(g.parts,k)).map(([k,[label,unit]])=>label+' '+g.parts[k]+' '+unit)];
+ return [...g.screens.map(s=>s.name+' · '+s.model+' × '+s.quantity+' 块'+((s.moduleH||s.moduleV)?' · 模组排列 '+(s.moduleH||'—')+'×'+(s.moduleV||'—'):'')),...Object.entries(units).filter(([k])=>Object.hasOwn(g.parts,k)).map(([k,[label,unit]])=>label+' '+g.parts[k]+' '+unit)];
 }
 function rc149ImageNote(g){
  const rows=rc149ImageLines(g),text=rows.join('；');
