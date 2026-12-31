@@ -1212,7 +1212,7 @@ function rc419Install(r){
   let body='';
   if(image){
    const single=image.screens.length===1&&/^屏幕\s*[1１一]$/.test(String(image.screens[0].name).trim());
-   body=image.screens.map(x=>'<div class="pr152Screen">'+(single?'':'<span>'+esc(x.name)+'</span>')+'<strong>'+esc(x.model)+'</strong><b>× '+esc(x.quantity)+' 块</b>'+((x.moduleH||x.moduleV)?'<small class="pr152Sub" style="grid-column:1/-1">'+'模组排列 <b title="水平×垂直">'+esc(x.moduleH||'—')+'×'+esc(x.moduleV||'—')+'</b>'+'</small>':'')+'</div>').join('');
+   body=image.screens.map(x=>'<div class="pr152Screen">'+(single?'':'<span>'+esc(x.name)+'</span>')+'<strong>'+esc(x.model)+'</strong><b>× '+esc(x.quantity)+' 块</b>'+((x.moduleH||x.moduleV)?'<small class="pr152Sub" style="grid-column:1/-1">'+'<b title="模组水平×垂直">'+esc(x.moduleH||'—')+'×'+esc(x.moduleV||'—')+'</b>'+'</small>':'')+'</div>').join('');
    const cells=units.filter(([k])=>Object.hasOwn(image.parts,k)).map(([k,n,u])=>'<span><small>'+n+'</small><b>'+esc(image.parts[k])+'</b><small>'+u+'</small></span>').join('');
    if(cells)body+='<div class="pr152Parts">'+cells+'</div>';
   }else if(c){
