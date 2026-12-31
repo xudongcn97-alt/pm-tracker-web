@@ -21,7 +21,7 @@ get(ocr,'function formatParts150(','// Adaptive contrast')+get(ocr,' function cr
 const sheetFor=k=>vm.runInContext(k?'createSheet({key:"P"})':'createSheet()',c);
 const settle=()=>vm.runInContext('queue',c);
 const row=(n,q)=>({name:n,w:'600',h:'337.5',unit:'mm',qty:q}), fixture=(screens,parts)=>({text:'synthetic',rows:screens,parts150:parts});
-c.fixtures.set('imgA',fixture([row('主屏','2'),row('副屏','1')],{rxCard:'5',psu:'2',spareMod:'0'}));
+c.fixtures.set('imgA',fixture([{...row('主屏','2'),moduleH:'3',moduleV:'19'},{...row('副屏','1'),moduleH:'7',moduleV:'17'}],{rxCard:'5',psu:'2',spareMod:'0'}));
 c.fixtures.set('imgB',fixture([row('主屏','1')],{rxCard:'9',spareMod:'3'}));
 c.fixtures.set('imgC',fixture([],{mod:'12'}));c.fixtures.set('imgBad',fixture([row('缺数','')],{psu:'4'}));
 const img=(k,id)=>({src:k,data:k,name:k+'.png',picture137:id});
@@ -31,9 +31,12 @@ const preview=sheet.host.querySelector('#items137').innerHTML;
 assert.equal((preview.match(/<fieldset/g)||[]).length,3);assert.ok(preview.indexOf('图一')<preview.indexOf('副屏')&&preview.indexOf('副屏')<preview.indexOf('图二'));
 assert.ok(preview.includes('data-j149="2" data-p150="rxCard" value="9"'));
 const edit=(sh,group,key,value)=>sh.host.listeners.input({target:{dataset:{p150:key,j149:String(group)},value}});
+sheet.host.listeners.input({target:{dataset:{k:'moduleV'},value:'20',closest:()=>({dataset:{i:'0'}})}});
 edit(sheet,2,'rxCard','8');edit(sheet,3,'mod','err');
 const saved=sheet.build('P');assert.equal(Object.keys(saved).length,3);
 const vv=Object.values(saved);assert.deepEqual(asJSON(vv.map(v=>v.imageGroup149.screens.map(x=>x.quantity))),[['2','1'],['1'],[]]);
+assert.equal(vv[0].imageGroup149.screens[0].moduleH,'3');assert.equal(vv[0].imageGroup149.screens[0].moduleV,'20');assert.equal(vv[0].imageGroup149.screens[1].moduleV,'17');assert.ok(!('moduleH' in vv[1].imageGroup149.screens[0]));
+assert.ok(preview.includes('data-k="moduleH" value="3"'));
 assert.equal(vv[0].imageGroup149.parts.rxCard,'5');assert.equal(vv[1].imageGroup149.parts.rxCard,'8');assert.equal(vv[0].imageGroup149.parts.spareMod,'0');assert.equal(vv[2].imageGroup149.parts.mod,'12');
 assert.ok(vv.every(v=>v.data.quantity===''&&v.data.name!=='配件清单'));assert.equal(Object.keys(c.store.rc412Configs).length,0);
 console.log('PASS same-image grouping, cross-image isolation, per-source editing, duplicate dimension independence, zero and parts-only; build is staged');
@@ -45,10 +48,11 @@ c.store.rc412Configs=saved;const again=sheetFor('P');again.sync(files);await set
 console.log('PASS draft removal, new-project build, failed batch no partial map, same-image reimport');
 const base=c.store.rc412Configs;const h=c.screenList137(p);assert.equal((h.match(/class="ov150SpecGroup"/g)||[]).length,3);assert.ok(h.includes('接收卡</span><b>8</b><span>张')&&h.includes('备用模组</span><b>0</b><span>张'));
 const summary=c.rc412Summary(p);assert.equal(summary.length,3);assert.ok(summary[1].includes('接收卡 8 张'));assert.equal(c.ov150ExtractParts(p).legacyText,'');assert.ok(c.ov150ExtractParts(p).text.includes('接收卡 8 张'));assert.equal(c.ov150ExtractParts(p).pills.length,3);assert.ok(vv[0].data.note.includes('接收卡 5 张'));
-const gs=vm.runInNewContext(get(guest,'function rc149ImageLines(','function rc149CheckImage(')+get(guest,'function rc149FigureLabel(','function rc412Summary(')+get(guest,'function ov150ImageGroups(','function ov150ExtractParts(')+get(guest,'function screenList137(','function equipmentGallery137(')+';screenList137',{rc412Groups:c.rc412Groups,esc:c.esc});assert.equal(gs(p),h);
+const gs=vm.runInNewContext(get(guest,'function rc149ImageLines(','function rc149CheckImage(')+get(guest,'function rc149FigureLabel(','function rc412Summary(')+get(guest,'function ov150ImageGroups(','function ov150ExtractParts(')+get(guest,'function screenList137(','function equipmentGallery137(')+';screenList137',{rc412Groups:c.rc412Groups,esc:c.esc});assert.equal(gs(p),h);assert.ok(h.includes('水平模组 <b>3</b> 张')&&h.includes('垂直模组 <b>20</b> 张'));
 const group=clone(vv[0].imageGroup149);group.parts.psu='7';group.screens[0].quantity='3';const updated=c.rc412Append(p,{...vv[0].data,name:'变更名称'},vv[0],false,group);
 assert.equal(vv[0].imageGroup149.parts.psu,'2');assert.equal(updated.imageGroup149.parts.psu,'7');assert.ok(updated.data.note.includes('电源 7 个'));assert.ok(!updated.data.note.includes('电源 2 个'));assert.equal(updated.imageGroup149.stamp,vv[0].imageGroup149.stamp);
 let archived=c.rc412Append(p,updated.data,updated,true);assert.ok(!c.screenList137(p).includes('变更名称'));let restored=c.rc412Append(p,archived.data,archived,false);assert.equal(restored.imageGroup149.screens[0].quantity,'3');
+const invalidGrid=clone(group);invalidGrid.screens[0].moduleH='0';assert.throws(()=>c.rc412Append(p,restored.data,restored,false,invalidGrid),/正整数/);
 const bad=clone(group);bad.parts.psu='-1';assert.throws(()=>c.rc412Append(p,restored.data,restored,false,bad),/配件/);
 const legacy={...vv[0],data:{...vv[0].data,name:'原设备',model:'600 × 337 mm',quantity:'1',note:'整屏尺寸，数量按屏计；接收卡 2张'},origin137:vv[0].imageGroup149.stamp+':0'};delete legacy.imageGroup149;
 c.store.rc412Configs={[legacy.id]:legacy};const before=JSON.stringify(c.store.rc412Configs);assert.ok(c.screenList137(p).includes('原设备'));assert.equal(gs(p),c.screenList137(p));
@@ -73,6 +77,7 @@ vm.runInContext(get(gallery,'function ov150EquipSummary(','function ov150PhoneOf
 const msg=c.buildProjectShareText150(Object.assign(p,{city:'演示',proj:'合成样例'}),'shipping');assert.equal((msg.match(/接收卡 8 张/g)||[]).length,1);assert.ok(msg.includes('图一')&&msg.includes('图二'));
 const led=src(dir+'03-render-and-ledger.js');
 vm.runInContext(get(led,'function rc419Install(','function rc414Bind(')+get(led,'function rc414ConfigRefSpec(','function rc414ConfigEventsFor('),c);
+assert.ok(c.rc419Install(p).includes('垂直模组 <b>20</b> 张'));
 assert.match(c.rc419Install(p),/备用模组<\/small><b>3<\/b><small>张/);assert.ok(!c.rc419Install(p).includes('配置数量</span><strong>1'));assert.ok(c.rc414ConfigRefSpec(vv[1].data).includes('接收卡 8 张'));
 console.log('PASS per-image manual correction, shipping copy without double counting, install view and ledger reference detail');
 

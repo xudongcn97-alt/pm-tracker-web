@@ -544,6 +544,23 @@ function ledRows136(text){
  }
  return out
 }
+function extractModuleGrid150(raw){
+ const text=String(raw||'').normalize('NFKC');const grid={};
+ for(const [key,axis] of [['moduleH','水平|横向'],['moduleV','垂直|纵向']]){
+  const label='(?:(?:'+axis+')\\s*(?:模组|单元板)|(?:模组|单元板)\\s*(?:'+axis+'))';
+  const re=new RegExp(label+'(?:\\s*(?:数量|张数|块数|数|块|张))?\\s*[:：=]?\\s*(\\d{1,5})(?![\\d.]|\\s*(?:mm|cm|毫米|厘米))','gi');
+  const values=new Set([...text.matchAll(re)].map(m=>Number(m[1])).filter(n=>n>0));
+  if(values.size===1)grid[key]=String([...values][0]);
+ }
+ return grid;
+}
+function applyModuleGrid150(rows,text){
+ const grid=extractModuleGrid150(text);
+ if(rows.length===1)Object.assign(rows[0],grid);
+ // A grid without a readable dimension still needs the human to complete its screen row.
+ if(!rows.length&&Object.keys(grid).length)rows.push({name:'屏幕 1',w:'',h:'',unit:'mm',qty:'',review:true,kind136:'成本表',...grid});
+ return rows;
+}
 function extractParts150(raw){
  const out={rxCard:'',psu:'',mod:'',spareMod:''};
  if(!raw)return out;
@@ -597,7 +614,7 @@ function extractParts150(raw){
    else if(q&&q>0&&q<=50000)out.psu=String(q);
    continue;
   }
-  if(!out.mod&&/(?:模组|单元板)/i.test(line)&&!/水平|垂直|电源|备[用品件板]|平方价|运费|拆|修|线费|安装/.test(line)){
+  if(!out.mod&&/(?:模组|单元板)/i.test(line)&&!/水平|垂直|横向|纵向|电源|备[用品件板]|平方价|运费|拆|修|线费|安装/.test(line)){
    const q=rowQty150(line,'张|块|片|个|pcs');
    if(q===0)zeroSeen.add('mod');
    else if(q&&q>0&&q<=100000)out.mod=String(q);
@@ -619,14 +636,13 @@ function extractParts150(raw){
    ||pick(/(?:创联|明纬|荣电|巨能伟业|5V\s*\d+A)[^\n\d]{0,16}?(?:电源)?[^\n\d]{0,8}?(?:数量|共|[×*xX])\s*[:：=]?\s*(\d{1,5})\s*(?:个|台|块|pcs)?/i,noSpare);
  }
  if(!out.mod&&!zeroSeen.has('mod')){
-  const noAxis=noSpare.replace(/(?:水平|垂直|电源)\s*模组(?:数|数量|张数|块数)?\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
+  const noAxis=noSpare.replace(/(?:(?:水平|垂直|横向|纵向)\s*(?:模组|单元板)|(?:模组|单元板)\s*(?:水平|垂直|横向|纵向)|电源\s*模组)(?:数量|张数|块数|数)?\s*[:：=×*xX]?\s*\d{1,5}\s*(?:张|块|片|个|台|套|pcs)?/gi,' ');
   out.mod=pick(/(?:总|整屏|显示|LED)?\s*模组(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|个|pcs)?/i,noAxis)
-   ||pick(/单元板(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|pcs)?/i,noSpare);
+   ||pick(/单元板(?:总数|数量|张数|块数)?\s*[:：=×*xX]?\s*(\d{1,6})\s*(?:张|块|片|pcs)?/i,noAxis);
  }
- if(!out.mod){
-  const hm=text.match(/水平模组(?:张数|数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
-  const vm=text.match(/垂直模组(?:张数|数|数量)?\s*[:：=]?\s*(\d{1,4})/i);
-  if(hm&&vm){const tot=Number(hm[1])*Number(vm[1]);if(tot>0&&tot<=100000)out.mod=String(tot);}
+ if(!out.mod&&!zeroSeen.has('mod')){
+  const grid=extractModuleGrid150(text);
+  const tot=Number(grid.moduleH)*Number(grid.moduleV);if(tot>0&&tot<=100000)out.mod=String(tot);
  }
  return out;
 }
@@ -882,6 +898,8 @@ async function recognize136(w,src,fallback){
    const partNotes=[];
    for(let j=0;j<nCols;j++){
     const info=colInfo[j],rh=(layout.rows[j][2]-layout.rows[j][0])/2;
+    if(info.hm>0&&info.hm<=99999)rows[j].moduleH=String(info.hm);
+    if(info.vm>0&&info.vm<=99999)rows[j].moduleV=String(info.vm);
     const screenMod=info.hm>0&&info.vm>0?info.hm*info.vm:0;
     const noteM=info.noteText.match(/(?:备[板品用]|数[量]?)\s*[:：=]?\s*(\d{1,4})/)||info.noteText.match(/(\d{1,4})\s*$/);
     const noteSp=noteM?Number(noteM[1]):-1;
@@ -909,6 +927,8 @@ async function recognize136(w,src,fallback){
     }
     totMod+=mod;totSpare+=spare;totPsu+=colPsu;totRx+=colRx;
     const segs=[];
+    if(rows[j].moduleH)segs.push('水平模组 '+rows[j].moduleH+' 张');
+    if(rows[j].moduleV)segs.push('垂直模组 '+rows[j].moduleV+' 张');
     if(mod)segs.push('模组 '+mod+'张'+(spare?' (+备板 '+spare+'张)':''));
     if(colPsu)segs.push('电源 '+colPsu+'个');
     if(colRx)segs.push('接收卡 '+colRx+'张');
@@ -924,21 +944,21 @@ async function recognize136(w,src,fallback){
  if(prepared?.cut136){
   const r=await w.recognize(prepared.cut136);
   const led=ledRows136(r.data.text);
-  if(led.length===prepared.count136)return {text:r.data.text,rows:led,parts150:extractParts150(r.data.text)};
+  if(led.length===prepared.count136)return {text:r.data.text,rows:applyModuleGrid150(led,r.data.text),parts150:extractParts150(r.data.text)};
  }
  const result=await w.recognize(prepared||c,{},{text:true,blocks:true});
  const text=result.data.text,led=ledRows136(text);
  if(led.length){
   if(prepared?.count136>led.length)for(let n=led.length;n<prepared.count136;n++)led.push({name:'缺失行待核对',w:'',h:'',unit:'mm',qty:'',kind136:'分屏表',review:true});
   if(result.data.confidence>=60)explicitSingleScreenCount149(text,led);
-  return {text,rows:led,parts150:extractParts150(text)}
+  return {text,rows:applyModuleGrid150(led,text),parts150:extractParts150(text)}
  }
- if(/采购成本分析|水平模组|垂直模组|LED\s*S[I1l]Z[E3]/i.test(text))return {text,rows:[],parts150:extractParts150(text)};
+ if(/采购成本分析|水平模组|垂直模组|LED\s*S[I1l]Z[E3]/i.test(text))return {text,rows:applyModuleGrid150([],text),parts150:extractParts150(text)};
  const physical=maskResolutionColumns149(text,result.data.blocks);
  const rows=sizes135(physical);
  if(result.data.confidence<60)rows.forEach(r=>r.qty='');
  else explicitSingleScreenCount149(text,rows);
- return {text,rows,parts150:extractParts150(text)}
+ return {text,rows:applyModuleGrid150(rows,text),parts150:extractParts150(text)}
 }
 // One local worker for new projects and the equipment photos on existing projects.
 const Screen135=(()=>{
@@ -1034,8 +1054,8 @@ const Screen135=(()=>{
   const active=document.activeElement,field=active?.dataset?.k,old=active?.closest('.item135'),current=old?old.ref135:null;
   const start=active?.selectionStart,end=active?.selectionEnd;
   const rowHTML=(r,i)=>{
-   const input=(k,l,placeholder)=>'<label>'+l+'<input data-k="'+k+'" value="'+esc(r[k])+'" placeholder="'+placeholder+'" '+(k==='name'?'maxlength="60"':'inputmode="'+(k==='qty'?'numeric':'decimal')+'"')+'></label>';
-   return '<div class="item135" data-i="'+i+'">'+input('name','屏幕名称','主屏')+input('w',r.unit==='in'?'对角线':'宽','宽')+(r.unit==='in'?'':input('h','高','高'))+'<label>单位<select data-k="unit">'+['','mm','cm','m','in'].map(u=>'<option value="'+u+'" '+(r.unit===u?'selected':'')+'>'+({mm:'mm',cm:'cm',m:'米',in:'英寸'}[u]||'待选')+'</option>').join('')+'</select></label>'+input('qty','数量','待填')+'<button type="button" aria-label="移除第'+(i+1)+'行" data-remove135="'+i+'">×</button>'+((r.kind136||existing&&r.picture)?'<small class="source136"></small>':'')+'</div>'
+   const input=(k,l,placeholder)=>'<label>'+l+'<input data-k="'+k+'" value="'+esc(r[k]??'')+'" placeholder="'+placeholder+'" '+(k==='name'?'maxlength="60"':'inputmode="'+(['qty','moduleH','moduleV'].includes(k)?'numeric':'decimal')+'"')+'></label>';
+   return '<div class="item135" data-i="'+i+'">'+input('name','屏幕名称','主屏')+input('w',r.unit==='in'?'对角线':'宽','宽')+(r.unit==='in'?'':input('h','高','高'))+'<label>单位<select data-k="unit">'+['','mm','cm','m','in'].map(u=>'<option value="'+u+'" '+(r.unit===u?'selected':'')+'>'+({mm:'mm',cm:'cm',m:'米',in:'英寸'}[u]||'待选')+'</option>').join('')+'</select></label>'+input('qty','数量','待填')+(r.picture?input('moduleH','水平模组','未识别')+input('moduleV','垂直模组','未识别'):'')+'<button type="button" aria-label="移除第'+(i+1)+'行" data-remove135="'+i+'">×</button>'+((r.kind136||existing&&r.picture)?'<small class="source136"></small>':'')+'</div>'
   };
   $('add135').hidden=all().length>0;
   const partsFields=j=>{
@@ -1125,6 +1145,7 @@ const Screen135=(()=>{
   }
   const k=e.target.dataset.k;if(!k)return;
   const r=list()[+e.target.closest('.item135').dataset.i];
+  if(['moduleH','moduleV'].includes(k)&&!/^\d{0,5}$/.test(e.target.value.trim())){e.target.value=r[k]||'';return;}
   r[k]=e.target.value.trim();if(k==='qty')r.assumed=false;if(rowSize(r))r.review=false;tally();
  });
  host.addEventListener('change',e=>{if(e.target.dataset.k==='unit')draw()});
@@ -1169,7 +1190,7 @@ const Screen135=(()=>{
    for(const [j,figure] of figurePlan150()){
     if(!j.stamp||known.has(j.stamp+':group')||[...known].some(k=>k.startsWith(j.stamp+':')))throw Error('图 '+j.id+' 的来源重复，未写入任何配置。');
     known.add(j.stamp+':group');
-    const screens=j.rows.map((x,i)=>{const v=rowSize(x);if(!v)throw Error('请补全或移除图 '+j.id+' 的第 '+(i+1)+' 行');return {name:x.name.trim(),model:v.model,quantity:v.quantity,origin:x.origin137}});
+    const screens=j.rows.map((x,i)=>{const v=rowSize(x);if(!v)throw Error('请补全或移除图 '+j.id+' 的第 '+(i+1)+' 行');return {name:x.name.trim(),model:v.model,quantity:v.quantity,origin:x.origin137,...Object.fromEntries(['moduleH','moduleV'].filter(k=>x[k]).map(k=>{if(!/^\d{1,5}$/.test(x[k])||+x[k]<=0)throw Error('水平、垂直模组必须为正整数');return [k,String(+x[k])] }))}});
     const imageGroup149={stamp:j.stamp,file:String(j.name||'设备清单').slice(0,240),screens,parts:Object.fromEntries(Object.entries(j.parts150||{}).filter(([,v])=>v!==''))};
     // The parent has no mixed-unit quantity; each child is the authoritative value.
     add({name:(figure+' · '+imageGroup149.file).slice(0,120),type:'其他',model:'同图设备配置',quantity:'',note:rc149ImageNote(imageGroup149)}, {imageGroup149,origin137:j.stamp+':group'});

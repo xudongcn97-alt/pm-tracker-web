@@ -169,7 +169,7 @@ function rc412Calc(v){if(v.type!=='LED')return null;const w=Number(v.width)*Numb
 // One immutable configuration per source image. Keep the extension outside legacy-normalized fields.
 function rc149ImageLines(g){
  const units={rxCard:['接收卡','张'],psu:['电源','个'],mod:['模组','张'],spareMod:['备用模组','张']};
- return [...g.screens.map(s=>s.name+' · '+s.model+' × '+s.quantity+' 块'),...Object.entries(units).filter(([k])=>Object.hasOwn(g.parts,k)).map(([k,[label,unit]])=>label+' '+g.parts[k]+' '+unit)];
+ return [...g.screens.map(s=>s.name+' · '+s.model+' × '+s.quantity+' 块'+(s.moduleH?' · 水平模组 '+s.moduleH+' 张':'')+(s.moduleV?' · 垂直模组 '+s.moduleV+' 张':'')),...Object.entries(units).filter(([k])=>Object.hasOwn(g.parts,k)).map(([k,[label,unit]])=>label+' '+g.parts[k]+' '+unit)];
 }
 function rc149ImageNote(g){
  const rows=rc149ImageLines(g),text=rows.join('；');
@@ -180,7 +180,8 @@ function rc149ImageNote(g){
 function rc149CheckImage(g){
  if(!l5Obj(g)||!/^([0-9a-f]{16})$/.test(g.stamp)||typeof g.file!=='string'||!g.file.length||g.file.length>240||!Array.isArray(g.screens)||!l5Obj(g.parts)||(!g.screens.length&&!Object.keys(g.parts).length))throw Error('同图设备配置异常');
  const ids=new Set();for(const x of g.screens){
-  if(!l5Obj(x)||typeof x.name!=='string'||!x.name.trim()||x.name.length>120||typeof x.model!=='string'||!x.model.trim()||x.model.length>160||typeof x.quantity!=='string'||!/^\d{1,4}$/.test(x.quantity)||!(+x.quantity>0)||typeof x.origin!=='string'||!x.origin.startsWith(g.stamp+':')||!/^\d+$/.test(x.origin.slice(17))||ids.has(x.origin))throw Error('同图屏幕明细异常');ids.add(x.origin)
+  if(!l5Obj(x)||typeof x.name!=='string'||!x.name.trim()||x.name.length>120||typeof x.model!=='string'||!x.model.trim()||x.model.length>160||typeof x.quantity!=='string'||!/^\d{1,4}$/.test(x.quantity)||!(+x.quantity>0)||typeof x.origin!=='string'||!x.origin.startsWith(g.stamp+':')||!/^\d+$/.test(x.origin.slice(17))||ids.has(x.origin))throw Error('同图屏幕明细异常');ids.add(x.origin);
+  for(const k of ['moduleH','moduleV'])if(Object.hasOwn(x,k)&&(typeof x[k]!=='string'||!/^\d{1,5}$/.test(x[k])||+x[k]<=0))throw Error('水平、垂直模组必须为正整数');
  }
  for(const [k,v] of Object.entries(g.parts))if(!['rxCard','psu','mod','spareMod'].includes(k)||typeof v!=='string'||!/^\d{1,6}$/.test(v))throw Error('同图配件明细异常');
 }
@@ -392,7 +393,8 @@ function rc149EditGroup(host,g,label){
   tag.appendChild(inp);parent.appendChild(tag)
  };
  g.screens.forEach((s,i)=>{const row=document.createElement('div');row.className='grid2';
-  field(row,'屏幕 '+(i+1)+' 名称',s.name,t=>s.name=t);field(row,'规格',s.model,t=>s.model=t);field(row,'数量（块）',s.quantity,t=>s.quantity=t,true);box.appendChild(row)
+  field(row,'屏幕 '+(i+1)+' 名称',s.name,t=>s.name=t);field(row,'规格',s.model,t=>s.model=t);field(row,'数量（块）',s.quantity,t=>s.quantity=t,true);
+  for(const [key,label] of [['moduleH','水平模组（张）'],['moduleV','垂直模组（张）']])field(row,label,s[key],t=>{if(t==='')delete s[key];else s[key]=t},true);box.appendChild(row)
  });
  const parts=document.createElement('div');parts.className='grid2';
  for(const [k,l] of Object.entries({rxCard:'接收卡（张）',psu:'电源（个）',mod:'模组（张）',spareMod:'备用模组（张）'}))field(parts,l,g.parts[k],t=>{if(t==='')delete g.parts[k];else g.parts[k]=t},true);
