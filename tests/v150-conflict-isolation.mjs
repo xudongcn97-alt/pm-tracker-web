@@ -23,3 +23,33 @@ const deletion=structuredClone(right);deletion.deleted=['qa|2'];assert.equal(c.p
 const one=c.reconcile105(base,base,right,new Map());assert.equal(one.issues.length,2,'one side unchanged still cannot overwrite immutable version');
 assert.ok(c.hasImmutableConflict150(base,right));
 console.log('PASS: immutable IDs atomic, two conflicts isolated, unrelated fields combined, missing anchor and deletion blocked');
+// Independent additions and images must preserve both original sides and all IDs.
+vm.runInContext(part('function eligibleExistingKeys150(', 'let partialSeen150='),c);
+const makeP=(id,no,proj)=>({_id:id,no,proj,entries:[]});
+const l2=structuredClone(left),r2=structuredClone(right),p1=makeP(101,'QA-NEW1','新增甲'),p2=makeP(102,'QA-NEW2','新增乙');
+l2.projects.push(p1);r2.projects.push(p2);l2.seq=1;r2.seq=2;l2.fields.L101={city:'新城市'};
+l2.rc412Configs.fixture3={id:'fixture3',projectKey:'L101',data:{name:'新设备'}};
+l2.ledger.devices={add:[{id:'nind1',projectUnlinked:'1',model:'设备A'},{id:'nlink1',projectKey:'L101',model:'设备B'},{id:'nblock1',projectKey:'qa|1',model:'冲突项目'}]};
+const rm2=c.reconcile105(base,l2,r2,new Map()),ptext=c.planPartial150(base,l2,r2,rm2.data,rm2.issues,['qa|1','qa|2','L101']);
+const pa=c.planAdditions150(base,l2,r2,ptext,['qa|2','L101'],[]);
+assert.ok(equal105(pa.cloud.projects.map(x=>x._id).sort(),[101,102]));assert.ok(equal105(pa.here.projects.map(x=>x._id).sort(),[101,102]));
+assert.ok(pa.cloud.rc412Configs.fixture3);assert.ok(pa.cloud.ledger.devices.add.some(x=>x.id==='nind1'));assert.ok(!pa.cloud.ledger.devices.add.some(x=>x.id==='nblock1'));
+assert.ok(equal105(pa.cloud.rc412Configs.fixture1,right.rc412Configs.fixture1));
+const r3={...r2,projects:[makeP(102,'QA-NEW1','重号')]}, rm3=c.reconcile105(base,l2,r3,new Map());
+const collide=c.planAdditions150(base,l2,r3,c.planPartial150(base,l2,r3,rm3.data,rm3.issues,['qa|2']),['qa|2'],[]);
+assert.ok(!collide.cloud.projects.some(x=>x._id===101),'same display number must not synthesize a match');
+const a={pkey:'qa|2',kind:'equip',ts:1,name:'old'},b={pkey:'qa|2',kind:'equip',ts:2,name:'new'},n={pkey:'L101',kind:'equip',ts:3,name:'newentity'},z={pkey:'qa|1',kind:'equip',ts:4,name:'blocked'};
+const mk=(l,r,lh,rh,baseHashes)=>c.planAppendedImages150(l,r,lh,rh,new Set(['qa|2','L101']),new Set(['L101']),baseHashes);
+const ok=mk([a,b,n,z],[a],['A','B','N','Z'],['A'],['A']);assert.ok(equal105(ok.ch,['A','B','N']));assert.equal(ok.cloudAdded,2);
+const deleted=mk([a,b,n,z],[],['A','B','N','Z'],[],['A']);assert.ok(equal105(deleted.ch,['N']),'missing old image may be a deletion; never resurrect');
+const legacy=mk([a,b,n],[a],['A','B','N'],['A'],null);assert.ok(equal105(legacy.ch,['A','N']),'legacy anchor only permits newly-created entity attachments');
+const dup=mk([a,b],[a,{...b}],['A','B'],['A','OTHER'],['A']);assert.equal(dup.cloudAdded,0);assert.equal(dup.hereAdded,0);
+console.log('PASS independent new entities, stable IDs, number collision, reference isolation, append-only images, deletion and unknown-baseline protection');
+// Metadata-only checks during an unresolved review: no full sync read without change.
+const idle={partialPing150:false,syncBusy:false,syncState:{partial150:true},partialSeen150:3,scGeneration:3,waiting103:false,scConnected:true,scRemote:{row:{rowts:5}},SYNC_FILE:'pm_data.json',document:{hidden:false,getElementById:()=>null},window:{pmOffice:{api:{meta:async()=>[{name:'pm_data.json',ts:5}]}}},calls:0};
+idle.start103=async()=>{idle.calls++};
+vm.createContext(idle);vm.runInContext(part('async function partialIdleCheck150(', 'let activeUntil151='),idle);
+await idle.partialIdleCheck150();assert.equal(idle.calls,0);
+idle.window.pmOffice.api.meta=async()=>[{name:'pm_data.json',ts:6}];await idle.partialIdleCheck150();assert.equal(idle.calls,1);
+idle.scGeneration=4;await idle.partialIdleCheck150();assert.equal(idle.calls,2);
+console.log('PASS partial idle metadata fast path and changed local/cloud state trigger');

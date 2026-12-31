@@ -1250,7 +1250,7 @@ async function isUnmodifiedSeed105(local){
 
 function remember105(){
  if(scMode!=='cloud'||!syncState.aligned||!scRemote?.data||syncState.base!==scRemote.token||known105===syncState.base)return;
- const snap={token:syncState.base,localSig:syncState.local||'',at:Date.now(),data:l5Clone(scRemote.data.store)};
+ const snap={token:syncState.base,localSig:syncState.local||'',at:Date.now(),data:l5Clone(scRemote.data.store),imageManifest:l5Clone(scRemote.data.imgManifest||[]),imageHash:scRemote.data.rc47ImageHash||''};
  memAnchor105=snap;known105=syncState.base;
  syncMetaPut144('anchor105',snap).then(ok=>{
   if(ok){try{localStorage.removeItem(SYNC_KEY+'.anchor105');}catch{}}
@@ -1399,13 +1399,118 @@ function planPartial150(base,left,right,merged,issues,known){
  }
  return {cloud,here,keys:[...keys],blocked:[...blocked]};
 }
-let partialSeen150=-1,partialNext150=0,partialFull150=0;
-async function getPartialAnchor150(base){
- if(!base||!syncState.partial150)return base;
- let x;try{x=JSON.parse(localStorage.getItem(SYNC_KEY+'.partialAnchor150')||'null')}catch{};if(!x||x.token!==syncState.base)x=await syncMetaGet144('partialAnchor150');
- if(!x||x.token!==syncState.base||!l5Obj(x.data))return base;
- return x.data
+// Add-only closure for independent entities. No old record is replaced or renumbered.
+function eligibleExistingKeys150(base,left,right,known){
+ return known.filter(key=>{
+  if(!/^L\d+$/.test(key))return true;
+  const get=s=>(s.projects||[]).find(p=>'L'+p._id===key),a=get(base),b=get(left),c=get(right);
+  return !!a&&!!b&&!!c&&a.no===b.no&&a.no===c.no&&a.proj===b.proj&&a.proj===c.proj;
+ })
 }
+function planAdditions150(base,left,right,plan,known,identity=[]){
+ const both=[left,right],cloud=plan.cloud,here=plan.here,blocked=new Set(plan.blocked);
+ const allowed=new Set(eligibleExistingKeys150(base,left,right,known).filter(k=>!blocked.has(k))),newKeys=new Set(),newCfgs=[],newRows=[],imageKeys=new Set(),freshKeys=new Set(),freshRows=[];
+ const existing=s=>new Map((s.projects||[]).map(p=>['L'+p._id,p]));
+ const bm=existing(base),lm=existing(left),rm=existing(right);
+ const normalized=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+ const all=[...lm.values(),...rm.values(),...identity];
+ const collision=p=>all.some(q=>String(q._id??'')!==String(p._id)&&
+   (normalized(p.no)&&normalized(p.no)===normalized(q.no)||normalized(p.proj)&&normalized(p.proj)===normalized(q.proj)));
+ for(const [key,p] of new Map([...lm,...rm])){
+  if(bm.has(key)||blocked.has(key)||!Number.isSafeInteger(p._id)||p._id<1||!p.no||!p.proj||collision(p)||Object.values(p.imgs||{}).some(v=>!Array.isArray(v)||v.length))continue;
+  const a=lm.get(key),b=rm.get(key);
+  if(a&&b&&!equal105(a,b))continue;
+  // Project maps may carry history from a prior deleted/colliding ID. Reject ambiguity.
+  if(partialRoots150.some(root=>base[root]?.[key]!==undefined||
+     a&&b&&left[root]?.[key]!==undefined&&right[root]?.[key]!==undefined&&!equal105(left[root][key],right[root][key])))continue;
+  if(Object.values(base.rc412Configs||{}).some(x=>x.projectKey===key))continue;
+  const row=a||b;
+  for(const s of [cloud,here]){
+   if(!s.projects.some(x=>'L'+x._id===key))s.projects.push(l5Clone(row));
+   s.seq=Math.max(s.seq||0,left.seq||0,right.seq||0);
+   for(const root of partialRoots150){
+    const v=left[root]?.[key]??right[root]?.[key];if(v===undefined)continue;
+    (s[root]??={})[key]=l5Clone(v);
+   }
+  }
+  allowed.add(key);newKeys.add(key);imageKeys.add(key);if(!a||!b)freshKeys.add(key);
+ }
+ // Only append immutable versions for newly accepted projects, never alter an existing version.
+ const cs=[left.rc412Configs||{},right.rc412Configs||{}];
+ for(const [id,v] of Object.entries({...cs[0],...cs[1]})){
+  if(!newKeys.has(v.projectKey)||base.rc412Configs?.[id]||cs[0][id]&&cs[1][id]&&!equal105(cs[0][id],cs[1][id]))continue;
+  if(cs[0][id]&&cs[0][id].projectKey!==v.projectKey||cs[1][id]&&cs[1][id].projectKey!==v.projectKey)continue;
+  if(cloud.rc412Configs?.[id]&&!equal105(cloud.rc412Configs[id],v)||here.rc412Configs?.[id]&&!equal105(here.rc412Configs[id],v))continue;
+  (cloud.rc412Configs??={})[id]=l5Clone(v);(here.rc412Configs??={})[id]=l5Clone(v);newCfgs.push(id);
+ }
+ for(const key of newKeys)for(const v of cs.flatMap(x=>Object.values(x)).filter(x=>x.projectKey===key)){
+  if(!equal105(cloud.rc412Configs?.[v.id],v)||!equal105(here.rc412Configs?.[v.id],v))throw Error('新增项目配置不完整，保留等待核对');
+ }
+ // Closed-over refs must match both sides. Independent ledger entries stay independent.
+ const buckets=s=>s.ledger||{};
+ function matchesRefs(row){
+  if(!row.rc412Items)return true;
+  try{return JSON.parse(row.rc412Items).every(i=>{
+    if(!i.rc412Ref)return true;
+    const r=i.rc412Ref,a=cloud.rc412Configs?.[r.versionId],b=here.rc412Configs?.[r.versionId];
+    return !!a&&!!b&&equal105(a,b)&&a.projectKey===row.projectKey&&a.projectKey===r.projectKey;
+  })}catch{return false}
+ }
+ const ledSeen=new Map();
+ for(const s of [base,...both])for(const [tab,b] of Object.entries(buckets(s)))for(const row of b.add||[]){
+  const set=ledSeen.get(row.id)||new Set();set.add(tab);ledSeen.set(row.id,set)
+ }
+ const occupied=(s,tab,id)=>['patch','del','pin','done','doneEvents'].some(k=>Object.hasOwn(buckets(s)[tab]?.[k]||{},id));
+ for(const tab of ['devices','stock']){
+  const b=buckets(base)[tab]||{},l=buckets(left)[tab]||{},r=buckets(right)[tab]||{};
+  const lm=new Map((l.add||[]).map(x=>[x.id,x])),rm=new Map((r.add||[]).map(x=>[x.id,x]));
+  for(const [id,row] of new Map([...lm,...rm])){
+   if(!/^n[a-z0-9]+$/i.test(id)||ledSeen.get(id)?.size!==1||[base,...both].some(s=>occupied(s,tab,id)))continue;
+   const a=lm.get(id),c=rm.get(id),prior=(b.add||[]).find(x=>x.id===id);
+   if(a&&c&&!equal105(a,c)||prior&&(!a||!c||!equal105(prior,a)))continue;
+   if(row.projectKey&&!allowed.has(row.projectKey)||row.projectUnlinked==='1'&&row.projectKey||!matchesRefs(row))continue;
+   // A prior record is only eligible for new vouchers when unchanged on both sides.
+   if(prior){imageKeys.add('lg:'+id);continue}
+   for(const s of [cloud,here]){
+    const q=(s.ledger??={})[tab]??={};q.add??=[];
+    if(!q.add.some(x=>x.id===id))q.add.push(l5Clone(row));
+   }
+   imageKeys.add('lg:'+id);newRows.push({tab,id});if(!a||!c)freshRows.push('lg:'+id);
+  }
+ }
+ return {cloud,here,newKeys:[...newKeys],newCfgs,newRows,allowed:[...allowed],imageKeys:[...imageKeys],freshKeys:[...freshKeys],freshRows};
+}
+function imageIdentity150(row){return JSON.stringify([row.pkey,row.kind,row.sig||'',row.ts||0,row.name||''])}
+function planAppendedImages150(left,right,lh,rh,eligible,newEntities,baseHashes){
+ // Missing base image means somebody may have deleted it. Do not resurrect it automatically.
+ const verifiedBase=Array.isArray(baseHashes)&&baseHashes.every(h=>lh.includes(h)&&rh.includes(h));
+ const can=row=>newEntities.has(row.pkey)||verifiedBase&&eligible.has(row.pkey);
+ const allowedNew=(row,h,target,hashes)=>can(row)&&!hashes.includes(h)&&!target.some(x=>imageIdentity150(x)===imageIdentity150(row));
+ const cloud=right.slice(),here=left.slice(),ch=rh.slice(),hh=lh.slice();
+ left.forEach((row,i)=>{if(allowedNew(row,lh[i],cloud,ch)){cloud.push(row);ch.push(lh[i]);}});
+ right.forEach((row,i)=>{if(allowedNew(row,rh[i],here,hh)){here.push(row);hh.push(rh[i]);}});
+ return {cloud,here,ch,hh,cloudAdded:ch.length-rh.length,hereAdded:hh.length-lh.length};
+}
+async function originalImageHashes150(anchor){
+ const m=anchor?.imageManifest,h=anchor?.imageHash;
+ if(!Array.isArray(m)||!h||!m.every(x=>x.n===1&&/^pm_img_v102_[0-9a-f]{64}(_[0-9]+)?\.json$/.test(x.f))||new Set(m.map(x=>x.f)).size!==m.length)return null;
+ const hashes=m.map(x=>x.f.slice(12,76)).sort();
+ return await scHash(hashes)===h?hashes:null;
+}
+
+let partialSeen150=-1,partialNext150=0,partialFull150=0;
+async function partialShadow150(){
+ if(!syncState.partial150)return null;
+ let x;try{x=JSON.parse(localStorage.getItem(SYNC_KEY+'.partialAnchor150')||'null')}catch{};if(!x||x.token!==syncState.base)x=await syncMetaGet144('partialAnchor150');
+ if(!x||x.token!==syncState.base||!l5Obj(x.data)||typeof x.digest!=='string')return null;
+ try{l5Validate(x.data)}catch{return null}
+ if(Object.hasOwn(x,'imageHashes')){
+  if(x.imageHashes!==null&&(!Array.isArray(x.imageHashes)||x.imageHashes.some(h=>!/^([0-9a-f]{64})$/.test(h))))return null;
+  return await scHash([x.data,x.imageHashes])===x.digest?x:null;
+ }
+ return await scHash(x.data)===x.digest?{...x,imageHashes:null}:null;
+}
+async function getPartialAnchor150(base){return base&&await partialShadow150().then(x=>x?.data||base)}
 async function verifiedCheckpoint150(key,snap){
  let ok=await syncMetaPut144(key,snap);
  if(ok){if(!equal105(await syncMetaGet144(key),snap))throw Error('本机恢复副本回读不一致，未确认同步');try{localStorage.removeItem(SYNC_KEY+'.'+key)}catch{};return;}
@@ -1418,9 +1523,9 @@ async function verifiedCheckpoint150(key,snap){
 async function partialSync150(remote,local,originalBase,base,cloud,merged,issues){
  // Require a verified common base, not a template used to guess a first-time merge.
  if(!originalBase||!base||!syncState.base||!syncState.local)return null;
- const anchor=memAnchor105?.token===syncState.base?memAnchor105:await syncMetaGet144('anchor105');
+ let anchor=memAnchor105?.token===syncState.base?memAnchor105:await syncMetaGet144('anchor105');
  let trusted=anchor?.token===syncState.base&&equal105(Object.assign(STORE_BASE(),anchor.data),originalBase);
- if(!trusted){try{const x=JSON.parse(localStorage.getItem(SYNC_KEY+'.anchor105')||'null');trusted=x?.token===syncState.base&&equal105(Object.assign(STORE_BASE(),x.data),originalBase)}catch{}}
+ if(!trusted){try{const x=JSON.parse(localStorage.getItem(SYNC_KEY+'.anchor105')||'null');trusted=x?.token===syncState.base&&equal105(Object.assign(STORE_BASE(),x.data),originalBase);if(trusted)anchor=x}catch{}}
  if(!trusted)return null;
  const groups=DATA.map(r=>[r.k,...(r.aliasKeys||[])].filter(Boolean));
  const issueKeys=issues.map(x=>partialProject150(x,local.data,cloud));
@@ -1431,45 +1536,63 @@ async function partialSync150(remote,local,originalBase,base,cloud,merged,issues
  // This marker never means synced; older clients still see auto=false and the old anchor.
  syncState.partial150=true;syncState.auto=false;syncState.aligned=false;syncState.pending102=true;scSave();
  partialNext150=Date.now()+5000;
- if(!plan.keys.length){partialSeen150=local.g;return null}
- rc418Guard(cloud,plan.cloud);rc414Protect(cloud,plan.cloud);quickProtect(cloud,plan.cloud);
- rc418Guard(local.data,plan.here);rc414Protect(local.data,plan.here);quickProtect(local.data,plan.here);
- await deltaImages(remote,local); // verify remote manifest; do not upload or alter it
+ // Expand only additive, identity-safe records; if closure validation fails, retain the original text-only plan.
+ let ext;
+ function validate(p){rc418Guard(cloud,p.cloud);rc414Protect(cloud,p.cloud);quickProtect(cloud,p.cloud);rc418Guard(local.data,p.here);rc414Protect(local.data,p.here);quickProtect(local.data,p.here)}
+ try{ext=planAdditions150(base,local.data,cloud,{...plan,cloud:l5Clone(plan.cloud),here:l5Clone(plan.here)},[...new Set(known)],(typeof RAW==='undefined'?[]:RAW));validate(ext)}catch(e){rc410Log('sync','ADD_GUARD');ext={cloud:plan.cloud,here:plan.here,newKeys:[],newCfgs:[],newRows:[],allowed:eligibleExistingKeys150(base,local.data,cloud,known),imageKeys:[],freshKeys:[],freshRows:[]};validate(ext)}
+ if(!plan.keys.length&&!ext.newKeys.length&&!ext.newRows.length&&remote.data.rc47ImageHash===await scHash(local.ih)){partialSeen150=local.g;return null}
+ const parts=[],remoteImages=await deltaImages(remote,local,parts),lh=await scImageHashes(local.images),rh=await scImageHashes(remoteImages);
+ const freshEntities=new Set([...ext.freshKeys,...ext.freshRows]);
+ // Keep a new OCR image with its device configuration. If that project's version histories still differ, no image-only append.
+ const byProject=(s,key)=>Object.fromEntries(Object.entries(s.rc412Configs||{}).filter(([,v])=>v.projectKey===key));
+ const eligible=new Set([...ext.allowed.filter(key=>equal105(byProject(ext.cloud,key),byProject(ext.here,key))),...ext.imageKeys.filter(key=>key.startsWith('lg:'))]);
+ const originalHashes=await originalImageHashes150(anchor),shadow=await partialShadow150();
+ const baseHashes=originalHashes?Array.from(new Set([...originalHashes,...(shadow?.imageHashes||[])])):null;
+ const imgPlan=planAppendedImages150(local.images,remoteImages,lh,rh,eligible,freshEntities,baseHashes);
+ if(!plan.keys.length&&!ext.newKeys.length&&!ext.newRows.length&&!imgPlan.cloudAdded&&!imgPlan.hereAdded){partialSeen150=local.g;return null}
  await sc22Check(remote,local);
  const snap={at:Date.now(),data:local.data,cloud,token:remote.token,images:local.ih,cloudManifest:remote.data.imgManifest};
  const cp='partial150.'+await scHash([local.signature,remote.token]);
  await verifiedCheckpoint150(cp,snap);
  scStill(local);
  let verified=remote;
- if(!equal105(cloud,plan.cloud)){
-  const ts=Math.max(Date.now(),Number(remote.row?.rowts||0)+1,Number(remote.data.ts||0)+1);
+ if(!equal105(cloud,ext.cloud)||imgPlan.cloudAdded){
+  const ts=Math.max(Date.now(),Number(remote.row?.rowts||0)+1,Number(remote.data.ts||0)+1),rev='RC414_'+scId();
   const backupRef=await sc101Backup(rc415AttachConfigManifest(remote.data,true),ts);
   scStill(local);
-  const payload={...remote.data,rev:'RC414_'+scId(),ts,device:APP_VER,store:plan.cloud,
-   counts:{...remote.data.counts,projects:plan.cloud.projects.length},rc415ConfigManifest:rc415ConfigManifest(plan.cloud)};
+  const img=imgPlan.cloudAdded?await scWriteImages({images:imgPlan.cloud,ih:imgPlan.ch.slice().sort()},remote,rev,ts,{parts,images:remoteImages}):{manifest:remote.data.imgManifest,ih:remote.data.rc47ImageHash};
+  scStill(local);
+  const payload={...remote.data,rev,ts,device:APP_VER,store:ext.cloud,imgManifest:img.manifest,rc47ImageHash:img.ih,
+   counts:{...remote.data.counts,projects:ext.cloud.projects.length,images:imgPlan.cloud.length},rc415ConfigManifest:rc415ConfigManifest(ext.cloud)};
   await sc22Check(remote,local);await scCAS(remote.row,payload);
   verified=await scRemoteRead();
   if(!equal105(verified.data,payload))throw Error('部分同步回读未确认，将重新检查');
-  // The exact immutable image directory was checked before the CAS.
+  if(imgPlan.cloudAdded){const imgs=await deltaImages(verified,{images:imgPlan.cloud,ih:imgPlan.ch.slice().sort()});if(await scHash((await scImageHashes(imgs)).sort())!==await scHash(imgPlan.ch.slice().sort()))throw Error('部分影像回读校验失败')}
   try{localStorage.setItem(SYNC_KEY+'.verifiedBackup',JSON.stringify(backupRef))}catch{}
   rc410Log('sync','PARTIAL_VERIFIED');
  }
  scStill(local);
  if((await scRemoteRead()).token!==verified.token)throw Error('云端版本变化，请重新核对');
  scStill(local);
- if(!equal105(local.data,plan.here)){
+ if(imgPlan.hereAdded){await l5ImportImages(imgPlan.here.slice(local.images.length));await reloadImgs();const have=(await scImageHashes(await l6FreshImages(true))).sort();if(!equal105(have,imgPlan.hh.slice().sort()))throw Error('本机影像追加核验失败；原记录仍保留')}
+ scStill(local);
+ if(!equal105(local.data,ext.here)){
   const prev=store;syncMute47=true;
-  try{store=l5Clone(plan.here);if(!saveStore()){store=prev;throw Error('本机保存失败，已保留恢复副本')}rebuild();render()}
+  try{store=l5Clone(ext.here);if(!saveStore()){store=prev;throw Error('本机保存失败，已保留恢复副本')}rebuild();render()}
   finally{syncMute47=false}
  }
- // Advance only the agreed text keys in a separate, verified shadow anchor.
- // Never alter the original cloud token or the blocked version IDs.
+ // Advance only agreed keys and fully copied new entities. The original anchor remains unchanged.
  const projected=l5Clone(base);
- for(const key of plan.keys)for(const root of partialRoots150){
-  const v=plan.cloud[root]?.[key];if(v===undefined||!equal105(v,plan.here[root]?.[key]))continue;
+ for(const key of [...new Set([...plan.keys,...ext.newKeys])])for(const root of partialRoots150){
+  const v=ext.cloud[root]?.[key];if(v===undefined||!equal105(v,ext.here[root]?.[key]))continue;
   if(!projected[root])projected[root]={};projected[root][key]=l5Clone(v);
  }
- await verifiedCheckpoint150('partialAnchor150',{token:syncState.base,data:projected});
+ for(const key of ext.newKeys){const p=ext.cloud.projects.find(x=>'L'+x._id===key);if(p&&!projected.projects.some(x=>x._id===p._id))projected.projects.push(l5Clone(p))}
+ projected.seq=Math.max(projected.seq||0,ext.cloud.seq||0,ext.here.seq||0);
+ for(const id of ext.newCfgs)(projected.rc412Configs??={})[id]=l5Clone(ext.cloud.rc412Configs[id]);
+ for(const {tab,id} of ext.newRows){const v=ext.cloud.ledger[tab].add.find(x=>x.id===id),b=(projected.ledger??={})[tab]??={};b.add??=[];if(v&&!b.add.some(x=>x.id===id))b.add.push(l5Clone(v))}
+ const imageHashes=originalHashes?Array.from(new Set([...baseHashes,...imgPlan.ch.filter(h=>imgPlan.hh.includes(h))])).sort():null;
+ await verifiedCheckpoint150('partialAnchor150',{token:syncState.base,data:projected,imageHashes,digest:await scHash([projected,imageHashes])});
  scRemote=verified;partialSeen150=scGeneration;
  syncMetaPrune144('partial150.',5).catch(()=>{});
  scStatus='其他项目资料已核对，冲突记录仍保留';
@@ -1754,7 +1877,7 @@ function choices105(body){
 
 function state103(){
  if(lite05Unsaved||lsStale||!lsOK)return ['本机保存失败','本机写入未通过，请先下载备份。','#ad482b'];
- if(conflict103||review105||syncState.partial150)return ['有同步冲突',syncState.partial150?'冲突记录两端保留；其他安全项目资料可继续核对。':'两端记录已保留，核对后才会同步。','#ad482b'];
+ if(conflict103||review105||syncState.partial150)return ['有同步冲突',syncState.partial150?'冲突记录两端保留；其他安全记录及新增影像可继续核对。':'两端记录已保留，核对后才会同步。','#ad482b'];
  if(syncState.pending102){
   if(navigator.onLine!==false&&scErr&&syncState.auto&&quickNext>Date.now())return ['本机已存 · 重试中','网络暂时异常，已保留本机修改，将自动重试。','#996000'];
   const hint=navigator.onLine===false?'离线：改动仍在本机，联网后再核对。':scErr?'云端未确认：'+scErr:syncBusy?'正在上传并回读云端，确认前请保留此设备。':'已写入本机，等待云端确认。';
@@ -1869,7 +1992,7 @@ try{const a=JSON.parse(localStorage.getItem(SYNC_KEY+'.log150')||'[]');if(Array.
 function rc410Log(module,code){rc410Events.push({ts:new Date().toISOString(),module,code});if(rc410Events.length>100)rc410Events.shift();if(module==='sync'){try{localStorage.setItem(SYNC_KEY+'.log150',JSON.stringify(rc410Events.filter(x=>x.module==='sync').slice(-40)))}catch{}}}
 function syncLog150(body){
  const details=document.createElement('details');const label=document.createElement('summary');label.textContent='最近同步记录';details.className='note106';details.append(label);
- const map={START:'开始核对',END:'操作结束',RETRY_NETWORK:'网络异常，等待重试',RETRY_CAS:'云端版本变化，重新核对',WAIT_EDIT:'编辑中，等待安全保存',REVIEW_REQUIRED:'保留冲突，待核对',GUARD_STOP:'保护性停止',PARTIAL_VERIFIED:'独立项目资料已回读',CONFLICT_BACKUP_EXPORTED:'云端核对备份已下载'};
+ const map={START:'开始核对',END:'操作结束',RETRY_NETWORK:'网络异常，等待重试',RETRY_CAS:'云端版本变化，重新核对',WAIT_EDIT:'编辑中，等待安全保存',REVIEW_REQUIRED:'保留冲突，待核对',GUARD_STOP:'保护性停止',PARTIAL_VERIFIED:'独立项目记录已回读',ADD_GUARD:'关联保护：仅核对安全文字资料',CONFLICT_BACKUP_EXPORTED:'云端核对备份已下载'};
  for(const x of rc410Events.filter(v=>v.module==='sync').slice(-12).reverse()){const p=document.createElement('div');p.textContent=new Date(x.ts).toLocaleString('zh-CN',{hour12:false})+' · '+(map[x.code]||x.code);details.append(p)}
  body.append(details);
 }
@@ -1883,6 +2006,18 @@ function rc410DirectoryPanel(body){const auto=body.querySelector('.autoRow');if(
 setInterval(()=>{if(davCfg.auto&&davChecked&&!syncBusy&&!davBusy&&!dirPending&&document.visibilityState!=='hidden')davRun(()=>davWrite(true),true);},60000);
 
 // A single pending marker coalesces changes. Always re-read the latest snapshot.
+let partialPing150=false;
+async function partialIdleCheck150(){
+ if(partialPing150||syncBusy||!syncState.partial150)return;
+ if(partialSeen150!==scGeneration||waiting103||!scConnected||!scRemote?.row)return start103();
+ partialPing150=true;
+ try{
+  const rows=await window.pmOffice.api.meta([SYNC_FILE]);
+  if(rows.length===1&&rows[0].name===SYNC_FILE&&rows[0].ts===scRemote?.row?.rowts&&partialSeen150===scGeneration&&!waiting103)return;
+ }catch(e){/* Full read reports an actual network or integrity error. */}
+ finally{partialPing150=false}
+ if(syncState.partial150&&!syncBusy&&!document.hidden&&!document.getElementById('syncModal')?.classList.contains('on'))return start103();
+}
 let activeUntil151=Date.now()+30000, nextPoll151=0;
 function active151(){activeUntil151=Date.now()+30000}
 window.addEventListener('pointerdown',active151,{passive:true});
@@ -1895,7 +2030,7 @@ setInterval(()=>{
  if(now<quickNext)return;
  if(syncState.partial150&&!lsStale&&!lite05Unsaved&&!document.getElementById('syncModal')?.classList.contains('on')){
   if(now>=partialNext150&&(partialSeen150!==scGeneration||waiting103||now>=partialFull150)&&!lite05ImportBusy&&!lite06ExportBusy&&!l6HasDraft()&&!rc45FormActive()&&!String(document.getElementById('nText')?.value||'').trim()){
-   partialNext150=now+5000;partialFull150=now+15000;start103()
+   partialNext150=now+5000;partialFull150=now+15000;partialIdleCheck150()
   }
   return
  }
