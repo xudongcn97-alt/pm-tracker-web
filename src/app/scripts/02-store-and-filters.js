@@ -608,9 +608,9 @@ function wbActsHTML(){
     {k:'a-fix',   v:'v-red',   name:'催师傅', val:fixN,   cross:crossOf('维修'),
       sub:'全部维修单 · 超线＝距上次更新超 48 小时'},
     {k:'a-sign',  v:'v-amber', name:'催验收', val:waitN,  cross:crossOf('已安装待验收'),
-      sub:'全部待验收 · 超线＝停滞超 45 天'},
+      sub:'全部待验收 · 超线＝缺单或停滞 ≥45 天'},
     {k:'a-start', v:'v-dark',  name:'定进场', val:startN, cross:crossOf('跟进施工'),
-      sub:'全部跟进施工 · 超线＝停滞超 45 天'},
+      sub:'全部跟进施工 · 超线＝停滞 ≥45 天'},
     {k:'a-done',  v:'v-light', name:'归档',   val:doneN,  cross:null,
       sub:'全部已完成 · 可批量归档'}
   ];
