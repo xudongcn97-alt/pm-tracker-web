@@ -73,7 +73,7 @@ vm.runInContext(get(gallery,'function ov150EquipSummary(','function ov150PhoneOf
 const msg=c.buildProjectShareText150(Object.assign(p,{city:'演示',proj:'合成样例'}),'shipping');assert.equal((msg.match(/接收卡 8 张/g)||[]).length,1);assert.ok(msg.includes('图一')&&msg.includes('图二'));
 const led=src(dir+'03-render-and-ledger.js');
 vm.runInContext(get(led,'function rc419Install(','function rc414Bind(')+get(led,'function rc414ConfigRefSpec(','function rc414ConfigEventsFor('),c);
-assert.ok(c.rc419Install(p).includes('备用模组 3 张'));assert.ok(!c.rc419Install(p).includes('配置数量 1'));assert.ok(c.rc414ConfigRefSpec(vv[1].data).includes('接收卡 8 张'));
+assert.match(c.rc419Install(p),/备用模组<\/small><b>3<\/b><small>张/);assert.ok(!c.rc419Install(p).includes('配置数量</span><strong>1'));assert.ok(c.rc414ConfigRefSpec(vv[1].data).includes('接收卡 8 张'));
 console.log('PASS per-image manual correction, shipping copy without double counting, install view and ledger reference detail');
 
 // Same millisecond, descending IDs, then a different key order after sync.

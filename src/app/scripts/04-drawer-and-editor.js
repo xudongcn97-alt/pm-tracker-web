@@ -1469,6 +1469,14 @@ function display150Field(label, value, empty, kind, copyVal, copyTitle){
   const cpBtn = (ok && cpTarget && copyTitle) ? ' <button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(cpTarget)+'" data-ov-copy-lbl="'+esc(copyTitle)+'" aria-label="复制'+esc(copyTitle)+'">复制</button>' : '';
   return '<div class="pm136Field '+kind+'"><dt>'+label+'</dt><dd'+(ok?'':' class="pm136Empty"')+'>'+esc(String(ok?value:empty))+(dial || cpBtn ? ' <span class="ov150PersonActs">'+dial+cpBtn+'</span>' : '')+'</dd></div>';
 }
+function ov152ContactField(value,empty,phone){
+ const ok=has136(value);if(!ok&&!empty)return '';
+ const target=phone||(ok?String(value):'');
+ const title=phone?'总包电话':'总包联系人';
+ const dial=phone?'<a class="telLink" href="tel:'+esc(phone)+'">拨号</a>':'';
+ const copy=target?'<button type="button" class="ov150MiniCopy" data-ov-copy-val="'+esc(target)+'" data-ov-copy-lbl="'+esc(title)+'" aria-label="复制'+esc(title)+'">复制</button>':'';
+ return '<div class="pm136Field person longPerson ov152Contact"><dt>总包联系人</dt><dd'+(ok?'':' class="pm136Empty"')+'><span class="ov152PersonValue">'+esc(ok?String(value):empty)+'</span>'+(dial||copy?'<span class="ov150PersonActs">'+dial+copy+'</span>':'')+'</dd></div>';
+}
 function infoSectionHTML(r){
   const editing = infoEditKey === r.k;
   const m = r.meta || {}, active = r.stage === '跟进施工';
@@ -1486,11 +1494,11 @@ function infoSectionHTML(r){
     body = inlineEditHTML(r);
   }else{
     const addrRow = has136(r.addr)
-      ? '<div class="ov150AddrRow"><span class="ov150AddrLbl">施工地址</span><span class="ov150AddrVal">' + esc(r.addr) + '</span><button type="button" class="ov150MiniCopy" data-ov-copy-val="' + esc(r.addr) + '" data-ov-copy-lbl="施工地址" aria-label="复制地址">' + ov150ActionIcon('copy') + '复制</button></div>'
+      ? '<div class="ov150AddrRow ov152Address"><span class="ov150AddrLbl">施工地址</span><span class="ov150AddrVal">' + esc(r.addr) + '</span><button type="button" class="ov150MiniCopy" data-ov-copy-val="' + esc(r.addr) + '" data-ov-copy-lbl="施工地址" aria-label="复制地址">' + ov150ActionIcon('copy') + '复制</button></div>'
       : '';
     const phone = ov150PhoneOf(r.sup);
     const coreGrid = '<dl class="ov150Grid">'
-      + display150Field('总包联系人', r.sup, active ? '未填' : '', 'person', phone || r.sup, phone ? '总包电话' : '总包联系人')
+      + ov152ContactField(r.sup, active ? '未填' : '', phone)
       + display150Field('安装负责人', r.owner, active ? '未指派' : '', 'person')
       + display150Field('计划进场', m.planStart, active ? '待定' : '', 'pm136Date')
       + display150Field('计划完成', m.planEnd, active ? '待定' : '', 'pm136Date')
