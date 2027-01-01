@@ -9,6 +9,7 @@ function sources(){
   return RAW.concat(local).filter(r=>!dead.has(key(r)));
 }
 function buildData(){
+  liteProjectIndex=null;
   rc411Index=null;
   DATA.length = 0;
   const groups = new Map();
@@ -159,7 +160,7 @@ function buildData(){
 buildData();
 /* 同编号的项目（如 46314 有两条）加序号后缀，编号本身仍保留原值 */
 function labelDupNumbers(){
-  const byNo = {};
+  const byNo = Object.create(null);
   DATA.forEach(r=>{ (byNo[r.no] = byNo[r.no] || []).push(r); });
   Object.keys(byNo).forEach(no=>{
     const arr = byNo[no];
@@ -669,12 +670,12 @@ const scopes27=[['all','全部跟进'],['today','今日到期'],['late','项目�
 function wait27(text){
  return String(text||'').split(/[。；;\n]/).map(t=>t.trim()).find(t=>/(?:等候|等待|等|待)(?:总包|客户|甲方|店长|门店|业主|施工方|对方|安装方|现场|厂家|供应商)?(?:反馈|回复|答复|回电)/.test(t)&&!/(?:无需|不用|不再|不等|不用再|无需再|取消|已收到|已回复|已反馈|已确认|已解决|不必)/.test(t))||'';
 }
-function plan27(x,today){
+function plan27(x,today,state=rc420State){
  const r=x.r,live=!isClosed(r),start=live&&r.stage==='跟进施工'&&r.sub!=='施工'&&rc420Day(r.meta?.planStart)?r.meta.planStart:'';
  const end=live&&rc420Day(x.pe)?x.pe:'';
  const last=(r.entries||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.ts||0)-Number(a.ts||0))[0];
  const wait=live?wait27(last?.text):'';
- const docs=x.active.map(d=>{const s=rc420State(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:lgKindGroup(d.kind)==='out',repair:s.repair}});
+ const docs=x.active.map(d=>{const s=state(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:lgKindGroup(d.kind)==='out',repair:s.repair}});
  const dates=[start,end,...docs.map(a=>a.date)].filter(Boolean).sort();
  return {...x,start,end,wait,docs,dates,date:dates[0]||'',accept:live&&r.stage==='已安装待验收'};
 }
@@ -700,19 +701,32 @@ function detail27(x,today,k){
 function liteWbModel(projects,devices,today){
  const map=new Map(), unlinked=[];
  for(const d of devices){const l=liteLink(d);if(l.state==='linked'&&l.project){const k=liteRef(l.project);if(!map.has(k))map.set(k,[]);map.get(k).push(d);}else if(liteIsDue(d))unlinked.push(d);}
- const dates=ds=>ds.filter(d=>rc420State(d).follow).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
- const activity=d=>{const e=liteLatest(d);return [String(e?.date||d._d||''),Number(e?.ts||d.ts||0)];};
+ // One snapshot per render. Changes to a ledger row are seen on the next call.
+ const states=new Map(),times=new Map();
+ function state(d){
+  if(!states.has(d))states.set(d,rc420State(d));
+  return states.get(d);
+ }
+ const dates=ds=>ds.filter(d=>state(d).follow).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+ function activity(d){
+  if(!times.has(d)){
+   const e=liteLatest(d);
+   times.set(d,[String(e?.date||d._d||''),Number(e?.ts||d.ts||0)]);
+  }
+  return times.get(d);
+ }
  const recent=(a,b)=>{const x=activity(a),y=activity(b);return y[0].localeCompare(x[0])||y[1]-x[1]||String(a.id).localeCompare(String(b.id));};
  const rows=projects.map(r=>{
-  const ds=map.get(liteRef(r))||[], active=ds.filter(d=>{const s=rc420State(d);return !s.closed&&!s.arrived}), scheduled=dates(ds), due=scheduled.filter(d=>d.nextDate<=today), future=scheduled.filter(d=>d.nextDate>today);
+  const ds=map.get(liteRef(r))||[], active=ds.filter(d=>{const s=state(d);return !s.closed&&!s.arrived}), scheduled=dates(ds), due=scheduled.filter(d=>d.nextDate<=today), future=scheduled.filter(d=>d.nextDate>today);
   const pe=!isClosed(r)&&rc420Day(r.meta?.planEnd)?r.meta.planEnd:'';
   const plannedDue=!!pe&&pe<=today;
   const date=[pe,...scheduled.map(d=>d.nextDate)].filter(Boolean).sort()[0]||'';
-  const openFix=active.filter(d=>rc420State(d).repair).sort(recent);const repair=projectMarkRank(r)===3||r.stage==='维修'||openFix.length>0;
-  const risk=!isClosed(r)&&!!riskLevel(r)&&riskLevel(r)!=='p3';
+  const openFix=active.filter(d=>state(d).repair).sort(recent);const repair=projectMarkRank(r)===3||r.stage==='维修'||openFix.length>0;
+  const level=!isClosed(r)&&riskLevel(r),risk=!!level&&level!=='p3';
   const soon=[pe,...future.map(d=>d.nextDate)].some(d=>d&&d>today&&daysBetween(today,d)<=7);
-  return {r,ds,active,due,future,pe,date,repair,openFix,risk,soon,plannedDue,latest:[...ds].sort(recent)[0]||null,focus:due[0]||openFix[0]||future[0]||[...active].sort(recent)[0]||[...ds].sort(recent)[0]||null};
- }).map(x=>plan27(x,today)).filter(x=>!isClosed(x.r)||x.dates.length||x.openFix.length||x.docs.some(a=>a.ship||a.wait));
+  const latest=[...ds].sort(recent)[0]||null;
+  return {r,ds,active,due,future,pe,date,repair,openFix,risk,soon,plannedDue,latest,focus:due[0]||openFix[0]||future[0]||[...active].sort(recent)[0]||latest};
+ }).map(x=>plan27(x,today,state)).filter(x=>!isClosed(x.r)||x.dates.length||x.openFix.length||x.docs.some(a=>a.ship||a.wait));
  const scopes=scopesFor27(today);
  const rank=x=>scopes.late(x)?0:scopes.today(x)?1:x.risk?2:x.date?3:4;
  rows.sort((a,b)=>rank(a)-rank(b)||(a.date||'9999').localeCompare(b.date||'9999')||projectMarkCompare(a.r,b.r)||String(b.r.lastDate||'').localeCompare(String(a.r.lastDate||''))||a.r.idx-b.r.idx);
@@ -1014,52 +1028,6 @@ function computeRepairBalances149(rows, today){
 function unclosedRepairs148(rows){
   return computeRepairBalances149(rows).openItems;
 }
-function wbFollowAndRepairHTML148(today){
-  const follows = [];
-  for(const r of DATA){
-    if(isClosed(r)) continue;
-    const fd = r.meta && r.meta.followDate;
-    if(!fd) continue;
-    const diff = daysBetween(today, fd);
-    if(diff <= 7) follows.push({ r, fd, diff });
-  }
-  follows.sort((a, b) => a.fd.localeCompare(b.fd));
-  const dueCount = follows.filter(x => x.diff <= 0).length;
-  const repairs = unclosedRepairs148(typeof lgMerge === 'function' ? lgMerge('devices') : []);
-
-  const followRows = follows.length
-    ? follows.slice(0, 6).map(({ r, fd, diff }) => {
-        const cls = diff < 0 ? 'over' : diff === 0 ? 'today' : 'soon';
-        const badge = diff < 0 ? ('逾期 ' + (-diff) + ' 天') : diff === 0 ? '今天' : (diff + ' 天后');
-        return '<button type="button" class="wbActRow148" data-open-prog="' + esc(r.idx) + '">' +
-          '<span class="wbActName148">' + esc(r.proj || '—') + '</span>' +
-          '<span class="wbActSub148">' + esc(lastDayText(r) || r.stage) + '</span>' +
-          '<span class="wbActTag148 ' + cls + '">' + esc(badge) + ' · ' + esc(fd.slice(5)) + '</span>' +
-        '</button>';
-      }).join('')
-    : '<div class="wbActEmpty148">暂无近 7 天约定跟进 · 在项目进展里可一键设「明天 / 3天后 / 等通知」</div>';
-
-  const repairRows = repairs.length
-    ? repairs.slice(0, 6).map(({ d, hasLack, days }) => {
-        const tag = hasLack ? '缺件/待补发' : '返修未寄回';
-        const dayTxt = days !== null ? (days + ' 天') : '';
-        return '<button type="button" class="wbActRow148" data-lite-device="' + esc(d.id) + '">' +
-          '<span class="wbActName148">' + esc(d.proj || d.party || '独立设备记录') + '</span>' +
-          '<span class="wbActSub148">' + esc([d.model, d.qty].filter(Boolean).join(' × ') || d.kind) + '</span>' +
-          '<span class="wbActTag148 over">' + esc(tag) + (dayTxt ? ' · ' + esc(dayTxt) : '') + '</span>' +
-        '</button>';
-      }).join('')
-    : '<div class="wbActEmpty148">当前无返修未寄回或缺件待补发记录</div>';
-
-  return '<div class="wbActionDeck148" id="wbFollow148">' +
-    '<div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>约定跟进</h3><span class="wbSub">' +
-      (dueCount ? ('今日/逾期 ' + dueCount + ' 项 · ') : '') + '近 7 天共 ' + follows.length + ' 项</span></div>' +
-      '<div class="wbActList148">' + followRows + '</div></div>' +
-    '<div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>售后返修未闭环</h3><span class="wbSub">' +
-      (repairs.length ? (repairs.length + ' 笔待寄回 / 缺件') : '全部已闭环') + '</span></div>' +
-      '<div class="wbActList148">' + repairRows + '</div></div>' +
-  '</div>';
-}
 function wbWorkbenchHTML(){
  const today=todayStr(), devRows=lgMerge('devices'), model=liteWbModel(DATA,devRows,today), {counts,scopes,unlinked}=model;
  const open=model.rows.filter(scopes[liteWbScope]||scopes.all), visible=liteWbAllProjects?open:open.slice(0,6);
@@ -1075,47 +1043,6 @@ function wbWorkbenchHTML(){
  const rpBal=typeof computeRepairBalances149==='function'?computeRepairBalances149(devRows,today):{openItems:[],openCount:0,anomalyCount:0};
  const repairBalHTML=rpBal.openCount?'<div class="wbCard rp149WbCard" id="wbRepair149"><div class="wbCardH"><h3>返修未清余额</h3><span class="wbSub">'+rpBal.openCount+' 笔未清'+(rpBal.anomalyCount?' · '+rpBal.anomalyCount+' 笔待核对':'')+'</span></div><div class="wbTodo">'+rpBal.openItems.slice(0,6).map(x=>'<button type="button" class="wbTd" data-lite-device="'+esc(x.id)+'"><span class="wbTdN">'+esc(x.d.proj||x.d.party||'返修单')+'</span><span class="wbTdS">'+esc(x.summaryText)+'</span><span class="wbTdD '+(x.anomalies.length?'over':'today')+'">'+esc(x.status==='pending_close'?'待结案':x.anomalies.length?'待核对':(x.days!==null?x.days+'天':'未清'))+'</span></button>').join('')+'</div></div>':'';
  return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<details class="wbScopeNote149"><summary>统计口径</summary><p>'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及台账跟进日。')+'</p></details><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+repairBalHTML+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
-}
-
-/* 待办：未完结项目按「计划完成」远近排，逾期置顶。只读 meta.planEnd，不改数据结构 */
-function wbTodoHTML(){
-  const today = todayStr();
-  const open = DATA.filter(r=>!isClosed(r));
-  const planned = open
-    .map(r=>({r, pe:(r.meta||{}).planEnd || ''}))
-    .filter(x=>x.pe)
-    .sort((a,b)=> a.pe.localeCompare(b.pe));
-
-  /* 有排期就按计划完成日期；一个都没填就退回「最久没更新」，别让卡片空着 */
-  const byPlan = planned.length > 0;
-  const rows = byPlan
-    ? planned.slice(0, 6).map(x=>{
-        const d = daysBetween(today, x.pe);
-        const cls = d < 0? 'over' : (d === 0? 'today' : (d <= 3? 'soon' : ''));
-        const txt = d < 0? ('逾期 ' + (-d) + ' 天') : (d === 0? '今天' : ('剩 ' + d + ' 天'));
-        return {r:x.r, cls, txt, right:x.pe.slice(5), rightCls:''};
-      })
-    : open
-        .filter(r=>r.silent !== null)
-        .sort((a,b)=> b.silent - a.silent)
-        .slice(0, 6)
-        .map(r=>({
-          r, cls: isStall(r) ? 'over' : (r.silent > 14 ? 'soon' : ''),
-          txt: r.silent === 0? '今天更新' : ('停滞 ' + r.silent + ' 天'),
-          right: r.lastDate? r.lastDate.slice(5) : '', rightCls:''
-        }));
-
-  const sub = byPlan
-    ? '按计划完成日期 · ' + planned.length + ' 个在排期'
-    : '按停滞天数 · 建议给项目补「计划完成」';
-  return '<div class="wbCardH"><h3>待办</h3><span class="wbSub">' + sub + '</span></div>' +
-    '<div class="wbTodo">' + rows.map(x=>
-      '<button class="wbTd" data-open="' + x.r.idx + '">' +
-        '<span class="wbTdN">' + esc(x.r.proj) + '</span>' +
-        '<span class="wbTdS">' + esc(x.r.stage) + (x.r.sub? ' · ' + esc(x.r.sub) : '') + '</span>' +
-        '<span class="wbTdD ' + x.cls + '">' + x.txt + '</span>' +
-        '<span class="wbTdP">' + x.right + '</span>' +
-      '</button>').join('') + '</div>';
 }
 
 /* 交互契约：先复位 ui 全字段 → 再赋值 → 回列表 → 重渲染 → 回到顶部 */
