@@ -8,7 +8,7 @@ for(const [name,src] of [['editor',scripts],['visitor',read('src/guest/visitor.h
  const part=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i+1);assert(i>=0&&j>i,a);return src.slice(i,j)}
  assert.match(src,/const APP_VER = 'v150'/)
  assert.equal((src.match(/"ver":"v150"/g)||[]).length,1)
- const wb=part('function wbWorkbenchHTML()', 'function wbTodoHTML(')
+ const wb=part('function wbWorkbenchHTML()', 'function wbNav(')
  assert.match(wb,/const favorites=\['all','late','accept'\]/)
  assert.match(wb,/id="liteWbMoreOptions"/)
  assert.match(wb,/computeRepairBalances149/)

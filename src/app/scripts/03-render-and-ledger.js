@@ -74,8 +74,39 @@ const lgOpen = new Set();
 let liteProjectFilter='', liteReturn=null, liteViewScroll={}, liteNavSeq=0;
 const liteProgressDrafts=new Map();
 function liteRef(r){return r?String(r.k||''):'';}
-function liteByRef(ref){if(!ref)return null;const found=DATA.filter(r=>r.k===ref||(r.aliasKeys||[]).includes(ref));return found.length===1?found[0]:null;}
-function liteProjectMatches(name){const n=String(name||'').trim().replace(/\s+/g,' ').toLowerCase();return n?DATA.filter(r=>String(r.proj||'').trim().replace(/\s+/g,' ').toLowerCase()===n):[];}
+// DATA is replaced in place by buildData. Repeated keys on one row count once.
+var liteProjectIndex;
+function liteProjectName(name){return String(name||'').trim().replace(/\s+/g,' ').toLowerCase();}
+function liteProjects(){
+ if(liteProjectIndex && liteProjectIndex.size===DATA.length)return liteProjectIndex;
+ const refs=new Map();
+ function add(k,r){
+  if(!k)return;
+  const previous=refs.get(k);
+  refs.set(k,previous===undefined||previous===r?r:null);
+ }
+ for(const r of DATA){
+  add(r.k,r);
+  for(const k of r.aliasKeys||[])add(k,r);
+ }
+ return liteProjectIndex={refs,size:DATA.length};
+}
+function liteByRef(ref){return ref?liteProjects().refs.get(ref)||null:null;}
+function liteProjectMatches(name){
+ const n=liteProjectName(name);
+ if(!n)return [];
+ const index=liteProjects();
+ if(!index.names){
+  const names=new Map();
+  for(const r of DATA){
+   const key=liteProjectName(r.proj);
+   if(!names.has(key))names.set(key,[]);
+   names.get(key).push(r);
+  }
+  index.names=names;
+ }
+ return index.names.get(n)?.slice()||[];
+}
 function liteLink(d){if(d.projectKey){const project=liteByRef(d.projectKey);return {project,state:project?'linked':'missing'};}if(String(d.projectUnlinked||'')==='1'||d.projectUnlinked===true)return {project:null,state:'unlinked'};const a=liteProjectMatches(d.proj);return {project:a.length===1?a[0]:null,state:a.length===1?'candidate':a.length>1?'ambiguous':'unmatched'};}
 function rc4ConfirmedKey(d){const l=liteLink(d);return l.state==='linked'?liteRef(l.project):'';}
 
@@ -896,7 +927,7 @@ function rc420Actions(kind){
  return [];
 }
 function rc420Day(s){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;
  const t=new Date(s+'T00:00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===s;
 }
 function rc420State(d){

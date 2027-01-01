@@ -9161,6 +9161,7 @@ function sources(){
   return RAW.concat(local).filter(r=>!dead.has(key(r)));
 }
 function buildData(){
+  liteProjectIndex=null;
   rc411Index=null;
   DATA.length = 0;
   const groups = new Map();
@@ -9310,7 +9311,7 @@ function buildData(){
 buildData();
 /* 同编号的项目（如 46314 有两条）加序号后缀，编号本身仍保留原值 */
 function labelDupNumbers(){
-  const byNo = {};
+  const byNo = Object.create(null);
   DATA.forEach(r=>{ (byNo[r.no] = byNo[r.no] || []).push(r); });
   Object.keys(byNo).forEach(no=>{
     const arr = byNo[no];
@@ -9820,12 +9821,12 @@ const scopes27=[['all','全部跟进'],['today','今日到期'],['late','项目�
 function wait27(text){
  return String(text||'').split(/[。；;\n]/).map(t=>t.trim()).find(t=>/(?:等候|等待|等|待)(?:总包|客户|甲方|店长|门店|业主|施工方|对方|安装方|现场|厂家|供应商)?(?:反馈|回复|答复|回电)/.test(t)&&!/(?:无需|不用|不再|不等|不用再|无需再|取消|已收到|已回复|已反馈|已确认|已解决|不必)/.test(t))||'';
 }
-function plan27(x,today){
+function plan27(x,today,state=rc420State){
  const r=x.r,live=!isClosed(r),start=live&&r.stage==='跟进施工'&&r.sub!=='施工'&&rc420Day(r.meta?.planStart)?r.meta.planStart:'';
  const end=live&&rc420Day(x.pe)?x.pe:'';
  const last=(r.entries||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.ts||0)-Number(a.ts||0))[0];
  const wait=live?wait27(last?.text):'';
- const docs=x.active.map(d=>{const s=rc420State(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:lgKindGroup(d.kind)==='out',repair:s.repair}});
+ const docs=x.active.map(d=>{const s=state(d);return {d,date:s.follow,status:s.label,wait:!s.conflict&&wait27(d.nextAction),ship:lgKindGroup(d.kind)==='out',repair:s.repair}});
  const dates=[start,end,...docs.map(a=>a.date)].filter(Boolean).sort();
  return {...x,start,end,wait,docs,dates,date:dates[0]||'',accept:live&&r.stage==='已安装待验收'};
 }
@@ -9851,19 +9852,32 @@ function detail27(x,today,k){
 function liteWbModel(projects,devices,today){
  const map=new Map(), unlinked=[];
  for(const d of devices){const l=liteLink(d);if(l.state==='linked'&&l.project){const k=liteRef(l.project);if(!map.has(k))map.set(k,[]);map.get(k).push(d);}else if(liteIsDue(d))unlinked.push(d);}
- const dates=ds=>ds.filter(d=>rc420State(d).follow).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
- const activity=d=>{const e=liteLatest(d);return [String(e?.date||d._d||''),Number(e?.ts||d.ts||0)];};
+ // One snapshot per render. Changes to a ledger row are seen on the next call.
+ const states=new Map(),times=new Map();
+ function state(d){
+  if(!states.has(d))states.set(d,rc420State(d));
+  return states.get(d);
+ }
+ const dates=ds=>ds.filter(d=>state(d).follow).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+ function activity(d){
+  if(!times.has(d)){
+   const e=liteLatest(d);
+   times.set(d,[String(e?.date||d._d||''),Number(e?.ts||d.ts||0)]);
+  }
+  return times.get(d);
+ }
  const recent=(a,b)=>{const x=activity(a),y=activity(b);return y[0].localeCompare(x[0])||y[1]-x[1]||String(a.id).localeCompare(String(b.id));};
  const rows=projects.map(r=>{
-  const ds=map.get(liteRef(r))||[], active=ds.filter(d=>{const s=rc420State(d);return !s.closed&&!s.arrived}), scheduled=dates(ds), due=scheduled.filter(d=>d.nextDate<=today), future=scheduled.filter(d=>d.nextDate>today);
+  const ds=map.get(liteRef(r))||[], active=ds.filter(d=>{const s=state(d);return !s.closed&&!s.arrived}), scheduled=dates(ds), due=scheduled.filter(d=>d.nextDate<=today), future=scheduled.filter(d=>d.nextDate>today);
   const pe=!isClosed(r)&&rc420Day(r.meta?.planEnd)?r.meta.planEnd:'';
   const plannedDue=!!pe&&pe<=today;
   const date=[pe,...scheduled.map(d=>d.nextDate)].filter(Boolean).sort()[0]||'';
-  const openFix=active.filter(d=>rc420State(d).repair).sort(recent);const repair=projectMarkRank(r)===3||r.stage==='维修'||openFix.length>0;
-  const risk=!isClosed(r)&&!!riskLevel(r)&&riskLevel(r)!=='p3';
+  const openFix=active.filter(d=>state(d).repair).sort(recent);const repair=projectMarkRank(r)===3||r.stage==='维修'||openFix.length>0;
+  const level=!isClosed(r)&&riskLevel(r),risk=!!level&&level!=='p3';
   const soon=[pe,...future.map(d=>d.nextDate)].some(d=>d&&d>today&&daysBetween(today,d)<=7);
-  return {r,ds,active,due,future,pe,date,repair,openFix,risk,soon,plannedDue,latest:[...ds].sort(recent)[0]||null,focus:due[0]||openFix[0]||future[0]||[...active].sort(recent)[0]||[...ds].sort(recent)[0]||null};
- }).map(x=>plan27(x,today)).filter(x=>!isClosed(x.r)||x.dates.length||x.openFix.length||x.docs.some(a=>a.ship||a.wait));
+  const latest=[...ds].sort(recent)[0]||null;
+  return {r,ds,active,due,future,pe,date,repair,openFix,risk,soon,plannedDue,latest,focus:due[0]||openFix[0]||future[0]||[...active].sort(recent)[0]||latest};
+ }).map(x=>plan27(x,today,state)).filter(x=>!isClosed(x.r)||x.dates.length||x.openFix.length||x.docs.some(a=>a.ship||a.wait));
  const scopes=scopesFor27(today);
  const rank=x=>scopes.late(x)?0:scopes.today(x)?1:x.risk?2:x.date?3:4;
  rows.sort((a,b)=>rank(a)-rank(b)||(a.date||'9999').localeCompare(b.date||'9999')||projectMarkCompare(a.r,b.r)||String(b.r.lastDate||'').localeCompare(String(a.r.lastDate||''))||a.r.idx-b.r.idx);
@@ -10165,52 +10179,6 @@ function computeRepairBalances149(rows, today){
 function unclosedRepairs148(rows){
   return computeRepairBalances149(rows).openItems;
 }
-function wbFollowAndRepairHTML148(today){
-  const follows = [];
-  for(const r of DATA){
-    if(isClosed(r)) continue;
-    const fd = r.meta && r.meta.followDate;
-    if(!fd) continue;
-    const diff = daysBetween(today, fd);
-    if(diff <= 7) follows.push({ r, fd, diff });
-  }
-  follows.sort((a, b) => a.fd.localeCompare(b.fd));
-  const dueCount = follows.filter(x => x.diff <= 0).length;
-  const repairs = unclosedRepairs148(typeof lgMerge === 'function' ? lgMerge('devices') : []);
-
-  const followRows = follows.length
-    ? follows.slice(0, 6).map(({ r, fd, diff }) => {
-        const cls = diff < 0 ? 'over' : diff === 0 ? 'today' : 'soon';
-        const badge = diff < 0 ? ('逾期 ' + (-diff) + ' 天') : diff === 0 ? '今天' : (diff + ' 天后');
-        return '<button type="button" class="wbActRow148" data-open-prog="' + esc(r.idx) + '">' +
-          '<span class="wbActName148">' + esc(r.proj || '—') + '</span>' +
-          '<span class="wbActSub148">' + esc(lastDayText(r) || r.stage) + '</span>' +
-          '<span class="wbActTag148 ' + cls + '">' + esc(badge) + ' · ' + esc(fd.slice(5)) + '</span>' +
-        '</button>';
-      }).join('')
-    : '<div class="wbActEmpty148">暂无近 7 天约定跟进 · 在项目进展里可一键设「明天 / 3天后 / 等通知」</div>';
-
-  const repairRows = repairs.length
-    ? repairs.slice(0, 6).map(({ d, hasLack, days }) => {
-        const tag = hasLack ? '缺件/待补发' : '返修未寄回';
-        const dayTxt = days !== null ? (days + ' 天') : '';
-        return '<button type="button" class="wbActRow148" data-lite-device="' + esc(d.id) + '">' +
-          '<span class="wbActName148">' + esc(d.proj || d.party || '独立设备记录') + '</span>' +
-          '<span class="wbActSub148">' + esc([d.model, d.qty].filter(Boolean).join(' × ') || d.kind) + '</span>' +
-          '<span class="wbActTag148 over">' + esc(tag) + (dayTxt ? ' · ' + esc(dayTxt) : '') + '</span>' +
-        '</button>';
-      }).join('')
-    : '<div class="wbActEmpty148">当前无返修未寄回或缺件待补发记录</div>';
-
-  return '<div class="wbActionDeck148" id="wbFollow148">' +
-    '<div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>约定跟进</h3><span class="wbSub">' +
-      (dueCount ? ('今日/逾期 ' + dueCount + ' 项 · ') : '') + '近 7 天共 ' + follows.length + ' 项</span></div>' +
-      '<div class="wbActList148">' + followRows + '</div></div>' +
-    '<div class="wbCard wbDeckCard148"><div class="wbCardH"><h3>售后返修未闭环</h3><span class="wbSub">' +
-      (repairs.length ? (repairs.length + ' 笔待寄回 / 缺件') : '全部已闭环') + '</span></div>' +
-      '<div class="wbActList148">' + repairRows + '</div></div>' +
-  '</div>';
-}
 function wbWorkbenchHTML(){
  const today=todayStr(), devRows=lgMerge('devices'), model=liteWbModel(DATA,devRows,today), {counts,scopes,unlinked}=model;
  const open=model.rows.filter(scopes[liteWbScope]||scopes.all), visible=liteWbAllProjects?open:open.slice(0,6);
@@ -10226,47 +10194,6 @@ function wbWorkbenchHTML(){
  const rpBal=typeof computeRepairBalances149==='function'?computeRepairBalances149(devRows,today):{openItems:[],openCount:0,anomalyCount:0};
  const repairBalHTML=rpBal.openCount?'<div class="wbCard rp149WbCard" id="wbRepair149"><div class="wbCardH"><h3>返修未清余额</h3><span class="wbSub">'+rpBal.openCount+' 笔未清'+(rpBal.anomalyCount?' · '+rpBal.anomalyCount+' 笔待核对':'')+'</span></div><div class="wbTodo">'+rpBal.openItems.slice(0,6).map(x=>'<button type="button" class="wbTd" data-lite-device="'+esc(x.id)+'"><span class="wbTdN">'+esc(x.d.proj||x.d.party||'返修单')+'</span><span class="wbTdS">'+esc(x.summaryText)+'</span><span class="wbTdD '+(x.anomalies.length?'over':'today')+'">'+esc(x.status==='pending_close'?'待结案':x.anomalies.length?'待核对':(x.days!==null?x.days+'天':'未清'))+'</span></button>').join('')+'</div></div>':'';
  return '<div class="wbOverview">'+wbMetricHTML()+wbStagesHTML()+'</div>'+wbGapHTML()+'<div class="wbGrid liteWbGrid"><div class="wbCard liteWbMain" id="wbTodoBox"><div class="wbCardH"><h3>项目计划与台账</h3><span class="wbSub">'+esc(today)+' · '+open.length+' / '+counts.all+' 个项目</span></div>'+filters+'<details class="wbScopeNote149"><summary>统计口径</summary><p>'+(liteWbScope==='waiting'?'仅匹配最新手动进展及有效台账下一步中的明确待回复文字，请核对原文。':'按项目计数，可跨组。排期取计划进场、计划完成及<span style="white-space:nowrap">台账跟进日。</span>')+'</p></details><div class="liteWbRows">'+(rows||'<div class="wbEmpty">当前筛选无项目</div>')+'</div>'+(open.length>6?'<button class="wbMore" data-wb="lite-project-toggle" aria-expanded="'+String(liteWbAllProjects)+'">'+(liteWbAllProjects?'收起项目 ▴':'展开全部 '+open.length+' 个项目 ▾')+'</button>':'')+'</div><div class="liteWbSide"><div class="wbCard" id="wbActs">'+wbActsHTML()+'</div>'+repairBalHTML+unlinkedHTML+'<div class="wbCard" id="wbFeed"><div class="wbCardH"><h3>最近动态</h3><span class="wbSub">全项目最新 8 条进展</span></div><div class="wbFeed">'+wbFeedHTML()+'</div></div></div><div class="wbCard" id="wbRisk">'+wbRiskHTML()+'</div></div>';
-}
-
-/* 待办：未完结项目按「计划完成」远近排，逾期置顶。只读 meta.planEnd，不改数据结构 */
-function wbTodoHTML(){
-  const today = todayStr();
-  const open = DATA.filter(r=>!isClosed(r));
-  const planned = open
-    .map(r=>({r, pe:(r.meta||{}).planEnd || ''}))
-    .filter(x=>x.pe)
-    .sort((a,b)=> a.pe.localeCompare(b.pe));
-
-  /* 有排期就按计划完成日期；一个都没填就退回「最久没更新」，别让卡片空着 */
-  const byPlan = planned.length > 0;
-  const rows = byPlan
-    ? planned.slice(0, 6).map(x=>{
-        const d = daysBetween(today, x.pe);
-        const cls = d < 0? 'over' : (d === 0? 'today' : (d <= 3? 'soon' : ''));
-        const txt = d < 0? ('逾期 ' + (-d) + ' 天') : (d === 0? '今天' : ('剩 ' + d + ' 天'));
-        return {r:x.r, cls, txt, right:x.pe.slice(5), rightCls:''};
-      })
-    : open
-        .filter(r=>r.silent !== null)
-        .sort((a,b)=> b.silent - a.silent)
-        .slice(0, 6)
-        .map(r=>({
-          r, cls: isStall(r) ? 'over' : (r.silent > 14 ? 'soon' : ''),
-          txt: r.silent === 0? '今天更新' : ('停滞 ' + r.silent + ' 天'),
-          right: r.lastDate? r.lastDate.slice(5) : '', rightCls:''
-        }));
-
-  const sub = byPlan
-    ? '按计划完成日期 · ' + planned.length + ' 个在排期'
-    : '按停滞天数 · 建议给项目补「计划完成」';
-  return '<div class="wbCardH"><h3>待办</h3><span class="wbSub">' + sub + '</span></div>' +
-    '<div class="wbTodo">' + rows.map(x=>
-      '<button class="wbTd" data-open="' + x.r.idx + '">' +
-        '<span class="wbTdN">' + esc(x.r.proj) + '</span>' +
-        '<span class="wbTdS">' + esc(x.r.stage) + (x.r.sub? ' · ' + esc(x.r.sub) : '') + '</span>' +
-        '<span class="wbTdD ' + x.cls + '">' + x.txt + '</span>' +
-        '<span class="wbTdP">' + x.right + '</span>' +
-      '</button>').join('') + '</div>';
 }
 
 /* 交互契约：先复位 ui 全字段 → 再赋值 → 回列表 → 重渲染 → 回到顶部 */
@@ -10441,8 +10368,39 @@ const lgOpen = new Set();
 let liteProjectFilter='', liteReturn=null, liteViewScroll={}, liteNavSeq=0;
 const liteProgressDrafts=new Map();
 function liteRef(r){return r?String(r.k||''):'';}
-function liteByRef(ref){if(!ref)return null;const found=DATA.filter(r=>r.k===ref||(r.aliasKeys||[]).includes(ref));return found.length===1?found[0]:null;}
-function liteProjectMatches(name){const n=String(name||'').trim().replace(/\s+/g,' ').toLowerCase();return n?DATA.filter(r=>String(r.proj||'').trim().replace(/\s+/g,' ').toLowerCase()===n):[];}
+// DATA is replaced in place by buildData. Repeated keys on one row count once.
+var liteProjectIndex;
+function liteProjectName(name){return String(name||'').trim().replace(/\s+/g,' ').toLowerCase();}
+function liteProjects(){
+ if(liteProjectIndex && liteProjectIndex.size===DATA.length)return liteProjectIndex;
+ const refs=new Map();
+ function add(k,r){
+  if(!k)return;
+  const previous=refs.get(k);
+  refs.set(k,previous===undefined||previous===r?r:null);
+ }
+ for(const r of DATA){
+  add(r.k,r);
+  for(const k of r.aliasKeys||[])add(k,r);
+ }
+ return liteProjectIndex={refs,size:DATA.length};
+}
+function liteByRef(ref){return ref?liteProjects().refs.get(ref)||null:null;}
+function liteProjectMatches(name){
+ const n=liteProjectName(name);
+ if(!n)return [];
+ const index=liteProjects();
+ if(!index.names){
+  const names=new Map();
+  for(const r of DATA){
+   const key=liteProjectName(r.proj);
+   if(!names.has(key))names.set(key,[]);
+   names.get(key).push(r);
+  }
+  index.names=names;
+ }
+ return index.names.get(n)?.slice()||[];
+}
 function liteLink(d){if(d.projectKey){const project=liteByRef(d.projectKey);return {project,state:project?'linked':'missing'};}if(String(d.projectUnlinked||'')==='1'||d.projectUnlinked===true)return {project:null,state:'unlinked'};const a=liteProjectMatches(d.proj);return {project:a.length===1?a[0]:null,state:a.length===1?'candidate':a.length>1?'ambiguous':'unmatched'};}
 function rc4ConfirmedKey(d){const l=liteLink(d);return l.state==='linked'?liteRef(l.project):'';}
 
@@ -11197,7 +11155,7 @@ function rc420Actions(kind){
  return [];
 }
 function rc420Day(s){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;
+ if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;
  const t=new Date(s+'T00:00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===s;
 }
 function rc420State(d){
@@ -16556,7 +16514,7 @@ async function initAll(){
   if(!lsOK) markStorageBanner();
   const seedTime=document.getElementById('liteSeedTime');if(seedTime){try{const t=l5ReadSeed()?.ts;seedTime.textContent=t?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t)):'未提供';seedTime.title='内嵌备份时间（北京时间），不代表最近本机修改';}catch(e){seedTime.textContent='未提供';}}
   const VERSION_LOG_146 = [
-    {"ver":"v150","date":"2026-12-31","title":"v150 测试版：项目总览与业务核对排版","groups":[{"label":"本轮改动","items":["维修工单：英文姓名和座机合填联系人，地址独立保存；工单号、报修日期、故障原文和待接单状态保留在备注，不误改排期。 联系人支持带区号座机和手机拨号。","文字识别与排期：新建、概览与编辑支持粘贴和听写；地址、城市区县和联系人分栏，区分总包、安装负责人及发货人；多组或含糊内容不猜填。","手机项目概览：收紧左右留白与上下间距，三项操作同排；发货人、品牌和城市按可用宽度并排，联系人右侧保留独立的拨号与复制按钮。 字段名用小号灰蓝字，正文加深。 施工地址使用完整行宽，联系人操作并排，移动端压缩留白。","设备资料：项目概览与项目资料共用「设备与配件」排版，尺寸和块数优先，识别结果按原图区分；旧资料不用重识别。 同批识别、配件摘要和发货文案按预览图序。 屏幕新增可核对的水平/垂直模组数量，按原图与屏幕保存，展示仅保留横×竖数字（如 3×9），紧跟屏幕尺寸，以小号衬线正体、字重600及适度间距与主尺寸区分；不计入屏数。 项目内业务台账单独显示施工安排、影像数量、分图安装核对、已确认关联的设备和物流记录及明确空状态。","项目与台账：统一标题字体和页面边界；台账按日期保留设备数量、往来方与物流，项目关联选填。云端无冲突时自动同步。 列表与进展小字加深，工作台统计说明精简，台账突出数量，电脑编辑正文放大，保留布局和原字体。 物流跟进统一出货分类，维修出货单列。 停滞统一为至少45天，既有等通知记录静音停滞；维修超时与缺验收单仍独立提醒。 项目摘要仅引用已确认关联的返修台账；同一回件ID内容冲突或设备行ID重复时保留版本，暂停该笔余额计算和修改。 项目列表本地计数标签统一显示为更新+N；独立台账保持原样。 手机项目列表左上菜单按钮改为与工具栏统一的圆角描边、线形图标。","侧栏天气与时间：九种极简天气示例，晴夜月牙右下有一颗小星；保留分钟翻牌，无实时天气。","同步：150ms 合并保存请求、断网重试、访客手动刷新、图片双路下载及推送前备份；共同基线可信时，冲突项目独立保留，其他安全文字、无重号新项目及新增独立台账/影像可继续核对。冲突、删除和现有设备历史不自动覆盖；最近同步记录可追踪。","按用户确认恢复原霞鹜文楷外部字库加载方式及精确许可；其他标题字重字号和字体加载方式不变。"]},{"label":"发布状态","items":["GitHub /test/ v150：项目概览、模组排列与原字库加载方式恢复；正式 /go/ 与 WorkBuddy 维持 v149。"]},{"label":"验收范围","items":["保留维修工单识别回归：英文姓名、座机和地址分栏；新建保存与回读走隔离测试库。","验证 320、390、1440px 和浅深色；以两笔已有项目模拟识别结果走保存、刷新回读，验证项目资料与概览的各图不串组；未运行真机 OCR。","未在 iPhone 真机实拨，未写入线上业务数据。","隔离云端：两个同ID设备冲突保留，其他项目文字、无重号独立新增记录和影像追加，身份/引用/删除保护；真机及实际清单待验收。","编辑与访客端停滞边界、旧等待标记、列表及工作台口径一致，模拟手机和电脑从统计点击筛选通过；新版派工文案、物流复制、安全配置引用与验收影像保存回归通过。","回件与台账：相似项目名称不串入摘要，同ID不同内容保留全部版本，重复相同事件只计一次；独立返修仍正常计算；模拟手机与电脑页面均验证冲突行回件操作锁定、正常行可用。","项目总览长地址、联系人拨号/复制、三个设备图组、项目内确认关联及空记录；390px/1440px 页面及320px暗色窄屏回归通过。 模组排列单屏文本、多栏分组、未知值、编辑保存及两端显示回归；OCR 真实原图待核。","WebKit/Chromium 字库加载历史回归；正常网络两端可用，外部字库受阻仍可能回退系统字体；iPhone 真机待确认。 模组数字字重和菜单按钮手机浅深色回归。"]}]},
+    {"ver":"v150","date":"2027-01-01","title":"v150 测试版：工作台性能与项目核对","groups":[{"label":"本轮改动","items":["工作台按项目键和别名查找台账，减少重复解析。访客刷新后保留重号标记，异常日期不参与排期。","维修工单：英文姓名和座机合填联系人，地址独立保存；工单号、报修日期、故障原文和待接单状态保留在备注，不误改排期。 联系人支持带区号座机和手机拨号。","文字识别与排期：新建、概览与编辑支持粘贴和听写；地址、城市区县和联系人分栏，区分总包、安装负责人及发货人；多组或含糊内容不猜填。","手机项目概览：收紧左右留白与上下间距，三项操作同排；发货人、品牌和城市按可用宽度并排，联系人右侧保留独立的拨号与复制按钮。 字段名用小号灰蓝字，正文加深。 施工地址使用完整行宽，联系人操作并排，移动端压缩留白。","设备资料：项目概览与项目资料共用「设备与配件」排版，尺寸和块数优先，识别结果按原图区分；旧资料不用重识别。 同批识别、配件摘要和发货文案按预览图序。 屏幕新增可核对的水平/垂直模组数量，按原图与屏幕保存，展示仅保留横×竖数字（如 3×9），紧跟屏幕尺寸，以小号衬线正体、字重600及适度间距与主尺寸区分；不计入屏数。 项目内业务台账单独显示施工安排、影像数量、分图安装核对、已确认关联的设备和物流记录及明确空状态。","项目与台账：统一标题字体和页面边界；台账按日期保留设备数量、往来方与物流，项目关联选填。云端无冲突时自动同步。 列表与进展小字加深，工作台统计说明精简，台账突出数量，电脑编辑正文放大，保留布局和原字体。 物流跟进统一出货分类，维修出货单列。 停滞统一为至少45天，既有等通知记录静音停滞；维修超时与缺验收单仍独立提醒。 项目摘要仅引用已确认关联的返修台账；同一回件ID内容冲突或设备行ID重复时保留版本，暂停该笔余额计算和修改。 项目列表本地计数标签统一显示为更新+N；独立台账保持原样。 手机项目列表左上菜单按钮改为与工具栏统一的圆角描边、线形图标。","侧栏天气与时间：九种极简天气示例，晴夜月牙右下有一颗小星；保留分钟翻牌，无实时天气。","同步：150ms 合并保存请求、断网重试、访客手动刷新、图片双路下载及推送前备份；共同基线可信时，冲突项目独立保留，其他安全文字、无重号新项目及新增独立台账/影像可继续核对。冲突、删除和现有设备历史不自动覆盖；最近同步记录可追踪。","按用户确认恢复原霞鹜文楷外部字库加载方式及精确许可；其他标题字重字号和字体加载方式不变。"]},{"label":"发布状态","items":["GitHub /test/ v150：项目概览、模组排列与原字库加载方式恢复；正式 /go/ 与 WorkBuddy 维持 v149。"]},{"label":"验收范围","items":["保留维修工单识别回归：英文姓名、座机和地址分栏；新建保存与回读走隔离测试库。","验证 320、390、1440px 和浅深色；以两笔已有项目模拟识别结果走保存、刷新回读，验证项目资料与概览的各图不串组；未运行真机 OCR。","未在 iPhone 真机实拨，未写入线上业务数据。","隔离云端：两个同ID设备冲突保留，其他项目文字、无重号独立新增记录和影像追加，身份/引用/删除保护；真机及实际清单待验收。","编辑与访客端停滞边界、旧等待标记、列表及工作台口径一致，模拟手机和电脑从统计点击筛选通过；新版派工文案、物流复制、安全配置引用与验收影像保存回归通过。","回件与台账：相似项目名称不串入摘要，同ID不同内容保留全部版本，重复相同事件只计一次；独立返修仍正常计算；模拟手机与电脑页面均验证冲突行回件操作锁定、正常行可用。","项目总览长地址、联系人拨号/复制、三个设备图组、项目内确认关联及空记录；390px/1440px 页面及320px暗色窄屏回归通过。 模组排列单屏文本、多栏分组、未知值、编辑保存及两端显示回归；OCR 真实原图待核。","WebKit/Chromium 字库加载历史回归；正常网络两端可用，外部字库受阻仍可能回退系统字体；iPhone 真机待确认。 模组数字字重和菜单按钮手机浅深色回归。"]}]},
     {"ver":"v149","date":"2026-12-26","title":"项目界面、设备识别与编辑体验","groups":[{"label":"v149 试行记录（未并入 v149 正式版）","items":["项目概览新增「识别信息」：粘贴并核对后，把收货地址和施工地址统一填入项目地址，把收货人与物流信息追加到流程备注，避免重复。","工作台和台账沿用项目列表的视觉基准。项目列表不改。","台账记录改用紧凑列表行：记录之间留 1 像素，保留设备型号、数量与运单号直接可见。","同步确认：文字更新减少重复云端请求；区分同步中、离线、未同步和待确认；保留云端回读与覆盖保护。","项目进展：暗黑输入框和原生日期统一深底浅字；修正占位文字、维修和进展筛选按钮对比度，浅色布局不变。","保存状态分开显示本机、云端及冲突。返修按设备行跟踪原批次与状态变更。OCR 同组展示原图与识别结果，标记待补字段。"]},{"label":"工作台与对齐优化 1226B","items":["工作台筛选单行横滑，保留位置与计数。手机搜索统一 16 px，调整列表、进展、返修和台账对齐。","项目列表、项目详情、设备配置、台账和编辑弹窗统一冷白墨蓝卡片视觉；保留现有密度、状态色和暗黑模式。"]},{"label":"已上线测试","items":["项目列表：放大项目名称，电脑端 16 px，手机端 17 px、极窄屏 16 px；移除卡片上的「新建」小标签，保留新建项目入口及其他标签，卡片间仍留 1 px。","项目可读性：突出施工地址、联系人、负责人和计划日期，加深设备摘要与备注；电脑列表增加卡片内部留白，保持卡片间 1 px 细缝，手机列表密度不变。","字体统一：项目详情标题、说明、设备卡和编辑分组改用与主界面一致的系统无衬线黑体。保留电脑双栏、手机单栏、进展时刻斜体和启动页文楷时钟。","项目编辑：电脑宽屏左侧放项目、阶段和排期，右侧放现场联系及其他资料；窄屏回到单列，保存字段不变。仅项目详情标题与阅读内容恢复霞鹜文楷，输入、状态和操作仍用系统字。","字体：主界面与项目详情恢复原有系统字体，不再混用宋体、等线或文楷；保留新版布局、功能和启动页原有时钟。","全站字体：正文、表格、详情与控件优先用等线，Noto Sans 作为备用；主要标题优先用华文中宋。保留进展时刻斜体和启动页文楷时钟。","编辑项目：桌面表单限制最大宽度，名称、阶段、负责人和排期优先显示；短字段并排，备注按内容调整高度；手机窄屏适配，保留全部字段与原有保存逻辑。","项目列表：项目名与主控件用黑体，补充文字改用宋体，保留进展时刻斜体；定位和回收站改为右上角成组图标，新建只留左侧；去掉「有验收单」「维修过」独立筛选入口，保留相关状态和记录；隐藏列表 CSV 导出入口。","项目概览排版：采用霞鹜文楷和浅灰蓝分区，配件名称与数量统一字号；普通设备卡只保留编辑、删除，取消「更多」、常规归档和历史入口。保留已有归档的恢复、删除回收与冲突核对。","工作台筛选：默认显示全部跟进、项目逾期、待验收，其余八项在「更多」。选择后自动收起并显示当前筛选名。主界面字体和背景不变。","设备配置清单：支持多选后一次确认、一次保存；已删除配置可清除单条或清空。清除后不可在界面恢复，原图、历史及台账引用保留。","设备配置清单：可单独删除屏幕、配件或同图成组配置，再从本项目「已删除配置」恢复；历史、原图和已关联台账保留。","项目列表顶栏：移除菜单按钮边缘露出的装饰色条；项目卡片的状态色条和筛选颜色保留。","进入页面：冷白墨蓝加载卡以霞鹜文楷突出居中的设备本地时间，日期紧随其下，加载状态保留清晰的系统字；支持浅色、暗黑和减少动效，不改变登录流程。","手机搜索与项目进展：项目搜索框用 16 px，保留双指缩放；记一条进展的日期、维修勾选和保存各占独立位置。","手机编辑：打开表单时不自动聚焦，点字段后再输入；保留双指缩放和桌面的首字段聚焦。","项目列表：手机和电脑的卡片统一留 1 px 细缝，保留轻阴影、微圆角和状态色条；展开详情仍贴合。","项目详情：四个页签等宽，当前项用圆角底色；手机切换跟手，松手减速。兼顾浅色、暗黑和桌面双栏。","手机概览与资料：收紧布局，不折叠字段；复制和编辑按钮更轻。已识别清单和已有图片优先，上传放在末尾。","识别与纠重：同一张图里的屏幕和配件归组、分别计数；确认重复后可归档和恢复，不自动合并。已优化成本表识别速度。","其他界面：补齐统计、筛选、详情与台账的深色样式；设备配置空态收紧，多分辨率布局保留。","版本记录：每个版本只显示一张卡。测试迭代只追加或归并本卡；只有正式版上线并核验后才升大版本。"]}]},
     {
       ver: 'v148', date: '2026-12-25', title: '修复工作台空白无项目的脚本报错',
@@ -16702,7 +16660,7 @@ async function initAll(){
     latest151=next.ts||latest151;
     const pos126=position126();if(curKey)closeDrawer(true);
     RAW.splice(0,RAW.length,...next.raw);window.__ASSETS=next.assets;IMGX=next.imgs;
-    store=Object.assign(STORE_BASE(),next.fields);buildData();return126(pos126);
+    store=Object.assign(STORE_BASE(),next.fields);buildData();labelDupNumbers();return126(pos126);
   });
   
 }
